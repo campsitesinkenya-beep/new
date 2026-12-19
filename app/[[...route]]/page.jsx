@@ -1,0 +1,571 @@
+import { notFound, redirect } from "next/navigation";
+import {
+  db,
+  read,
+  search,
+  artwork,
+  categories,
+  slugs,
+  filters,
+} from "../../lib/data";
+import { Finder, MapView, Nearby, Save, Submit, Dashboard } from "../actions";
+import { MapPin, ArrowRight, Flame } from "lucide-react";
+export const dynamic = "force-dynamic";
+const sections = {
+  "camping-types": ["camping_categories", "type"],
+  destinations: ["destinations", "destination"],
+  counties: ["counties", "county"],
+};
+const labels = {
+  campsites: "Explore campsites",
+  guides: "Camping guides",
+  host: "List your campsite",
+  map: "Campsite map",
+  saved: "Saved campsites",
+  account: "My account",
+  reset: "Choose a password",
+  community: "Camp community",
+  "camping-types": "Camping types",
+  destinations: "Destinations",
+  counties: "Counties",
+};
+export async function generateMetadata({ params }) {
+  const [page, slug] = (await params).route || [];
+  return page
+    ? {
+        title: slug
+          ? slug.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase())
+          : labels[page],
+        robots: ["account", "host", "saved", "reset", "map"].includes(page)
+          ? { index: false }
+          : undefined,
+      }
+    : {};
+}
+function Art({ c }) {
+  return c.image?.url ? (
+    <div
+      className="art"
+      style={{ backgroundImage: 'url("' + encodeURI(c.image.url) + '")' }}
+    >
+      {c.image.area && <small>Area photo</small>}
+    </div>
+  ) : (
+    <div className={"art pic" + artwork(c)}>
+      <small>Illustration</small>
+    </div>
+  );
+}
+function Cards({ items, p = {} }) {
+  return (
+    <div className="cards">
+      {items.map((c) => (
+        <article className="card" key={c.id}>
+          <Save id={c.id} />
+          <a
+            href={
+              "/campsites/" +
+              c.slug +
+              "?" +
+              new URLSearchParams(
+                Object.fromEntries(
+                  Object.entries(p).filter(([k]) =>
+                    ["guests", "checkin", "checkout"].includes(k),
+                  ),
+                ),
+              )
+            }
+          >
+            <Art c={c} />
+            <b className="tag">
+              {c.categories.find((t) =>
+                /lake|beach|forest|mountain|river/.test(t.slug),
+              )?.name ||
+                c.categories[0]?.name ||
+                "Camping"}
+            </b>
+            <div className="copy">
+              <h3>{c.name}</h3>
+              <p>
+                <MapPin size={15} />{" "}
+                {[c.town, c.county].filter(Boolean).join(", ")}{" "}
+                {c.distance_km != null && " · " + c.distance_km + " km"}
+              </p>
+              <p>
+                {c.activities
+                  .slice(0, 2)
+                  .map((x) => x.name)
+                  .join(" · ") || c.destination?.name}
+              </p>
+              <div className="row">
+                <span>
+                  {c.google_rating
+                    ? "⭐ " + c.google_rating + " Google"
+                    : c.price_from
+                      ? "From KES " + c.price_from
+                      : "Ask for rates"}
+                </span>
+                <span className="btn orange">View camp</span>
+              </div>
+            </div>
+          </a>
+        </article>
+      ))}
+    </div>
+  );
+}
+function Chips() {
+  return (
+    <div className="chips">
+      {categories.map((s, i) => (
+        <a href={"/camping-types/" + slugs[i]} key={s}>
+          <img
+            width="29"
+            height="29"
+            alt=""
+            src={
+              "/SVG/" +
+              [
+                "glamping",
+                "lakeside",
+                "safari-tent",
+                "family",
+                "mountains",
+                "beach",
+                "overland",
+                "budget",
+              ][i] +
+              ".svg"
+            }
+          />
+          {s}
+        </a>
+      ))}
+    </div>
+  );
+}
+const guides = () =>
+  read(
+    db
+      .from("articles")
+      .select("title,slug,excerpt")
+      .eq("status", "published")
+      .order("published_at", { ascending: false }),
+  );
+async function Home() {
+  const [data, articles, posts] = await Promise.all([
+    search({}, 100),
+    guides(),
+    read(
+      db
+        .from("community_posts")
+        .select("title,body")
+        .eq("status", "published")
+        .limit(2),
+    ),
+  ]);
+  const featured = [];
+  for (const scene of [0, 1, 2, 3, 0, 1]) {
+    const item =
+      data.items.find((c) => !featured.includes(c) && artwork(c) === scene) ||
+      data.items.find((c) => !featured.includes(c));
+    if (item) featured.push(item);
+  }
+  return (
+    <>
+      <section className="hero">
+        <div>
+          <h1>
+            Find your wild in <em>Kenya</em>
+          </h1>
+          <p>
+            Discover campsites, glamping stays and outdoor escapes near you.
+          </p>
+        </div>
+      </section>
+      <main className="home">
+        <Finder p={{}} />
+        <Chips />
+        <div className="split">
+          <section>
+            <div className="row">
+              <h2>
+                <Flame color="#d7571c" fill="#ffb64d" />
+                Explore Kenya’s camps
+              </h2>
+              <a href="/campsites">View all {data.total} →</a>
+            </div>
+            <Cards items={featured} />
+          </section>
+          <aside>
+            <section className="panel">
+              <h3>Camp community</h3>
+              {posts.length ? (
+                posts.map((x, i) => (
+                  <p key={i}>{x.title || x.body.slice(0, 120)}</p>
+                ))
+              ) : (
+                <p>
+                  Planning a weekend away? Ask other campers about routes, gear
+                  and places to pitch a tent.
+                </p>
+              )}
+              <a href="/community">Join the conversation →</a>
+            </section>
+            <section className="panel">
+              <h3>Travel tips & guides</h3>
+              {articles.slice(0, 3).map((x, i) => (
+                <a className="guide" key={x.slug} href={"/guides/" + x.slug}>
+                  <span className={"art pic" + (i + 1)} />
+                  {x.title}
+                  <ArrowRight size={16} />
+                </a>
+              ))}
+            </section>
+            <section className="panel sand">
+              <h3>Host a campsite in Kenya</h3>
+              <p>Help campers find your corner of Kenya.</p>
+              <a className="btn orange" href="/host">
+                + List your campsite
+              </a>
+            </section>
+            <section className="panel">
+              <h3>Camps near you</h3>
+              <p>Find stays within 100 km of your location.</p>
+              <Nearby />
+            </section>
+          </aside>
+        </div>
+        <h2>Camping news by email</h2>
+        <Submit kind="newsletter" label="Subscribe" />
+      </main>
+    </>
+  );
+}
+async function Detail({ slug, p }) {
+  const c = await read(
+    db
+      .from("campsite_cards")
+      .select("*")
+      .eq("slug", slug)
+      .eq("status", "published")
+      .maybeSingle(),
+  );
+  if (!c) notFound();
+  const [info, reviews] = await Promise.all([
+    read(
+      db
+        .from("campsites")
+        .select(
+          "description,address,phone,website,whatsapp,rules,directions,cancellation_policy",
+        )
+        .eq("id", c.id)
+        .single(),
+    ),
+    read(
+      db
+        .from("reviews")
+        .select("rating,body")
+        .eq("campsite_id", c.id)
+        .eq("status", "approved"),
+    ),
+  ]);
+  return (
+    <main>
+      <a href="/campsites">← Explore campsites</a>
+      <h1>{c.name}</h1>
+      <div className="split">
+        <section className="detail">
+          <Art c={c} />
+          <h2>
+            {c.county} · {c.town || c.destination?.name}
+          </h2>
+          <p>{info.description || c.summary}</p>
+          <p>{info.address}</p>
+          <p>
+            {[...c.categories, ...c.amenities, ...c.activities]
+              .map((x) => x.name)
+              .join(" • ")}
+          </p>
+          <p>
+            {c.price_from
+              ? "From KES " + c.price_from + " / " + c.price_unit
+              : "Contact the camp for current rates."}
+          </p>
+          <p>
+            {info.rules} {info.cancellation_policy}
+          </p>
+          <div className="flex flex-wrap gap-3">
+            {info.phone && (
+              <a className="btn" href={"tel:" + info.phone}>
+                Call {info.phone}
+              </a>
+            )}
+            {info.whatsapp && (
+              <a
+                className="btn"
+                href={"https://wa.me/" + info.whatsapp.replace(/\D/g, "")}
+              >
+                WhatsApp
+              </a>
+            )}
+            {/^https?:\/\//i.test(info.website) && (
+              <a className="btn" href={info.website}>
+                Website
+              </a>
+            )}
+          </div>
+          {c.lat != null && (
+            <>
+              <MapView items={[c]} />
+              <a
+                href={
+                  "https://www.google.com/maps/dir/?api=1&destination=" +
+                  c.lat +
+                  "," +
+                  c.lng
+                }
+              >
+                Get directions →
+              </a>
+            </>
+          )}
+          <p>{info.directions}</p>
+          <h2>Reviews</h2>
+          {reviews.map((r, i) => (
+            <p key={i}>
+              {r.rating}/5 · {r.body}
+            </p>
+          ))}
+          <details>
+            <summary>Write a review</summary>
+            <Submit kind="review" id={c.id} label="Submit review" />
+          </details>
+          <details>
+            <summary>Claim this campsite</summary>
+            <Submit kind="claim" id={c.id} label="Request verification" />
+          </details>
+        </section>
+        <aside>
+          <h2>Request a stay</h2>
+          <p>Dates are subject to owner confirmation. No payment is taken.</p>
+          <Submit kind="booking" id={c.id} p={p} label="Send booking request" />
+        </aside>
+      </div>
+    </main>
+  );
+}
+async function Directory({ page, p, title, intro }) {
+  const map = page === "map",
+    offset = Math.max(0, Math.min(100000, parseInt(p.offset) || 0)),
+    f = filters(p);
+  const [data, ...lists] = await Promise.all([
+    search(f, map ? 500 : 12, map ? 0 : offset),
+    ...["counties", "camping_categories", "activities", "amenities"].map((t) =>
+      read(db.from(t).select("name,slug").order("name")),
+    ),
+  ]);
+  const url = (n) => "?" + new URLSearchParams({ ...f, offset: n });
+  return (
+    <main>
+      <h1>{title}</h1>
+      <p>{intro}</p>
+      <Finder p={p} />
+      <form className="options" action={map ? "/map" : "/campsites"}>
+        {Object.entries(f)
+          .filter(
+            ([k]) =>
+              ![
+                "county",
+                "type",
+                "activity",
+                "amenity",
+                "sort",
+                "max",
+                "family",
+                "pets",
+                "accessible",
+              ].includes(k),
+          )
+          .map(([k, v]) => (
+            <input type="hidden" key={k} name={k} value={v} />
+          ))}
+        {lists.map((list, i) => {
+          const key = ["county", "type", "activity", "amenity"][i];
+          return (
+            <select key={key} name={key} aria-label={key} defaultValue={f[key]}>
+              <option value="">
+                {["All counties", "All stays", "Activities", "Amenities"][i]}
+              </option>
+              {list.map((t) => (
+                <option key={t.slug} value={t.slug}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          );
+        })}
+        <select aria-label="Sort" name="sort" defaultValue={f.sort}>
+          <option value="">Recommended</option>
+          <option value="rating">Top rated</option>
+          <option value="price_asc">Lowest price</option>
+          <option value="newest">Newest</option>
+          {f.lat && <option value="nearest">Nearest</option>}
+        </select>
+        <input
+          name="max"
+          type="number"
+          min="0"
+          placeholder="Max KES"
+          defaultValue={f.max}
+        />
+        {["family", "pets", "accessible"].map((k) => (
+          <label key={k}>
+            <input type="checkbox" name={k} value="1" defaultChecked={!!f[k]} />{" "}
+            {k}
+          </label>
+        ))}
+        <button>Apply</button>
+        <a href="/campsites">Clear</a>
+      </form>
+      <div className="row">
+        <h2>{data.total} stays</h2>
+        <Nearby />
+        <a href={(map ? "/campsites" : "/map") + url(0)}>
+          {map ? "List" : "Map"} view
+        </a>
+      </div>
+      {f.checkin && (
+        <p>
+          Known blocked dates are excluded. Confirm availability with the owner.
+        </p>
+      )}
+      {map && <MapView items={data.items} />}
+      <Cards items={map ? data.items.slice(0, 12) : data.items} p={p} />
+      {!data.total && <p>Try a wider area or clear the filters.</p>}
+      <div className="row">
+        {offset > 0 && <a href={url(offset - 12)}>← Previous</a>}
+        {!map && offset + 12 < data.total && (
+          <a href={url(offset + 12)}>Next page →</a>
+        )}
+      </div>
+    </main>
+  );
+}
+export default async function Page({ params, searchParams }) {
+  const [page, slug, extra] = (await params).route || [],
+    p = await searchParams;
+  if (!page) return <Home />;
+  if (page === "dashboard" || page === "admin") redirect("/account");
+  if (page === "campsite" && slug) redirect("/campsites/" + slug);
+  if (extra || !Object.hasOwn(labels, page)) notFound();
+  if (page === "campsites" && slug) return <Detail slug={slug} p={p} />;
+  if (page === "map" || page === "campsites")
+    return <Directory page={page} title={labels[page]} p={p} />;
+  if (Object.hasOwn(sections, page)) {
+    const [table, key] = sections[page];
+    const rows = await read(
+      db.from(table).select("name,slug,intro").order("name"),
+    );
+    if (slug) {
+      const t = rows.find((x) => x.slug === slug);
+      if (!t) notFound();
+      return (
+        <Directory
+          title={key === "type" ? t.name : "Camping in " + t.name}
+          intro={t.intro}
+          p={{ ...p, [key]: slug }}
+        />
+      );
+    }
+    return (
+      <main>
+        <h1>{labels[page]}</h1>
+        <div className="cards">
+          {rows.map((t) => (
+            <a className="panel" key={t.slug} href={"/" + page + "/" + t.slug}>
+              {t.name}
+            </a>
+          ))}
+        </div>
+      </main>
+    );
+  }
+  if (page === "guides") {
+    if (slug) {
+      const a = await read(
+        db
+          .from("articles")
+          .select("title,body")
+          .eq("status", "published")
+          .eq("slug", slug)
+          .maybeSingle(),
+      );
+      if (!a) notFound();
+      return (
+        <main className="prose">
+          <h1>{a.title}</h1>
+          {a.body
+            .split("\n")
+            .map((l, i) =>
+              l.startsWith("#") ? (
+                <h2 key={i}>{l.replace(/^#+ /, "")}</h2>
+              ) : (
+                <p key={i}>{l}</p>
+              ),
+            )}
+        </main>
+      );
+    }
+    return (
+      <main>
+        <h1>Camping guides</h1>
+        <div className="cards">
+          {(await guides()).map((a, i) => (
+            <a className="card" key={a.slug} href={"/guides/" + a.slug}>
+              <div className={"art pic" + (i % 4)} />
+              <div className="copy">
+                <h3>{a.title}</h3>
+                <p>{a.excerpt}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </main>
+    );
+  }
+  if (slug) notFound();
+  if (page === "community")
+    return (
+      <main className="prose">
+        <h1>Camp community</h1>
+        <p>Sign in to share a camping tip or question.</p>
+        <Submit kind="community" label="Post" />
+        {(
+          await read(
+            db
+              .from("community_posts")
+              .select("id,title,body")
+              .eq("status", "published")
+              .order("created_at", { ascending: false })
+              .limit(50),
+          )
+        ).map((x) => (
+          <article className="panel" key={x.id}>
+            <h3>{x.title}</h3>
+            <p>{x.body}</p>
+          </article>
+        ))}
+      </main>
+    );
+  return (
+    <main className="prose">
+      <h1>{labels[page]}</h1>
+      {page === "reset" ? (
+        <Submit kind="reset" label="Save password" />
+      ) : (
+        <Dashboard page={page} />
+      )}
+    </main>
+  );
+}

@@ -1,0 +1,497 @@
+@import "tailwindcss";
+:root {
+  --forest: #173f28;
+  --sand: #ede3d2;
+  --orange: #b84a17;
+}
+body {
+  background: #faf8f3;
+  color: #202820;
+  font:
+    15px/1.55 "Inter Variable",
+    sans-serif;
+}
+h1,
+h2,
+h3,
+.brand {
+  font-family: "Plus Jakarta Sans Variable", sans-serif;
+  font-weight: 850;
+  line-height: 1.18;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: clamp(30px, 4vw, 58px);
+  margin: 22px 0;
+}
+h2 {
+  font-size: clamp(21px, 2vw, 29px);
+  margin: 20px 0;
+}
+h3 {
+  font-size: 19px;
+}
+p {
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+a,
+summary {
+  font-weight: 700;
+  color: var(--forest);
+  cursor: pointer;
+}
+a:hover,
+summary:hover {
+  color: var(--orange);
+}
+header,
+footer,
+nav,
+.brand,
+.btn,
+button,
+.row,
+.guide,
+.finder,
+.finder label,
+.chips,
+.chips a,
+.options {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header,
+footer {
+  padding: 9px 3%;
+  background: white;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.brand {
+  font-size: 26px;
+  gap: 5px;
+  letter-spacing: -1.5px;
+}
+nav {
+  gap: 1vw;
+}
+nav a {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 9px;
+  border-radius: 30px;
+}
+nav a:hover,
+.btn,
+button {
+  background: var(--forest);
+  color: white;
+}
+.btn,
+button {
+  font-weight: 750;
+  border-radius: 50px;
+  padding: 11px 18px;
+  cursor: pointer;
+  justify-content: center;
+  width: fit-content;
+  font-size: 14px;
+}
+.orange {
+  background: linear-gradient(#cd581e, #a13b11);
+}
+button:hover,
+.btn:hover {
+  background: #316b42;
+  color: white;
+}
+button:disabled {
+  opacity: 0.55;
+}
+.hero {
+  background:
+    linear-gradient(90deg, #25130875, transparent 65%),
+    url(/sunset.webp) center 54% / cover;
+  height: clamp(280px, 23vw, 450px);
+  display: flex;
+  align-items: center;
+  padding: 0 6% 38px;
+}
+.hero h1 {
+  font-weight: 900;
+  font-style: italic;
+  color: white;
+  text-shadow: 0 3px 14px #391d0d;
+  font-size: 4.2vw;
+  margin: 0;
+}
+em {
+  color: #ffca53;
+}
+.hero p {
+  background: #ffe5c2ee;
+  padding: 5px 18px;
+  border-radius: 20px;
+  font-weight: 650;
+  width: fit-content;
+  font-size: 1.13vw;
+}
+main {
+  width: 95%;
+  max-width: 1540px;
+  margin: auto;
+  min-height: 60vh;
+  padding-bottom: 46px;
+}
+.home {
+  margin-top: -41px;
+}
+.finder {
+  background: white;
+  border-radius: 60px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 13px 18px;
+  margin: 0 auto 20px;
+  box-shadow: 0 5px 18px #3a230e26;
+  justify-content: center;
+}
+.finder label {
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 750;
+  border-right: 1px solid #ddd;
+}
+.finder input {
+  display: block;
+  font-weight: 450;
+  color: #525957;
+  font-size: 14px;
+  max-width: 100%;
+}
+.finder input[type="number"] {
+  width: 62px;
+}
+.finder button {
+  padding: 16px 24px;
+}
+.chips {
+  overflow-x: auto;
+  padding: 4px 2px 12px;
+  justify-content: space-between;
+}
+.chips a {
+  background: linear-gradient(white, #fff1de);
+  border: 1px solid #e3d9c9;
+  padding: 8px 19px;
+  border-radius: 40px;
+  white-space: nowrap;
+  box-shadow: 0 3px 4px #47350e12;
+  gap: 8px;
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(280px, 1.08fr);
+  gap: 22px;
+}
+aside,
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+aside {
+  padding-top: 13px;
+}
+.row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+h2 svg,
+p svg {
+  display: inline;
+  vertical-align: middle;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 17px;
+}
+.card,
+.panel {
+  border: 1px solid #e2ddd4;
+  border-radius: 19px;
+  background: white;
+  box-shadow: 0 3px 9px #3123120c;
+  overflow: hidden;
+  position: relative;
+}
+.panel {
+  padding: 19px;
+}
+.sand {
+  background: #ffeed7;
+}
+.guide {
+  border-top: 1px solid var(--sand);
+  margin-top: 12px;
+  padding-top: 12px;
+  font-size: 14px;
+}
+.art {
+  background-position: center;
+  background-size: cover;
+  aspect-ratio: 2.1;
+  position: relative;
+}
+.art[class*="pic"] {
+  background-image: url(/areas.webp);
+  background-size: 200% 200%;
+}
+.pic0 {
+  background-position: left top;
+}
+.pic1 {
+  background-position: right top;
+}
+.pic2 {
+  background-position: left bottom;
+}
+.pic3 {
+  background-position: right bottom;
+}
+.guide .art {
+  flex: 0 0 26%;
+  aspect-ratio: 1.3;
+  border-radius: 10px;
+}
+.art small,
+.tag,
+.heart {
+  position: absolute;
+  border-radius: 24px;
+  line-height: 1.3;
+}
+.art small {
+  bottom: 9px;
+  left: 10px;
+  background: #172614cf;
+  color: white;
+  font-size: 11px;
+  padding: 3px 9px;
+}
+.tag,
+.heart {
+  background: #fffdf4ed;
+  top: 11px;
+  left: 11px;
+  padding: 6px 12px;
+  font-size: 12px;
+  max-width: 74%;
+}
+.heart {
+  right: 11px;
+  left: auto;
+  padding: 7px;
+  color: #173f28;
+  z-index: 1;
+}
+.heart:hover {
+  color: white;
+}
+.copy {
+  padding: 14px;
+  color: #202820;
+  font-weight: 450;
+  font-size: 13px;
+}
+.copy p {
+  margin: 5px 0;
+}
+.copy .row {
+  margin-top: 12px;
+  font-weight: 650;
+}
+.copy .btn {
+  font-size: 12px;
+  padding: 6px 13px;
+}
+.card:hover {
+  box-shadow: 0 6px 20px #3a230e22;
+}
+.detail .art {
+  border-radius: 20px;
+}
+.options {
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+.options select,
+.options input[type="number"],
+.stack input,
+textarea {
+  padding: 10px;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #d5d2c8;
+  max-width: 100%;
+}
+.options select,
+.options input {
+  max-width: 165px;
+}
+.stack label,
+.options label {
+  text-transform: capitalize;
+  font-weight: 650;
+}
+.stack input,
+textarea {
+  width: 100%;
+  display: block;
+  font-weight: 400;
+}
+.stack {
+  max-width: 640px;
+}
+.prose {
+  max-width: 760px;
+  line-height: 1.8;
+}
+details {
+  padding: 15px 0;
+}
+footer {
+  background: #e9edde;
+}
+@media (max-width: 1120px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .split > section {
+    min-width: 0;
+  }
+  nav {
+    order: 4;
+    width: 100%;
+    justify-content: center;
+  }
+  .finder label {
+    padding: 0 5px;
+  }
+  .hero p {
+    font-size: 14px;
+  }
+  .finder {
+    flex-wrap: wrap;
+    border-radius: 26px;
+  }
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  header {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .brand img {
+    width: 35px;
+    height: 35px;
+  }
+  header .btn {
+    font-size: 11px;
+    padding: 8px;
+  }
+  nav {
+    justify-content: space-around;
+  }
+  nav a {
+    font-size: 11px;
+    flex-direction: column;
+    gap: 3px;
+    padding: 4px;
+  }
+  .hero {
+    background-position: 62% center;
+    align-items: start;
+    padding: 22px 4%;
+    height: 275px;
+  }
+  .hero h1 {
+    font-size: 8vw;
+  }
+  .hero p {
+    font-size: 12px;
+    max-width: 57%;
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+  .home {
+    margin-top: -69px;
+  }
+  .finder {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    gap: 10px;
+    padding: 15px;
+  }
+  .finder label {
+    min-width: 0;
+    border: 0;
+    font-size: 12px;
+    gap: 4px;
+  }
+  .finder span {
+    min-width: 0;
+  }
+  .finder input {
+    width: 100%;
+    font-size: 13px;
+  }
+  .finder button {
+    grid-column: 1/-1;
+    width: 100%;
+    padding: 11px;
+  }
+  .finder svg {
+    display: none;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .row {
+    gap: 4px;
+    margin-bottom: 10px;
+  }
+  .row a {
+    font-size: 12px;
+  }
+  .chips a {
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+  .chips {
+    gap: 8px;
+  }
+  main {
+    width: 93%;
+  }
+  h2 {
+    margin: 12px 0;
+  }
+  .options {
+    gap: 6px;
+  }
+  .options select,
+  .options input[type="number"] {
+    width: 46%;
+  }
+}
