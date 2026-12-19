@@ -15,3 +15,10 @@ Run `npm test`, `npm run lint`, `npm run build`, then `npm start`. Import the br
 ## Data review
 
 The two Google Places exports cover 356 IDs. The workbook has 125 unique IDs including 29 shared with the exports. All 262 database IDs match this combined set. Keep the remaining 190 candidates offline until verified. Do not commit the source exports. Missing photos use labelled generated category illustrations, never proof of property conditions.
+
+## Administration
+Sign in through /account with a confirmed administrator account. Open Manage site. Database policies enforce access. The first administrator must match the designated bootstrap email. The homepage reads home, features and contact settings. Banner URLs should point to authorised HTTPS images. Site settings are public and must never contain passwords or keys.
+
+Location codes use the existing county, constituency and ward hierarchy. Enter constituencies before wards. On an existing hosted project the locations migration and admin editing policies were applied together. Check migration history before syncing any database.
+
+Imports accept CSV, JSON arrays and the first XLSX sheet. Review matches and select eligible rows. Imports only create drafts. No photos, reviews or ownership credentials are imported. Photo removal detaches the database record but leaves the original storage object. Visit counts use a random session identifier and exclude browsers requesting Do Not Track or Global Privacy Control.

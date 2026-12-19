@@ -1,4 +1,6 @@
 "use client";
+import Admin from "./admin";
+import { Settings } from "lucide-react";
 import { useState } from "react";
 import {
   LayoutGrid,
@@ -41,7 +43,12 @@ export default function Workspace({ data, page, children }) {
     ["Bookings", CalendarDays],
     ["Saved camps", Heart],
     ["My listings", TentTree],
-    ...(admin ? [["Approvals", ShieldCheck]] : []),
+    ...(admin
+      ? [
+          ["Manage site", Settings],
+          ["Approvals", ShieldCheck],
+        ]
+      : []),
     ["Notifications", Bell],
   ];
   const active = bookings.filter((b) => b.status === "accepted"),
@@ -298,7 +305,9 @@ export default function Workspace({ data, page, children }) {
               <button onClick={() => go("List a camp")}>+ Add campsite</button>
             )}
           </div>
-          {overview || tab === "Bookings" ? (
+          {admin && tab === "Manage site" ? (
+            <Admin user={user} search={q} />
+          ) : overview || tab === "Bookings" ? (
             records.length ? (
               <div className="scroll">
                 <table>

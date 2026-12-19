@@ -1,0 +1,779 @@
+"use client";
+import { useEffect, useState } from "react";
+import { db, read, today } from "../lib/data";
+import { prepare, slugify } from "../lib/imports";
+const schema = {
+  Campsites: [
+    "campsites",
+    "name slug status county_id constituency_id ward_id town address lat lng phone whatsapp website summary description price_from price_unit directions rules cancellation_policy seo_title seo_description",
+  ],
+  Prices: [
+    "campsite_prices",
+    "campsite_id label amount audience guest unit notes",
+  ],
+  Photos: ["campsite_images", "campsite_id alt credit sort is_area_photo"],
+  Amenities: ["amenities", "name slug intro published"],
+  Activities: ["activities", "name slug intro published"],
+  Counties: ["counties", "name slug region intro seo_title seo_description"],
+  Constituencies: ["constituencies", "id county_id name slug"],
+  Wards: ["wards", "id constituency_id name"],
+  Guides: [
+    "articles",
+    "title slug status excerpt body seo_title seo_description",
+  ],
+  Settings: ["site_settings", ""],
+  Claims: ["listing_claims", ""],
+  Users: ["profiles", ""],
+  Analytics: ["analytics_events", ""],
+  Import: ["campsites", ""],
+};
+const settings = {
+  home: "headline highlight subheading host_title host_text banner_url show_categories show_guides show_host",
+  features: "community newsletter",
+  contact: "email phone address whatsapp",
+};
+const selects = {
+  county_id: "counties",
+  constituency_id: "constituencies",
+  ward_id: "wards",
+  campsite_id: "campsites",
+};
+const choices = {
+  guest: ["any", "adult", "child"],
+  audience: ["any", "resident", "non_resident"],
+  unit: ["person", "tent", "night", "vehicle", "group"],
+};
+const heading = (x) =>
+  x.name ||
+  x.title ||
+  x.label ||
+  x.alt ||
+  x.display_name ||
+  x.key ||
+  x.campsites?.name ||
+  x.id;
+async function all(table, fields = "*") {
+  const rows = [];
+  for (let i = 0; ; i += 500) {
+    const batch = await read(
+      db
+        .from(table)
+        .select(fields)
+        .order(
+          table === "site_settings"
+            ? "key"
+            : table === "user_roles"
+              ? "user_id"
+              : "id",
+        )
+        .range(i, i + 499),
+    );
+    rows.push(...batch);
+    if (batch.length < 500) return rows;
+  }
+}
+async function load(section) {
+  const [table, fields] = schema[section];
+  if (section === "Analytics")
+    return {
+      metrics: await read(
+        db.rpc("admin_overview", {
+          d1: new Date(Date.parse(today()) - 29 * 86400000)
+            .toISOString()
+            .slice(0, 10),
+          d2: today(),
+        }),
+      ),
+      rows: [],
+    };
+  const refs = Object.values(selects).filter((t) =>
+    fields.includes(Object.keys(selects).find((k) => selects[k] === t)),
+  );
+  if (section === "Users") refs.push("user_roles");
+  if (section === "Campsites") refs.push("activities", "amenities");
+  const [rows, ...lists] = await Promise.all([
+    all(
+      table,
+      section === "Claims"
+        ? "*,campsites(name)"
+        : section === "Import"
+          ? "name,google_place_id,lat,lng"
+          : section === "Users"
+            ? "id,display_name,username,suspended"
+            : "*",
+    ),
+    ...refs.map((t) =>
+      all(
+        t,
+        t === "user_roles"
+          ? "user_id,role"
+          : t === "constituencies"
+            ? "id,name,county_id"
+            : t === "wards"
+              ? "id,name,constituency_id"
+              : "id,name",
+      ),
+    ),
+  ]);
+  return {
+    rows,
+    ...Object.fromEntries(
+      refs.map((t, i) => [
+        t,
+        lists[i].sort((a, b) => String(a.name).localeCompare(String(b.name))),
+      ]),
+    ),
+  };
+}
+export default function Admin({ user, search }) {
+  const [section, choose] = useState("Campsites");
+  return (
+    <div className="management">
+      <div className="switches">
+        {Object.keys(schema).map((k) => (
+          <button
+            key={k}
+            aria-pressed={section === k}
+            onClick={() => choose(k)}
+          >
+            {k}
+          </button>
+        ))}
+      </div>
+      <Manager key={section} section={section} user={user} search={search} />
+    </div>
+  );
+}
+function Manager({ section, user, search }) {
+  const [table, fields] = schema[section],
+    [data, set] = useState(null),
+    [row, edit] = useState(null),
+    [message, say] = useState(""),
+    [busy, wait] = useState(false),
+    [limit, more] = useState(30);
+  useEffect(() => {
+    let active = true;
+    load(section)
+      .then((d) => {
+        if (active) set(d);
+      })
+      .catch((e) => say(e.message));
+    return () => {
+      active = false;
+    };
+  }, [section]);
+  async function run(job) {
+    if (busy) return;
+    wait(true);
+    say("");
+    try {
+      await job();
+      edit(null);
+      say("Saved.");
+      set(await load(section));
+    } catch (e) {
+      say(e.message);
+    } finally {
+      wait(false);
+    }
+  }
+  if (!data) return <p>{message || "Loading…"}</p>;
+  if (data.metrics)
+    return (
+      <>
+        <h3>Website activity · Last 30 days</h3>
+        <div className="facts">
+          {Object.entries(data.metrics)
+            .filter(([, v]) => typeof v === "number")
+            .map(([k, v]) => (
+              <div key={k}>
+                {k.replaceAll("_", " ")}
+                <strong>{v}</strong>
+              </div>
+            ))}
+        </div>
+        <h3>Current totals</h3>
+        <div className="facts">
+          {Object.entries(data.metrics.counts).map(([k, v]) => (
+            <div key={k}>
+              {k.replaceAll("_", " ")}
+              <strong>{v}</strong>
+            </div>
+          ))}
+        </div>
+      </>
+    );
+  const rows = data.rows
+    .filter((r) =>
+      [
+        heading(r),
+        r.town,
+        r.username,
+        r.status,
+        r.slug,
+        r.key,
+        data.campsites?.find((c) => c.id === r.campsite_id)?.name,
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(search.toLowerCase()),
+    )
+    .sort((a, b) => String(heading(a)).localeCompare(String(heading(b))));
+  return (
+    <fieldset disabled={busy}>
+      <p role="status">{busy ? "Saving…" : message}</p>
+      {section === "Import" ? (
+        <Importer existing={data.rows} run={run} />
+      ) : row ? (
+        <Editor
+          {...{ section, user, table, fields, data, row, run }}
+          close={() => {
+            edit(null);
+            say("");
+          }}
+        />
+      ) : (
+        <>
+          <div className="line">
+            <h3>
+              {section} · {rows.length}
+            </h3>
+            {fields && section !== "Counties" && (
+              <button className="primary" onClick={() => edit({})}>
+                + Add record
+              </button>
+            )}
+          </div>
+          {rows.slice(0, limit).map((r) => {
+            const role = data.user_roles?.find((x) => x.user_id === r.id)?.role;
+            return (
+              <div
+                className={section === "Campsites" ? "entry camp-row" : "entry"}
+                key={r.key || r.id}
+              >
+                <div className="line">
+                  <strong>
+                    {heading(r)}
+                    {section === "Campsites" && (
+                      <small>
+                        {[
+                          r.town,
+                          data.counties.find((c) => c.id === r.county_id)?.name,
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}
+                      </small>
+                    )}
+                  </strong>
+                  <small>{r.status || r.town || r.key || r.username}</small>
+                </div>
+                {r.url && <img width="110" alt={r.alt || ""} src={r.url} />}
+                {r.campsite_id && (
+                  <p>
+                    {data.campsites?.find((c) => c.id === r.campsite_id)?.name}{" "}
+                    {r.currency} {r.amount}
+                  </p>
+                )}
+                {section === "Claims" ? (
+                  <>
+                    <p>
+                      {r.role_at_camp} · {r.phone}
+                    </p>
+                    <p>{r.evidence}</p>
+                    {/^https:\/\//.test(r.evidence_url) && (
+                      <a href={r.evidence_url} target="_blank" rel="noreferrer">
+                        View evidence
+                      </a>
+                    )}
+                    {r.status === "pending" &&
+                      [true, false].map((approve) => (
+                        <button
+                          key={String(approve)}
+                          onClick={() =>
+                            confirm(
+                              approve
+                                ? "Transfer listing ownership to this claimant?"
+                                : "Reject this claim?",
+                            ) &&
+                            run(() =>
+                              read(
+                                db.rpc("decide_claim", {
+                                  claim: r.id,
+                                  approve,
+                                }),
+                              ),
+                            )
+                          }
+                        >
+                          {approve ? "Approve" : "Reject"}
+                        </button>
+                      ))}
+                  </>
+                ) : section === "Users" ? (
+                  <>
+                    <span>{role}</span>
+                    {r.id !== user.id && (
+                      <>
+                        <button
+                          onClick={() =>
+                            confirm("Change account access?") &&
+                            run(() =>
+                              read(
+                                db.rpc("set_user_suspended", {
+                                  uid: r.id,
+                                  value: !r.suspended,
+                                }),
+                              ),
+                            )
+                          }
+                        >
+                          {r.suspended ? "Restore" : "Suspend"}
+                        </button>
+                        {["owner", "camper"].includes(role) && (
+                          <button
+                            onClick={() =>
+                              confirm("Change account role?") &&
+                              run(() =>
+                                read(
+                                  db.rpc("set_user_role", {
+                                    uid: r.id,
+                                    new_role:
+                                      role === "owner" ? "camper" : "owner",
+                                  }),
+                                ),
+                              )
+                            }
+                          >
+                            Make {role === "owner" ? "camper" : "owner"}
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <button
+                      onClick={() => {
+                        say("");
+                        edit(r);
+                      }}
+                    >
+                      Edit
+                    </button>
+                    {["Photos", "Prices"].includes(section) && (
+                      <button
+                        onClick={() =>
+                          confirm("Remove from the listing?") &&
+                          run(() =>
+                            read(
+                              db
+                                .from(table)
+                                .delete()
+                                .eq("id", r.id)
+                                .select()
+                                .single(),
+                            ),
+                          )
+                        }
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          })}
+          {rows.length > limit && (
+            <button onClick={() => more(limit + 30)}>Show more</button>
+          )}
+        </>
+      )}
+    </fieldset>
+  );
+}
+function Editor({ section, user, table, fields, data, row, run, close }) {
+  const isSetting = section === "Settings",
+    values = isSetting ? row.value : row;
+  const [v, change] = useState(values);
+  const names = (isSetting ? settings[row.key] : fields).split(" ");
+  const opts = {
+    ...choices,
+    status:
+      section === "Guides"
+        ? ["draft", "published", "archived"]
+        : [
+            "draft",
+            "pending",
+            "published",
+            "rejected",
+            "suspended",
+            "archived",
+          ],
+  };
+  async function save(e) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget),
+      payload = {};
+    for (const k of names) {
+      if (k === "id" && row.id) continue;
+      const value = f.get(k);
+      payload[k] =
+        ["published", "is_area_photo", "community", "newsletter"].includes(k) ||
+        k.startsWith("show_")
+          ? value === "on"
+          : value === ""
+            ? null
+            : value;
+    }
+    if (names.includes("slug") && !payload.slug)
+      payload.slug = slugify(payload.name || payload.title);
+    if (payload.status === "published" && row.status !== "published")
+      payload.published_at = new Date().toISOString();
+    if (
+      payload.status &&
+      payload.status !== row.status &&
+      !confirm("Save as " + payload.status + "?")
+    )
+      return;
+    run(async () => {
+      if (isSetting)
+        return read(
+          db
+            .from(table)
+            .update({ value: { ...values, ...payload } })
+            .eq("key", row.key)
+            .eq("updated_at", row.updated_at)
+            .select()
+            .single(),
+        );
+      let path;
+      if (section === "Photos" && !row.id) {
+        const file = f.get("photo");
+        if (file.type !== "image/webp" || file.size > 3145728)
+          throw Error("Choose a WebP photo up to 3 MB.");
+        path = user.id + "/" + crypto.randomUUID() + ".webp";
+        await read(db.storage.from("photos").upload(path, file));
+        payload.url = db.storage
+          .from("photos")
+          .getPublicUrl(path).data.publicUrl;
+        payload.uploaded_by = user.id;
+      }
+      try {
+        let req = row.id
+          ? db.from(table).update(payload).eq("id", row.id)
+          : db.from(table).insert(payload);
+        if (row.updated_at) req = req.eq("updated_at", row.updated_at);
+        await read(req.select().single());
+      } catch (err) {
+        if (path) await db.storage.from("photos").remove([path]);
+        throw err;
+      }
+    });
+  }
+  return (
+    <>
+      <div className="line">
+        <h3>
+          {row.key || section} · {row.id || row.key ? "Edit" : "New"}
+        </h3>
+        <button onClick={close}>Back to list</button>
+      </div>
+      <form onSubmit={save}>
+        <div className="fields">
+          {names.map((k) => {
+            const ref = selects[k],
+              bool =
+                [
+                  "published",
+                  "is_area_photo",
+                  "community",
+                  "newsletter",
+                ].includes(k) || k.startsWith("show_");
+            const required =
+              [
+                "id",
+                "name",
+                "title",
+                "label",
+                "amount",
+                "campsite_id",
+                "alt",
+                "body",
+                "sort",
+                "headline",
+                "highlight",
+              ].includes(k) ||
+              (section === "Wards" && k === "constituency_id") ||
+              (section === "Constituencies" && k === "county_id");
+            return (
+              <label key={k}>
+                {k.replace(/_id$/, "").replaceAll("_", " ")}
+                {ref ? (
+                  <select
+                    name={k}
+                    required={required}
+                    value={v[k] ?? ""}
+                    onChange={(e) =>
+                      change({
+                        ...v,
+                        [k]: e.target.value,
+                        ...(k === "county_id"
+                          ? { constituency_id: null, ward_id: null }
+                          : k === "constituency_id"
+                            ? { ward_id: null }
+                            : {}),
+                      })
+                    }
+                  >
+                    <option value="">Choose…</option>
+                    {data[ref]
+                      .filter(
+                        (t) =>
+                          !t.county_id ||
+                          !v.county_id ||
+                          t.county_id == v.county_id,
+                      )
+                      .filter(
+                        (t) =>
+                          !t.constituency_id ||
+                          !v.constituency_id ||
+                          t.constituency_id == v.constituency_id,
+                      )
+                      .map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                  </select>
+                ) : opts[k] ? (
+                  <select name={k} defaultValue={values[k]}>
+                    {opts[k].map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                ) : bool ? (
+                  <input
+                    name={k}
+                    type="checkbox"
+                    defaultChecked={values[k] ?? k.startsWith("show_")}
+                  />
+                ) : [
+                    "body",
+                    "description",
+                    "summary",
+                    "intro",
+                    "excerpt",
+                    "rules",
+                    "directions",
+                    "cancellation_policy",
+                  ].includes(k) ? (
+                  <textarea
+                    name={k}
+                    required={required}
+                    rows={k === "body" ? 14 : 3}
+                    defaultValue={values[k] || ""}
+                  />
+                ) : (
+                  <input
+                    name={k}
+                    readOnly={k === "id" && !!row.id}
+                    required={required}
+                    defaultValue={values[k] ?? (k === "sort" ? 0 : "")}
+                    type={
+                      [
+                        "sort",
+                        "amount",
+                        "id",
+                        "lat",
+                        "lng",
+                        "price_from",
+                      ].includes(k)
+                        ? "number"
+                        : ["website", "banner_url"].includes(k)
+                          ? "url"
+                          : "text"
+                    }
+                    step="any"
+                  />
+                )}
+              </label>
+            );
+          })}
+        </div>
+        {section === "Photos" && !row.id && (
+          <label>
+            Authorised WebP photograph · 3 MB maximum
+            <input required name="photo" type="file" accept="image/webp" />
+          </label>
+        )}
+        <button className="primary">Save changes</button>
+      </form>
+      {section === "Campsites" && row.id && (
+        <>
+          <Relations
+            id={row.id}
+            items={data.amenities}
+            kind="amenities"
+            field="amenity_id"
+          />
+          <Relations
+            id={row.id}
+            items={data.activities}
+            kind="activities"
+            field="activity_id"
+          />
+        </>
+      )}
+    </>
+  );
+}
+function Relations({ id, items, kind, field }) {
+  const [ids, set] = useState(null),
+    [msg, say] = useState("");
+  const table = "campsite_" + kind;
+  useEffect(() => {
+    read(db.from(table).select(field).eq("campsite_id", id))
+      .then((r) => set(r.map((x) => x[field])))
+      .catch((e) => say(e.message));
+  }, [id, table, field]);
+  return (
+    <details>
+      <summary>Manage {kind} · changes save immediately</summary>
+      {msg}
+      {ids &&
+        items.map((x) => (
+          <button
+            key={x.id}
+            aria-pressed={ids.includes(x.id)}
+            onClick={async () => {
+              const pair = { campsite_id: id, [field]: x.id },
+                on = ids.includes(x.id);
+              try {
+                await read(
+                  (on
+                    ? db.from(table).delete().match(pair)
+                    : db.from(table).insert(pair)
+                  )
+                    .select()
+                    .single(),
+                );
+                set((old) =>
+                  on ? old.filter((i) => i !== x.id) : [...old, x.id],
+                );
+                say("Saved");
+              } catch (e) {
+                say(e.message);
+              }
+            }}
+          >
+            {ids.includes(x.id) ? "✓ " : ""}
+            {x.name}
+          </button>
+        ))}
+    </details>
+  );
+}
+function Importer({ existing, run }) {
+  const [rows, set] = useState([]),
+    [msg, say] = useState(""),
+    [picked, pick] = useState([]);
+  async function parse(file) {
+    set([]);
+    pick([]);
+    say("Reading file…");
+    try {
+      if (!file || file.size > 25000000)
+        throw Error("Select a file up to 25 MB.");
+      let data;
+      if (/\.json$/i.test(file.name)) data = JSON.parse(await file.text());
+      else if (/\.xlsx$/i.test(file.name)) {
+        const { readSheet } = await import("read-excel-file/browser");
+        const [header, ...lines] = await readSheet(file);
+        data = lines.map((line) =>
+          Object.fromEntries(header.map((h, i) => [h, line[i]])),
+        );
+      } else {
+        const papa = (await import("papaparse")).default;
+        const result = papa.parse(await file.text(), {
+          header: true,
+          skipEmptyLines: true,
+        });
+        if (result.errors.length) throw Error(result.errors[0].message);
+        data = result.data;
+      }
+      if (!Array.isArray(data) || data.length > 5000)
+        throw Error("Provide up to 5,000 rows per file.");
+      set(prepare(data, existing));
+      say("");
+    } catch (e) {
+      say(e.message);
+    }
+  }
+  const ready = rows.filter((x) => !x.reason);
+  return (
+    <>
+      <p>
+        Review candidates before saving drafts. Existing listings stay
+        unchanged. Use name or title, place_id or placeId, latitude and
+        longitude.
+      </p>
+      <input
+        type="file"
+        accept=".csv,.json,.xlsx"
+        onChange={(e) => parse(e.target.files[0])}
+      />
+      <p>{msg}</p>
+      {!!rows.length && (
+        <>
+          <h3>
+            {ready.length} eligible · {rows.length - ready.length} skipped
+          </h3>
+          <button onClick={() => pick(picked.length ? [] : ready)}>
+            {picked.length ? "Clear selection" : "Select eligible"}
+          </button>
+          <button
+            className="primary"
+            disabled={!picked.length}
+            onClick={() =>
+              confirm("Create " + picked.length + " unpublished drafts?") &&
+              run(async () => {
+                await read(
+                  db.from("campsites").insert(
+                    picked.map(({ row }) => ({
+                      ...row,
+                      slug: row.slug + "-" + crypto.randomUUID().slice(0, 8),
+                    })),
+                  ),
+                );
+                set([]);
+                pick([]);
+              })
+            }
+          >
+            Create {picked.length} drafts
+          </button>
+          <div style={{ maxHeight: 440, overflow: "auto" }}>
+            {rows.map((x, i) => (
+              <label className="entry" key={i}>
+                <input
+                  type="checkbox"
+                  checked={picked.includes(x)}
+                  disabled={!!x.reason}
+                  onChange={(e) =>
+                    pick(
+                      e.target.checked
+                        ? [...picked, x]
+                        : picked.filter((y) => y !== x),
+                    )
+                  }
+                />{" "}
+                {x.row.name} · {x.row.town || x.row.address} {x.reason}
+              </label>
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  );
+}

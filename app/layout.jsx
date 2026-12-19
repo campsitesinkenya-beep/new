@@ -1,3 +1,4 @@
+import Visits from "./visits";
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/plus-jakarta-sans/index.css";
 import "leaflet/dist/leaflet.css";
@@ -16,6 +17,7 @@ export default function Layout({ children }) {
   return (
     <html lang="en">
       <body>
+        <Visits />
         <header>
           <a href="/" className="brand">
             <img width="51" height="51" src="/SVG/camp-kenya.svg" alt="" />

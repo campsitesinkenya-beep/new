@@ -401,3 +401,80 @@ body:has(.desk) main {
     font-size: 10px;
   }
 }
+.management fieldset {
+  min-width: 0;
+}
+.management .switches {
+  margin: 16px 0;
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  background: var(--soft);
+  padding: 8px;
+  border-radius: 16px;
+}
+.management .switches button[aria-pressed="true"],
+.management .primary {
+  background: #173f28;
+  color: white;
+}
+.management .fields,
+.management .facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.management label,
+.management .facts div {
+  display: block;
+  text-transform: capitalize;
+  font-weight: 600;
+}
+.management :is(input:not([type="checkbox"]), select, textarea),
+.management .facts div {
+  display: block;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: var(--soft);
+  border-radius: 10px;
+  margin-top: 6px;
+  font-weight: 400;
+}
+.management input[type="checkbox"] {
+  width: auto;
+  accent-color: #173f28;
+  margin: 8px;
+}
+.management .facts strong {
+  display: block;
+  font-size: 24px;
+}
+.management .entry {
+  overflow-wrap: anywhere;
+}
+.management .fields label:has(textarea) {
+  grid-column: 1/-1;
+}
+.management button {
+  border: 1px solid var(--line);
+}
+.management .camp-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.management .camp-row .line {
+  flex: 1;
+  min-width: 0;
+}
+.management .camp-row .line > small {
+  padding: 5px 10px;
+  background: var(--soft);
+  border-radius: 20px;
+  text-transform: capitalize;
+}
+.management .camp-row strong small {
+  font-weight: 400;
+}

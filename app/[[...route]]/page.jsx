@@ -31,6 +31,18 @@ const labels = {
 };
 export async function generateMetadata({ params }) {
   const [page, slug] = (await params).route || [];
+  if (slug && ["campsites", "guides", "counties"].includes(page)) {
+    const { data } = await db
+      .from(page === "guides" ? "articles" : page)
+      .select("seo_title,seo_description")
+      .eq("slug", slug)
+      .maybeSingle();
+    if (data)
+      return {
+        title: data.seo_title || slug.replaceAll("-", " "),
+        description: data.seo_description || undefined,
+      };
+  }
   return page
     ? {
         title: slug
@@ -153,7 +165,8 @@ const guides = () =>
       .order("published_at", { ascending: false }),
   );
 async function Home() {
-  const [data, articles, posts] = await Promise.all([
+  const [settings, data, articles, posts] = await Promise.all([
+    read(db.from("site_settings").select("key,value")),
     search({}, 100),
     guides(),
     read(
@@ -164,6 +177,11 @@ async function Home() {
         .limit(2),
     ),
   ]);
+  const {
+    home = {},
+    features = {},
+    contact = {},
+  } = Object.fromEntries(settings.map((s) => [s.key, s.value]));
   const featured = [];
   for (const scene of [0, 1, 2, 3, 0, 1]) {
     const item =
@@ -173,19 +191,33 @@ async function Home() {
   }
   return (
     <>
-      <section className="hero">
+      <section
+        className="hero"
+        style={
+          /^https:\/\//.test(home.banner_url)
+            ? {
+                backgroundImage:
+                  'linear-gradient(90deg,#25130875,transparent 65%),url("' +
+                  encodeURI(home.banner_url) +
+                  '")',
+              }
+            : undefined
+        }
+      >
         <div>
           <h1>
-            Find your wild in <em>Kenya</em>
+            {home.headline || "Find your wild in"}{" "}
+            <em>{home.highlight || "Kenya"}</em>
           </h1>
           <p>
-            Discover campsites, glamping stays and outdoor escapes near you.
+            {home.subheading ||
+              "Discover campsites, glamping stays and outdoor escapes near you."}
           </p>
         </div>
       </section>
       <main className="home">
         <Finder p={{}} />
-        <Chips />
+        {home.show_categories !== false && <Chips />}
         <div className="split">
           <section>
             <div className="row">
@@ -198,37 +230,45 @@ async function Home() {
             <Cards items={featured} />
           </section>
           <aside>
-            <section className="panel">
-              <h3>Camp community</h3>
-              {posts.length ? (
-                posts.map((x, i) => (
-                  <p key={i}>{x.title || x.body.slice(0, 120)}</p>
-                ))
-              ) : (
+            {features.community !== false && (
+              <section className="panel">
+                <h3>Camp community</h3>
+                {posts.length ? (
+                  posts.map((x, i) => (
+                    <p key={i}>{x.title || x.body.slice(0, 120)}</p>
+                  ))
+                ) : (
+                  <p>
+                    Planning a weekend away? Ask other campers about routes,
+                    gear and places to pitch a tent.
+                  </p>
+                )}
+                <a href="/community">Join the conversation →</a>
+              </section>
+            )}
+            {home.show_guides !== false && (
+              <section className="panel">
+                <h3>Travel tips & guides</h3>
+                {articles.slice(0, 3).map((x, i) => (
+                  <a className="guide" key={x.slug} href={"/guides/" + x.slug}>
+                    <span className={"art pic" + (i + 1)} />
+                    {x.title}
+                    <ArrowRight size={16} />
+                  </a>
+                ))}
+              </section>
+            )}
+            {home.show_host !== false && (
+              <section className="panel sand">
+                <h3>{home.host_title || "Host a campsite in Kenya"}</h3>
                 <p>
-                  Planning a weekend away? Ask other campers about routes, gear
-                  and places to pitch a tent.
+                  {home.host_text || "Help campers find your corner of Kenya."}
                 </p>
-              )}
-              <a href="/community">Join the conversation →</a>
-            </section>
-            <section className="panel">
-              <h3>Travel tips & guides</h3>
-              {articles.slice(0, 3).map((x, i) => (
-                <a className="guide" key={x.slug} href={"/guides/" + x.slug}>
-                  <span className={"art pic" + (i + 1)} />
-                  {x.title}
-                  <ArrowRight size={16} />
+                <a className="btn orange" href="/host">
+                  + List your campsite
                 </a>
-              ))}
-            </section>
-            <section className="panel sand">
-              <h3>Host a campsite in Kenya</h3>
-              <p>Help campers find your corner of Kenya.</p>
-              <a className="btn orange" href="/host">
-                + List your campsite
-              </a>
-            </section>
+              </section>
+            )}
             <section className="panel">
               <h3>Camps near you</h3>
               <p>Find stays within 100 km of your location.</p>
@@ -236,8 +276,17 @@ async function Home() {
             </section>
           </aside>
         </div>
-        <h2>Camping news by email</h2>
-        <Submit kind="newsletter" label="Subscribe" />
+        {features.newsletter !== false && (
+          <>
+            <h2>Camping news by email</h2>
+            <Submit kind="newsletter" label="Subscribe" />
+          </>
+        )}
+        <p>
+          {[contact.email, contact.phone, contact.address, contact.whatsapp]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
       </main>
     </>
   );
@@ -252,7 +301,21 @@ async function Detail({ slug, p }) {
       .maybeSingle(),
   );
   if (!c) notFound();
-  const [info, reviews] = await Promise.all([
+  const [prices, photos, info, reviews] = await Promise.all([
+    read(
+      db
+        .from("campsite_prices")
+        .select("*")
+        .eq("campsite_id", c.id)
+        .order("sort"),
+    ),
+    read(
+      db
+        .from("campsite_images")
+        .select("*")
+        .eq("campsite_id", c.id)
+        .order("sort"),
+    ),
     read(
       db
         .from("campsites")
@@ -277,6 +340,25 @@ async function Detail({ slug, p }) {
       <div className="split">
         <section className="detail">
           <Art c={c} />
+          <div className="cards">
+            {photos
+              .filter((x) => x.url !== c.image?.url)
+              .map((x) => (
+                <figure key={x.id}>
+                  <img src={x.url} alt={x.alt || c.name} />
+                  <figcaption>
+                    {x.is_area_photo ? "Area photo · " : ""}
+                    {x.credit}
+                  </figcaption>
+                </figure>
+              ))}
+          </div>
+          {prices.map((x) => (
+            <p key={x.id}>
+              {x.label} · {x.currency} {x.amount} per {x.unit} ·{" "}
+              {x.audience.replace("_", " ")} · {x.guest} {x.notes}
+            </p>
+          ))}
           <h2>
             {c.county} · {c.town || c.destination?.name}
           </h2>
