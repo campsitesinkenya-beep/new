@@ -9,10 +9,11 @@ export default function Visits() {
       !path ||
       navigator.doNotTrack === "1" ||
       navigator.globalPrivacyControl ||
-      /^\/(account|host|saved|admin|dashboard|reset)/.test(path)
+      /^\/(account|host|saved|admin|dashboard|reset|trips)/.test(path)
     )
       return;
     try {
+      if (localStorage.getItem("camp-privacy") === "off") return;
       const visitor =
         sessionStorage.getItem("camp-visit") || crypto.randomUUID();
       sessionStorage.setItem("camp-visit", visitor);

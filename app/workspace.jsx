@@ -1,4 +1,6 @@
 "use client";
+import Camper, { camperLinks } from "./camper";
+import { isHistory } from "../lib/planner";
 import Owner from "./owner";
 import Admin from "./admin";
 import { Settings } from "lucide-react";
@@ -23,7 +25,33 @@ import {
 import { db, read, today } from "../lib/data";
 import "./workspace.css";
 export default function Workspace({ data, page }) {
-  const { user, saved, bookings, owned, pending, role, notices } = data;
+  const { user, bookings, owned, pending, role } = data;
+  const [profile, updateProfile] = useState(data.profile),
+    [notices, updateNotices] = useState(data.notices),
+    [saved, updateSaved] = useState(data.saved),
+    [mode, changeMode] = useState("All");
+  async function mark(id) {
+    const read_at = new Date().toISOString();
+    let req = db
+      .from("notifications")
+      .update({ read_at })
+      .eq("user_id", user.id)
+      .is("read_at", null);
+    if (id) req = req.eq("id", id);
+    const { error } = await req;
+    if (error) return alert(error.message);
+    updateNotices((old) =>
+      old.map((n) => (!id || n.id === id ? { ...n, read_at } : n)),
+    );
+  }
+  async function unsave(c) {
+    const { error } = await db
+      .from("favourites")
+      .delete()
+      .match({ user_id: user.id, campsite_id: c.id });
+    if (error) return alert(error.message);
+    updateSaved((old) => old.filter((s) => s.campsites?.id !== c.id));
+  }
   const admin = role === "Admin",
     camper = role === "Camper";
   const [tab, select] = useState(
@@ -40,11 +68,13 @@ export default function Workspace({ data, page }) {
     [q, query] = useState(""),
     [days, range] = useState(14);
   const overview = tab === "Overview",
-    name = user.email.split("@")[0].replace(/[._-]/g, " ");
+    name =
+      profile?.display_name || user.email.split("@")[0].replace(/[._-]/g, " ");
   const links = [
     ["Overview", LayoutGrid],
     ["Bookings", CalendarDays],
     ["Saved camps", Heart],
+    ...camperLinks,
     ["My listings", TentTree],
     ...(admin
       ? [
@@ -99,6 +129,12 @@ export default function Workspace({ data, page }) {
   const matches = (...v) =>
     v.join(" ").toLowerCase().includes(q.trim().toLowerCase());
   const records = bookings
+    .filter(
+      (b) =>
+        overview ||
+        mode === "All" ||
+        isHistory(b, today()) === (mode === "History"),
+    )
     .filter((b) =>
       matches(b.reference, b.campsites?.name, b.status, b.contact_name),
     )
@@ -169,7 +205,9 @@ export default function Workspace({ data, page }) {
               })}
             </small>
           </div>
-          {tab !== "List a camp" && (
+          {!["List a camp", "My profile", "Privacy & account"].includes(
+            tab,
+          ) && (
             <label>
               <Search size={18} />
               <input
@@ -193,7 +231,11 @@ export default function Workspace({ data, page }) {
             {notices.some((n) => !n.read_at) && <i />}
           </button>
           <div className="identity">
-            <b>{name[0]}</b>
+            {profile?.avatar_url ? (
+              <img className="portrait" alt="" src={profile.avatar_url} />
+            ) : (
+              <b>{name[0]}</b>
+            )}
             <div>
               {name}
               <small>{role}</small>
@@ -308,7 +350,34 @@ export default function Workspace({ data, page }) {
               <button onClick={() => go("List a camp")}>+ Add campsite</button>
             )}
           </div>
-          {admin && tab === "Manage site" ? (
+          {tab === "Bookings" && (
+            <div className="management">
+              <div className="switches">
+                {["All", "Upcoming", "History"].map((x) => (
+                  <button
+                    key={x}
+                    aria-pressed={mode === x}
+                    onClick={() => changeMode(x)}
+                  >
+                    {x}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          {tab === "Notifications" && notices.some((n) => !n.read_at) && (
+            <button onClick={() => mark()}>Mark all as read</button>
+          )}
+          {camperLinks.some(([t]) => t === tab) ? (
+            <Camper
+              key={tab}
+              tab={tab}
+              user={user}
+              q={q}
+              saved={saved}
+              updateProfile={updateProfile}
+            />
+          ) : admin && tab === "Manage site" ? (
             <Admin user={user} search={q} />
           ) : overview || tab === "Bookings" ? (
             records.length ? (
@@ -419,6 +488,21 @@ export default function Workspace({ data, page }) {
                 <p>
                   {c.town} {c.summary || c.body || c.status}
                 </p>
+                {tab === "Saved camps" && (
+                  <button onClick={() => unsave(c)}>Remove from saved</button>
+                )}
+                {tab === "Notifications" && (
+                  <>
+                    <small>
+                      {new Date(c.created_at).toLocaleDateString("en-KE")}
+                    </small>
+                    {c.read_at ? (
+                      <small>Read</small>
+                    ) : (
+                      <button onClick={() => mark(c.id)}>Mark as read</button>
+                    )}
+                  </>
+                )}
                 {tab === "Approvals" &&
                   ["published", "rejected"].map((s) => (
                     <button

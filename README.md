@@ -24,3 +24,8 @@ Location pages use counties and constituencies only. The migration 2026122001000
 ## Owner dashboard
 Open /host to register and submit a listing. In /account choose My listings, then select a campsite to manage accommodation, WebP photos (3 MB maximum), prices, dates, inquiries, replies, verification and performance. Availability applies to a whole site. Both ends of the selected night range are included. Booking requests still require a host decision. Changes to listed amenities and activities save immediately. Visit totals cover only measured sessions.
 Imports accept CSV, JSON arrays and the first XLSX sheet. Review matches and select eligible rows. Imports only create drafts. No photos, reviews or ownership credentials are imported. Photo removal detaches the database record but leaves the original storage object. Visit counts use a random session identifier and exclude browsers requesting Do Not Track or Global Privacy Control.
+
+## Camper dashboard
+Sign in at /account. The planner saves private wishlists or dated trips with ordered stops, nights and notes. Sharing exposes the display name, dates, notes and stops to anyone with the link. Revoking a link rotates the token. Shared pages are excluded from indexing, visit logging and referrer headers. No bookings are made when planning.
+
+Account settings support data export, an email reset request and a browser-specific history opt-out. Email preference storage does not configure delivery. Photos use the public photos bucket. Removing an avatar unlinks it from the profile. Public file URLs may remain accessible. Review edits return to moderation under Manage site → Reviews.

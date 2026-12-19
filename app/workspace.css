@@ -511,3 +511,84 @@ body:has(.desk) main {
 .management .line input[type="month"] {
   width: auto;
 }
+.desk .portrait {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.camper .portrait {
+  width: 92px;
+  height: 92px;
+}
+.camper .journey {
+  background:
+    linear-gradient(95deg, #173f28 8%, #173f28ca 44%, transparent),
+    url(/sunset.webp) center/cover;
+  color: white;
+  padding: 26px;
+  border-radius: 18px;
+}
+.camper .journey h2 {
+  font-size: 26px;
+}
+.camper .journey span {
+  color: #ffe3a9;
+}
+.camper .stopform {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 95px auto;
+  gap: 14px;
+  align-items: end;
+  padding: 14px;
+  background: var(--soft);
+  border-radius: 16px;
+  margin-top: 18px;
+}
+.camper .stopform svg {
+  display: inline;
+}
+.camper label {
+  margin-block: 9px;
+  text-transform: none;
+  min-width: 0;
+}
+.camper label::first-letter {
+  text-transform: uppercase;
+}
+.camper .entry {
+  padding: 14px 0;
+}
+.camper .entry details {
+  padding: 3px 0;
+}
+.camper .entry summary {
+  font-size: 13px;
+}
+.camper .entry img {
+  display: inline-block;
+  margin: 5px;
+  border-radius: 12px;
+}
+.camper .entry strong,
+.camper .journey {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .camper .stopform {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .desk .links button {
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 960px) {
+  .desk .links button {
+    width: auto;
+    flex: 0 0 auto;
+  }
+  .desk .links {
+    scrollbar-width: thin;
+  }
+}

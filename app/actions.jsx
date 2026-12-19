@@ -352,33 +352,44 @@ export function Dashboard({ page }) {
     async function load() {
       const user = (await db.auth.getUser()).data.user;
       if (!user) return set({});
-      const [saved, bookings, owned, roles, notices] = await Promise.all([
-        read(
-          db
-            .from("favourites")
-            .select("campsites(name,slug)")
-            .eq("user_id", user.id),
-        ),
-        read(
-          db
-            .from("booking_requests")
-            .select(
-              "id,created_at,user_id,reference,status,check_in,check_out,campsites(name),contact_name,contact_phone,contact_email,adults,children,special_requests,accommodation_types(name)",
-            ),
-        ),
-        read(
-          db.from("campsites").select("id,name,status").eq("owner_id", user.id),
-        ),
-        read(db.from("user_roles").select("role").eq("user_id", user.id)),
-        read(
-          db
-            .from("notifications")
-            .select("id,title,body,read_at")
-            .eq("user_id", user.id)
-            .order("created_at", { ascending: false })
-            .limit(25),
-        ),
-      ]);
+      const [profile, saved, bookings, owned, roles, notices] =
+        await Promise.all([
+          read(
+            db
+              .from("profiles")
+              .select("avatar_url,display_name")
+              .eq("id", user.id)
+              .single(),
+          ),
+          read(
+            db
+              .from("favourites")
+              .select("campsite_id,campsites(id,name,slug)")
+              .eq("user_id", user.id),
+          ),
+          read(
+            db
+              .from("booking_requests")
+              .select(
+                "id,created_at,user_id,reference,status,check_in,check_out,campsites(name),contact_name,contact_phone,contact_email,adults,children,special_requests,accommodation_types(name)",
+              ),
+          ),
+          read(
+            db
+              .from("campsites")
+              .select("id,name,status")
+              .eq("owner_id", user.id),
+          ),
+          read(db.from("user_roles").select("role").eq("user_id", user.id)),
+          read(
+            db
+              .from("notifications")
+              .select("id,title,body,read_at,created_at")
+              .eq("user_id", user.id)
+              .order("created_at", { ascending: false })
+              .limit(500),
+          ),
+        ]);
       const pending = roles.some((r) =>
         ["admin", "super_admin"].includes(r.role),
       )
@@ -391,6 +402,7 @@ export function Dashboard({ page }) {
         : null;
       set({
         user,
+        profile,
         saved,
         bookings,
         owned,

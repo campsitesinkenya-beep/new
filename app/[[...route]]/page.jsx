@@ -33,6 +33,12 @@ const labels = {
 };
 export async function generateMetadata({ params }) {
   const [page, slug] = (await params).route || [];
+  if (page === "trips")
+    return {
+      title: "Shared camping trip",
+      robots: { index: false, follow: false },
+      referrer: "no-referrer",
+    };
   if (slug && page === "constituencies") {
     const { data } = await db
       .from("constituencies")
@@ -357,7 +363,7 @@ async function Detail({ slug, p }) {
     read(
       db
         .from("reviews")
-        .select("rating,body,review_responses(body)")
+        .select("rating,body,review_responses(body),review_images(id,url)")
         .eq("campsite_id", c.id)
         .eq("status", "approved"),
     ),
@@ -469,6 +475,20 @@ async function Detail({ slug, p }) {
           {reviews.map((r, i) => (
             <p key={i}>
               {r.rating}/5 · {r.body}
+              {r.review_images?.map((x) =>
+                x.url.startsWith(
+                  process.env.NEXT_PUBLIC_SUPABASE_URL +
+                    "/storage/v1/object/public/photos/",
+                ) ? (
+                  <img
+                    key={x.id}
+                    src={x.url}
+                    width="200"
+                    loading="lazy"
+                    alt={"Camper photo at " + c.name}
+                  />
+                ) : null,
+              )}
               {r.review_responses?.body && (
                 <span className="block">
                   Host reply · {r.review_responses.body}
@@ -626,6 +646,31 @@ export default async function Page({ params, searchParams }) {
   const [page, slug, extra] = (await params).route || [],
     p = await searchParams;
   if (!page) return <Home />;
+  if (page === "trips" && !extra && /^[a-f0-9]{32}$/.test(slug || "")) {
+    const t = await read(db.rpc("shared_trip", { t: slug }));
+    if (!t) notFound();
+    return (
+      <main className="prose">
+        <h1>{t.name}</h1>
+        <p>
+          Shared by {t.by} · {t.start_date || "Dates open"} {t.end_date}
+        </p>
+        <p>{t.notes}</p>
+        {t.stops.map(({ camp, nights, note }, i) => (
+          <article key={camp.id} className="panel">
+            <h2>
+              {i + 1}. <a href={"/campsites/" + camp.slug}>{camp.name}</a>
+            </h2>
+            <p>
+              {camp.county} · {nights || 1} nights
+            </p>
+            <p>{note}</p>
+          </article>
+        ))}
+        <p>This is a travel plan. Confirm availability with each host.</p>
+      </main>
+    );
+  }
   if (page === "dashboard" || page === "admin") redirect("/account");
   if (page === "campsite" && slug) redirect("/campsites/" + slug);
   if (extra || !Object.hasOwn(labels, page)) notFound();

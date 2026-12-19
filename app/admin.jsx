@@ -22,6 +22,7 @@ export const schema = {
     "title slug status excerpt body seo_title seo_description",
   ],
   Settings: ["site_settings", ""],
+  Reviews: ["reviews", ""],
   Verification: ["verification_requests", ""],
   Claims: ["listing_claims", ""],
   Users: ["profiles", ""],
@@ -96,13 +97,15 @@ async function load(section) {
   const [rows, ...lists] = await Promise.all([
     all(
       table,
-      ["Claims", "Verification"].includes(section)
-        ? "*,campsites(name)"
-        : section === "Import"
-          ? "name,google_place_id,lat,lng"
-          : section === "Users"
-            ? "id,display_name,username,suspended"
-            : "*",
+      section === "Reviews"
+        ? "*,campsites(name),review_images(id,url)"
+        : ["Claims", "Verification"].includes(section)
+          ? "*,campsites(name)"
+          : section === "Import"
+            ? "name,google_place_id,lat,lng"
+            : section === "Users"
+              ? "id,display_name,username,suspended"
+              : "*",
     ),
     ...refs.map((t) =>
       all(
@@ -274,7 +277,49 @@ function Manager({ section, user, search }) {
                     {r.currency} {r.amount}
                   </p>
                 )}
-                {["Claims", "Verification"].includes(section) ? (
+                {section === "Reviews" ? (
+                  <>
+                    <p>
+                      {r.rating}/5 · {r.body}
+                    </p>
+                    {r.review_images?.map((x) =>
+                      x.url.startsWith(
+                        process.env.NEXT_PUBLIC_SUPABASE_URL +
+                          "/storage/v1/object/public/photos/",
+                      ) ? (
+                        <img
+                          width="160"
+                          key={x.id}
+                          src={x.url}
+                          alt="Review attachment"
+                        />
+                      ) : null,
+                    )}
+                    {["approved", "rejected"]
+                      .filter((status) => r.status !== status)
+                      .map((status) => (
+                        <button
+                          key={status}
+                          onClick={() =>
+                            confirm("Set review to " + status + "?") &&
+                            run(() =>
+                              read(
+                                db
+                                  .from("reviews")
+                                  .update({ status })
+                                  .eq("id", r.id)
+                                  .eq("updated_at", r.updated_at)
+                                  .select()
+                                  .single(),
+                              ),
+                            )
+                          }
+                        >
+                          {status === "approved" ? "Approve" : "Reject"}
+                        </button>
+                      ))}
+                  </>
+                ) : ["Claims", "Verification"].includes(section) ? (
                   <>
                     <p>
                       {r.business_name || r.role_at_camp} ·{" "}
