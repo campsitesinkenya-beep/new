@@ -1,4 +1,5 @@
 "use client";
+import { statuses } from "../lib/stays";
 import Camper, { camperLinks } from "./camper";
 import { isHistory } from "../lib/planner";
 import Owner from "./owner";
@@ -55,13 +56,15 @@ export default function Workspace({ data, page }) {
   const admin = role === "Admin",
     camper = role === "Camper";
   const [tab, select] = useState(
-    page === "listings"
-      ? "My listings"
-      : page === "host"
-        ? "List a camp"
-        : page === "saved"
-          ? "Saved camps"
-          : "Overview",
+    page === "bookings"
+      ? "Bookings"
+      : page === "listings"
+        ? "My listings"
+        : page === "host"
+          ? "List a camp"
+          : page === "saved"
+            ? "Saved camps"
+            : "Overview",
   );
   const [dark, theme] = useState(false),
     [compact, collapse] = useState(false),
@@ -421,15 +424,22 @@ export default function Workspace({ data, page }) {
                               </small>
                             )}
                           </td>
-                          <td>{b.reference}</td>
+                          <td>
+                            {b.reference}
+                            {b.owner_note && <small>{b.owner_note}</small>}
+                          </td>
                           <td>{b.check_in}</td>
                           <td>{b.check_out}</td>
                           <td>
-                            <mark className={b.status}>{b.status}</mark>
+                            <mark className={b.status}>
+                              {statuses[b.status] || b.status}
+                            </mark>
                           </td>
                           <td>
                             {b.user_id === user.id
-                              ? ["requested", "accepted"].includes(
+                              ? (b.status === "requested" ||
+                                  b.check_out > today()) &&
+                                ["requested", "accepted"].includes(
                                   b.status,
                                 ) && (
                                   <button
@@ -443,21 +453,54 @@ export default function Workspace({ data, page }) {
                                     Cancel
                                   </button>
                                 )
-                              : b.status === "requested" &&
-                                ["accepted", "declined"].map((s) => (
+                              : (b.status === "requested"
+                                  ? ["accepted", "declined"]
+                                  : b.status === "accepted"
+                                    ? [
+                                        b.check_out <= today()
+                                          ? "completed"
+                                          : "cancelled",
+                                      ]
+                                    : []
+                                ).map((s) => (
                                   <button
                                     key={s}
-                                    onClick={() =>
+                                    onClick={() => {
+                                      const note = prompt(
+                                        {
+                                          accepted: "Confirm",
+                                          declined: "Decline",
+                                          completed: "Complete",
+                                          cancelled: "Cancel",
+                                        }[s] +
+                                          " " +
+                                          b.reference +
+                                          "? Optional note for the camper:",
+                                        b.owner_note || "",
+                                      );
+                                      if (note === null) return;
                                       act(
                                         db
                                           .from("booking_requests")
-                                          .update({ status: s })
+                                          .update({
+                                            status: s,
+                                            owner_note: note.trim() || null,
+                                          })
                                           .eq("id", b.id)
-                                          .eq("status", "requested"),
-                                      )
-                                    }
+                                          .eq("status", b.status)
+                                          .select("id")
+                                          .single(),
+                                      );
+                                    }}
                                   >
-                                    {s === "accepted" ? "Accept" : "Decline"}
+                                    {
+                                      {
+                                        accepted: "Confirm",
+                                        declined: "Decline",
+                                        completed: "Complete",
+                                        cancelled: "Cancel",
+                                      }[s]
+                                    }
                                   </button>
                                 ))}
                           </td>

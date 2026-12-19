@@ -29,3 +29,12 @@ Imports accept CSV, JSON arrays and the first XLSX sheet. Review matches and sel
 Sign in at /account. The planner saves private wishlists or dated trips with ordered stops, nights and notes. Sharing exposes the display name, dates, notes and stops to anyone with the link. Revoking a link rotates the token. Shared pages are excluded from indexing, visit logging and referrer headers. No bookings are made when planning.
 
 Account settings support data export, an email reset request and a browser-specific history opt-out. Email preference storage does not configure delivery. Photos use the public photos bucket. Removing an avatar unlinks it from the profile. Public file URLs may remain accessible. Review edits return to moderation under Manage site → Reviews.
+
+## Phase 5
+The WhatsApp link opens only wa.me with the listing's explicit number or a valid Kenyan mobile fallback. It never sends or pre-fills a message. Phone formatting alone cannot confirm a WhatsApp account.
+
+Requests are unconfirmed until a host accepts. Select an accommodation type where available. One request consumes one unit for each night from check-in up to checkout, excluding checkout. Without accommodation inventory the default is one confirmed party per campsite per night. Add accommodation types and unit counts for multi-party properties. Owners cannot block a night already occupied by an accepted stay.
+
+The private receipt URL contains a random key in the fragment. Anyone holding a guest link can read the status and cancel that stay. Signed-in campers cancel from Bookings. Do not publish receipt links. Admins review owner proof via Manage site → Verification. Use the private documents bucket for PDF or WebP files up to 5 MB.
+
+The existing database may queue mail in email_outbox. No Resend client, delivery worker or payments are enabled. Review stale queued messages before integrating email later. Run supabase/checks/phase5.sql in a disposable test database with migrations installed. It uses test identities and rolls back.

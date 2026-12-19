@@ -1,3 +1,5 @@
+import Tracking from "../tracking";
+import { whatsappNumber } from "../../lib/stays";
 import { notFound, redirect } from "next/navigation";
 import {
   db,
@@ -33,6 +35,12 @@ const labels = {
 };
 export async function generateMetadata({ params }) {
   const [page, slug] = (await params).route || [];
+  if (page === "track")
+    return {
+      title: "Track your stay",
+      robots: { index: false, follow: false },
+      referrer: "no-referrer",
+    };
   if (page === "trips")
     return {
       title: "Shared camping trip",
@@ -126,6 +134,7 @@ function Cards({ items, p = {} }) {
             </b>
             <div className="copy">
               <h3>{c.name}</h3>
+              {c.verified && <span className="verified">✓ Verified owner</span>}
               <p>
                 <MapPin size={15} />{" "}
                 {[c.town, c.county].filter(Boolean).join(", ")}{" "}
@@ -368,9 +377,11 @@ async function Detail({ slug, p }) {
         .eq("status", "approved"),
     ),
   ]);
+  const wa = whatsappNumber(info.whatsapp, info.phone);
   return (
     <main>
       <a href="/campsites">← Explore campsites</a>
+      {c.verified && <span className="verified">✓ Verified owner</span>}
       <h1 data-campsite={c.id}>{c.name}</h1>
       {c.county_slug && (
         <a href={"/counties/" + c.county_slug}>{c.county} County</a>
@@ -440,13 +451,15 @@ async function Detail({ slug, p }) {
                 Call {info.phone}
               </a>
             )}
-            {info.whatsapp && (
+            {wa && (
               <a
                 className="btn"
                 data-event="whatsapp_click"
-                href={"https://wa.me/" + info.whatsapp.replace(/\D/g, "")}
+                href={"https://wa.me/" + wa}
+                target="_blank"
+                rel="noopener noreferrer"
               >
-                WhatsApp
+                WhatsApp +{wa}
               </a>
             )}
             {/^https?:\/\//i.test(info.website) && (
@@ -507,7 +520,10 @@ async function Detail({ slug, p }) {
         </section>
         <aside>
           <h2>Request a stay</h2>
-          <p>Dates are subject to owner confirmation. No payment is taken.</p>
+          <p>
+            Requests need confirmation. Save your tracking link after
+            submitting. No payment is taken.
+          </p>
           <details>
             <summary>Ask a question</summary>
             <Submit kind="inquiry" id={c.id} label="Send inquiry" />
@@ -646,6 +662,7 @@ export default async function Page({ params, searchParams }) {
   const [page, slug, extra] = (await params).route || [],
     p = await searchParams;
   if (!page) return <Home />;
+  if (page === "track" && !slug) return <Tracking />;
   if (page === "trips" && !extra && /^[a-f0-9]{32}$/.test(slug || "")) {
     const t = await read(db.rpc("shared_trip", { t: slug }));
     if (!t) notFound();

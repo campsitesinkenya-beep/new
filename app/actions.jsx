@@ -1,4 +1,5 @@
 "use client";
+import { Receipt } from "./tracking";
 import Workspace from "./workspace";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
@@ -201,6 +202,7 @@ const fields = {
   newsletter: ["email"],
 };
 export function Submit({ kind, id, p = {}, label, units = [] }) {
+  const [receipt, issued] = useState(null);
   const router = useRouter();
   const [msg, set] = useState(""),
     [busy, wait] = useState(false);
@@ -246,14 +248,10 @@ export function Submit({ kind, id, p = {}, label, units = [] }) {
       if (kind === "booking") {
         if (v.check_out <= v.check_in)
           throw Error("Choose a later check-out date.");
-        const ref = await read(
-          db.rpc("request_booking", { p: { ...v, campsite_id: id } }),
+        const result = await read(
+          db.rpc("submit_stay", { p: { ...v, campsite_id: id } }),
         );
-        set(
-          "Request " +
-            ref +
-            " received. Await owner confirmation before travelling.",
-        );
+        issued(result);
         return;
       }
       const user_id = (await db.auth.getUser()).data.user?.id;
@@ -278,13 +276,14 @@ export function Submit({ kind, id, p = {}, label, units = [] }) {
       wait(false);
     }
   }
+  if (receipt) return <Receipt value={receipt} />;
   return (
     <form className="panel stack" onSubmit={submit}>
       {units.length > 0 && (
         <label>
           Accommodation
-          <select name="accommodation_type_id">
-            <option value="">Any available option</option>
+          <select name="accommodation_type_id" required>
+            <option value="">Choose accommodation</option>
             {units.map((u) => (
               <option key={u.id} value={u.id}>
                 {u.name}
@@ -371,7 +370,7 @@ export function Dashboard({ page }) {
             db
               .from("booking_requests")
               .select(
-                "id,created_at,user_id,reference,status,check_in,check_out,campsites(name),contact_name,contact_phone,contact_email,adults,children,special_requests,accommodation_types(name)",
+                "id,created_at,user_id,reference,status,owner_note,check_in,check_out,campsites(name),contact_name,contact_phone,contact_email,adults,children,special_requests,accommodation_types(name)",
               ),
           ),
           read(
@@ -425,9 +424,12 @@ export function Dashboard({ page }) {
       data={state}
       page={
         page === "account" &&
-        new URLSearchParams(window.location.search).has("listings")
-          ? "listings"
-          : page
+        new URLSearchParams(window.location.search).has("bookings")
+          ? "bookings"
+          : page === "account" &&
+              new URLSearchParams(window.location.search).has("listings")
+            ? "listings"
+            : page
       }
     />
   );

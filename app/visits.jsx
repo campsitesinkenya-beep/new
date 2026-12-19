@@ -9,7 +9,7 @@ export default function Visits() {
       !path ||
       navigator.doNotTrack === "1" ||
       navigator.globalPrivacyControl ||
-      /^\/(account|host|saved|admin|dashboard|reset|trips)/.test(path)
+      /^\/(account|host|saved|admin|dashboard|reset|trips|track)/.test(path)
     )
       return;
     try {

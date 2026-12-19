@@ -326,6 +326,35 @@ function Manager({ section, user, search }) {
                       {r.registration_number || r.phone}
                     </p>
                     <p>{r.details || r.evidence}</p>
+                    {section === "Verification" && r.document_path && (
+                      <button
+                        onClick={async () => {
+                          if (!r.document_path.startsWith(r.user_id + "/"))
+                            return alert(
+                              "The file does not match this account.",
+                            );
+                          const { data, error } = await db.storage
+                            .from("documents")
+                            .download(r.document_path);
+                          if (error) return alert(error.message);
+                          const link = document.createElement("a");
+                          link.href = URL.createObjectURL(data);
+                          link.download =
+                            "verification-" +
+                            r.id +
+                            (r.document_path.endsWith(".pdf")
+                              ? ".pdf"
+                              : ".webp");
+                          link.click();
+                          setTimeout(
+                            () => URL.revokeObjectURL(link.href),
+                            30000,
+                          );
+                        }}
+                      >
+                        Download private proof
+                      </button>
+                    )}
                     {/^https:\/\//.test(r.evidence_url) && (
                       <a href={r.evidence_url} target="_blank" rel="noreferrer">
                         View evidence

@@ -361,7 +361,10 @@ export default function Owner({ user, owned, registering, search }) {
         ) : tab === "Listing" ? (
           <>
             <h3>
-              {camp.name} · {camp.status}
+              {camp.name} · {camp.status}{" "}
+              {camp.verified && (
+                <span className="verified">✓ Verified owner</span>
+              )}
             </h3>
             <p>{camp.rejection_reason}</p>
             {camp.status === "published" && (
@@ -572,15 +575,45 @@ export default function Owner({ user, owned, registering, search }) {
                     const values = Object.fromEntries(
                       new FormData(e.currentTarget),
                     );
-                    run(() =>
-                      read(
-                        db.from("verification_requests").insert({
-                          ...values,
-                          campsite_id: id,
-                          user_id: user.id,
-                        }),
-                      ),
-                    );
+                    run(async () => {
+                      const { document, ...details } = values;
+                      let path = null;
+                      if (document?.size) {
+                        if (
+                          !["application/pdf", "image/webp"].includes(
+                            document.type,
+                          ) ||
+                          document.size > 5242880
+                        )
+                          throw Error("Choose a PDF or WebP under 5 MB.");
+                        path =
+                          user.id +
+                          "/verification/" +
+                          crypto.randomUUID() +
+                          (document.type === "application/pdf"
+                            ? ".pdf"
+                            : ".webp");
+                        await read(
+                          db.storage.from("documents").upload(path, document),
+                        );
+                      }
+                      try {
+                        await read(
+                          db
+                            .from("verification_requests")
+                            .insert({
+                              ...details,
+                              document_path: path,
+                              campsite_id: id,
+                              user_id: user.id,
+                            }),
+                        );
+                      } catch (err) {
+                        if (path)
+                          await db.storage.from("documents").remove([path]);
+                        throw err;
+                      }
+                    });
                   }}
                 >
                   <label>
@@ -594,6 +627,16 @@ export default function Owner({ user, owned, registering, search }) {
                   <label>
                     How can we confirm your ownership?
                     <textarea name="details" minLength={10} required />
+                  </label>
+                  <label>
+                    Private proof of ownership · optional PDF or WebP, up to 5
+                    MB
+                    <input name="document" type="file" accept=".pdf,.webp" />
+                    <small>
+                      Use a business registration or ownership document. Redact
+                      unrelated personal information. Only you and
+                      administrators can access this file.
+                    </small>
                   </label>
                   <button className="primary">Request verification</button>
                 </form>
