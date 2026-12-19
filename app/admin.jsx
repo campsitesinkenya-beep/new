@@ -2,10 +2,10 @@
 import { useEffect, useState } from "react";
 import { db, read, today } from "../lib/data";
 import { prepare, slugify } from "../lib/imports";
-const schema = {
+export const schema = {
   Campsites: [
     "campsites",
-    "name slug status county_id constituency_id ward_id town address lat lng phone whatsapp website summary description price_from price_unit directions rules cancellation_policy seo_title seo_description",
+    "name slug status county_id constituency_id town address lat lng phone whatsapp website summary description price_from price_unit directions rules cancellation_policy seo_title seo_description",
   ],
   Prices: [
     "campsite_prices",
@@ -16,12 +16,13 @@ const schema = {
   Activities: ["activities", "name slug intro published"],
   Counties: ["counties", "name slug region intro seo_title seo_description"],
   Constituencies: ["constituencies", "id county_id name slug"],
-  Wards: ["wards", "id constituency_id name"],
+
   Guides: [
     "articles",
     "title slug status excerpt body seo_title seo_description",
   ],
   Settings: ["site_settings", ""],
+  Verification: ["verification_requests", ""],
   Claims: ["listing_claims", ""],
   Users: ["profiles", ""],
   Analytics: ["analytics_events", ""],
@@ -35,8 +36,9 @@ const settings = {
 const selects = {
   county_id: "counties",
   constituency_id: "constituencies",
-  ward_id: "wards",
+
   campsite_id: "campsites",
+  accommodation_type_id: "accommodation_types",
 };
 const choices = {
   guest: ["any", "adult", "child"],
@@ -94,7 +96,7 @@ async function load(section) {
   const [rows, ...lists] = await Promise.all([
     all(
       table,
-      section === "Claims"
+      ["Claims", "Verification"].includes(section)
         ? "*,campsites(name)"
         : section === "Import"
           ? "name,google_place_id,lat,lng"
@@ -109,9 +111,7 @@ async function load(section) {
           ? "user_id,role"
           : t === "constituencies"
             ? "id,name,county_id"
-            : t === "wards"
-              ? "id,name,constituency_id"
-              : "id,name",
+            : "id,name",
       ),
     ),
   ]);
@@ -274,12 +274,13 @@ function Manager({ section, user, search }) {
                     {r.currency} {r.amount}
                   </p>
                 )}
-                {section === "Claims" ? (
+                {["Claims", "Verification"].includes(section) ? (
                   <>
                     <p>
-                      {r.role_at_camp} · {r.phone}
+                      {r.business_name || r.role_at_camp} ·{" "}
+                      {r.registration_number || r.phone}
                     </p>
-                    <p>{r.evidence}</p>
+                    <p>{r.details || r.evidence}</p>
                     {/^https:\/\//.test(r.evidence_url) && (
                       <a href={r.evidence_url} target="_blank" rel="noreferrer">
                         View evidence
@@ -291,16 +292,23 @@ function Manager({ section, user, search }) {
                           key={String(approve)}
                           onClick={() =>
                             confirm(
-                              approve
-                                ? "Transfer listing ownership to this claimant?"
-                                : "Reject this claim?",
+                              section === "Verification"
+                                ? "Confirm verification decision?"
+                                : approve
+                                  ? "Transfer listing ownership to this claimant?"
+                                  : "Reject this claim?",
                             ) &&
                             run(() =>
                               read(
-                                db.rpc("decide_claim", {
-                                  claim: r.id,
-                                  approve,
-                                }),
+                                section === "Verification"
+                                  ? db.rpc("decide_verification", {
+                                      req: r.id,
+                                      approve,
+                                    })
+                                  : db.rpc("decide_claim", {
+                                      claim: r.id,
+                                      approve,
+                                    }),
                               ),
                             )
                           }
@@ -392,7 +400,16 @@ function Manager({ section, user, search }) {
     </fieldset>
   );
 }
-function Editor({ section, user, table, fields, data, row, run, close }) {
+export function Editor({
+  section,
+  user,
+  table,
+  fields,
+  data,
+  row,
+  run,
+  close,
+}) {
   const isSetting = section === "Settings",
     values = isSetting ? row.value : row;
   const [v, change] = useState(values);
@@ -419,8 +436,13 @@ function Editor({ section, user, table, fields, data, row, run, close }) {
       if (k === "id" && row.id) continue;
       const value = f.get(k);
       payload[k] =
-        ["published", "is_area_photo", "community", "newsletter"].includes(k) ||
-        k.startsWith("show_")
+        [
+          "published",
+          "is_area_photo",
+          "community",
+          "newsletter",
+          "tent_provided",
+        ].includes(k) || k.startsWith("show_")
           ? value === "on"
           : value === ""
             ? null
@@ -487,6 +509,7 @@ function Editor({ section, user, table, fields, data, row, run, close }) {
                 [
                   "published",
                   "is_area_photo",
+                  "tent_provided",
                   "community",
                   "newsletter",
                 ].includes(k) || k.startsWith("show_");
@@ -504,7 +527,6 @@ function Editor({ section, user, table, fields, data, row, run, close }) {
                 "headline",
                 "highlight",
               ].includes(k) ||
-              (section === "Wards" && k === "constituency_id") ||
               (section === "Constituencies" && k === "county_id");
             return (
               <label key={k}>
@@ -518,11 +540,7 @@ function Editor({ section, user, table, fields, data, row, run, close }) {
                       change({
                         ...v,
                         [k]: e.target.value,
-                        ...(k === "county_id"
-                          ? { constituency_id: null, ward_id: null }
-                          : k === "constituency_id"
-                            ? { ward_id: null }
-                            : {}),
+                        ...(k === "county_id" ? { constituency_id: null } : {}),
                       })
                     }
                   >
@@ -534,12 +552,7 @@ function Editor({ section, user, table, fields, data, row, run, close }) {
                           !v.county_id ||
                           t.county_id == v.county_id,
                       )
-                      .filter(
-                        (t) =>
-                          !t.constituency_id ||
-                          !v.constituency_id ||
-                          t.constituency_id == v.constituency_id,
-                      )
+
                       .map((t) => (
                         <option key={t.id} value={t.id}>
                           {t.name}
@@ -628,7 +641,7 @@ function Editor({ section, user, table, fields, data, row, run, close }) {
     </>
   );
 }
-function Relations({ id, items, kind, field }) {
+export function Relations({ id, items, kind, field }) {
   const [ids, set] = useState(null),
     [msg, say] = useState("");
   const table = "campsite_" + kind;

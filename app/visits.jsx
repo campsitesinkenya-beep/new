@@ -19,6 +19,23 @@ export default function Visits() {
       db.rpc("track_event", { visitor, p: { path, event: "page_view" } }).then(
         () => {},
       );
+      const camp = document.querySelector("[data-campsite]")?.dataset.campsite;
+      if (camp) {
+        const track = (event) =>
+          db
+            .rpc("track_event", {
+              visitor,
+              p: { path, event, campsite_id: camp },
+            })
+            .then(() => {});
+        track("campsite_view");
+        const click = (e) => {
+          const event = e.target.closest("a[data-event]")?.dataset.event;
+          if (event) track(event);
+        };
+        document.addEventListener("click", click);
+        return () => document.removeEventListener("click", click);
+      }
     } catch {}
   }, [path]);
   return null;

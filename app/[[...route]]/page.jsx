@@ -15,6 +15,7 @@ const sections = {
   "camping-types": ["camping_categories", "type"],
   destinations: ["destinations", "destination"],
   counties: ["counties", "county"],
+  constituencies: ["constituencies", "constituency"],
 };
 const labels = {
   campsites: "Explore campsites",
@@ -28,9 +29,30 @@ const labels = {
   "camping-types": "Camping types",
   destinations: "Destinations",
   counties: "Counties",
+  constituencies: "Constituencies",
 };
 export async function generateMetadata({ params }) {
   const [page, slug] = (await params).route || [];
+  if (slug && page === "constituencies") {
+    const { data } = await db
+      .from("constituencies")
+      .select("name,counties(name)")
+      .eq("slug", slug)
+      .maybeSingle();
+    if (data) {
+      const { total } = await search({ constituency: slug }, 1);
+      return {
+        title: "Camping in " + data.name + " Constituency",
+        description:
+          "Explore campsites and outdoor stays in " +
+          data.name +
+          " Constituency, " +
+          data.counties.name +
+          " County.",
+        robots: total ? undefined : { index: false, follow: true },
+      };
+    }
+  }
   if (slug && ["campsites", "guides", "counties"].includes(page)) {
     const { data } = await db
       .from(page === "guides" ? "articles" : page)
@@ -301,7 +323,14 @@ async function Detail({ slug, p }) {
       .maybeSingle(),
   );
   if (!c) notFound();
-  const [prices, photos, info, reviews] = await Promise.all([
+  const [units, prices, photos, info, reviews] = await Promise.all([
+    read(
+      db
+        .from("accommodation_types")
+        .select("*")
+        .eq("campsite_id", c.id)
+        .order("sort"),
+    ),
     read(
       db
         .from("campsite_prices")
@@ -328,7 +357,7 @@ async function Detail({ slug, p }) {
     read(
       db
         .from("reviews")
-        .select("rating,body")
+        .select("rating,body,review_responses(body)")
         .eq("campsite_id", c.id)
         .eq("status", "approved"),
     ),
@@ -336,7 +365,16 @@ async function Detail({ slug, p }) {
   return (
     <main>
       <a href="/campsites">← Explore campsites</a>
-      <h1>{c.name}</h1>
+      <h1 data-campsite={c.id}>{c.name}</h1>
+      {c.county_slug && (
+        <a href={"/counties/" + c.county_slug}>{c.county} County</a>
+      )}{" "}
+      {c.constituency_slug && (
+        <a href={"/constituencies/" + c.constituency_slug}>
+          {" "}
+          / {c.constituency}
+        </a>
+      )}
       <div className="split">
         <section className="detail">
           <Art c={c} />
@@ -353,8 +391,17 @@ async function Detail({ slug, p }) {
                 </figure>
               ))}
           </div>
+          {units.map((u) => (
+            <div className="panel" key={u.id}>
+              <h3>{u.name}</h3>
+              <p>{u.description}</p>
+              {u.capacity && <p>Up to {u.capacity} guests per unit</p>}
+              {u.tent_provided && <p>Tent provided</p>}
+            </div>
+          ))}
           {prices.map((x) => (
             <p key={x.id}>
+              {units.find((u) => u.id === x.accommodation_type_id)?.name}{" "}
               {x.label} · {x.currency} {x.amount} per {x.unit} ·{" "}
               {x.audience.replace("_", " ")} · {x.guest} {x.notes}
             </p>
@@ -379,20 +426,25 @@ async function Detail({ slug, p }) {
           </p>
           <div className="flex flex-wrap gap-3">
             {info.phone && (
-              <a className="btn" href={"tel:" + info.phone}>
+              <a
+                className="btn"
+                data-event="phone_click"
+                href={"tel:" + info.phone}
+              >
                 Call {info.phone}
               </a>
             )}
             {info.whatsapp && (
               <a
                 className="btn"
+                data-event="whatsapp_click"
                 href={"https://wa.me/" + info.whatsapp.replace(/\D/g, "")}
               >
                 WhatsApp
               </a>
             )}
             {/^https?:\/\//i.test(info.website) && (
-              <a className="btn" href={info.website}>
+              <a className="btn" data-event="website_click" href={info.website}>
                 Website
               </a>
             )}
@@ -417,6 +469,11 @@ async function Detail({ slug, p }) {
           {reviews.map((r, i) => (
             <p key={i}>
               {r.rating}/5 · {r.body}
+              {r.review_responses?.body && (
+                <span className="block">
+                  Host reply · {r.review_responses.body}
+                </span>
+              )}
             </p>
           ))}
           <details>
@@ -431,7 +488,17 @@ async function Detail({ slug, p }) {
         <aside>
           <h2>Request a stay</h2>
           <p>Dates are subject to owner confirmation. No payment is taken.</p>
-          <Submit kind="booking" id={c.id} p={p} label="Send booking request" />
+          <details>
+            <summary>Ask a question</summary>
+            <Submit kind="inquiry" id={c.id} label="Send inquiry" />
+          </details>
+          <Submit
+            units={units}
+            kind="booking"
+            id={c.id}
+            p={p}
+            label="Send booking request"
+          />
         </aside>
       </div>
     </main>
@@ -443,9 +510,13 @@ async function Directory({ page, p, title, intro }) {
     f = filters(p);
   const [data, ...lists] = await Promise.all([
     search(f, map ? 500 : 12, map ? 0 : offset),
-    ...["counties", "camping_categories", "activities", "amenities"].map((t) =>
-      read(db.from(t).select("name,slug").order("name")),
-    ),
+    ...[
+      "counties",
+      "constituencies",
+      "camping_categories",
+      "activities",
+      "amenities",
+    ].map((t) => read(db.from(t).select("name,slug").order("name"))),
   ]);
   const url = (n) => "?" + new URLSearchParams({ ...f, offset: n });
   return (
@@ -459,6 +530,7 @@ async function Directory({ page, p, title, intro }) {
             ([k]) =>
               ![
                 "county",
+                "constituency",
                 "type",
                 "activity",
                 "amenity",
@@ -473,11 +545,21 @@ async function Directory({ page, p, title, intro }) {
             <input type="hidden" key={k} name={k} value={v} />
           ))}
         {lists.map((list, i) => {
-          const key = ["county", "type", "activity", "amenity"][i];
+          const key = ["county", "constituency", "type", "activity", "amenity"][
+            i
+          ];
           return (
             <select key={key} name={key} aria-label={key} defaultValue={f[key]}>
               <option value="">
-                {["All counties", "All stays", "Activities", "Amenities"][i]}
+                {
+                  [
+                    "All counties",
+                    "All constituencies",
+                    "All stays",
+                    "Activities",
+                    "Amenities",
+                  ][i]
+                }
               </option>
               {list.map((t) => (
                 <option key={t.slug} value={t.slug}>
@@ -524,7 +606,13 @@ async function Directory({ page, p, title, intro }) {
       )}
       {map && <MapView items={data.items} />}
       <Cards items={map ? data.items.slice(0, 12) : data.items} p={p} />
-      {!data.total && <p>Try a wider area or clear the filters.</p>}
+      {!data.total && (
+        <p>
+          {f.constituency
+            ? "No matching camps are assigned to this constituency yet."
+            : "Try a wider area or clear the filters."}
+        </p>
+      )}
       <div className="row">
         {offset > 0 && <a href={url(offset - 12)}>← Previous</a>}
         {!map && offset + 12 < data.total && (
@@ -547,15 +635,57 @@ export default async function Page({ params, searchParams }) {
   if (Object.hasOwn(sections, page)) {
     const [table, key] = sections[page];
     const rows = await read(
-      db.from(table).select("name,slug,intro").order("name"),
+      db
+        .from(table)
+        .select(
+          key === "constituency"
+            ? "name,slug,counties(name,slug)"
+            : "id,name,slug,intro",
+        )
+        .order("name"),
     );
     if (slug) {
       const t = rows.find((x) => x.slug === slug);
       if (!t) notFound();
+      const children =
+        key === "county"
+          ? await read(
+              db
+                .from("constituencies")
+                .select("name,slug")
+                .eq("county_id", t.id)
+                .order("name"),
+            )
+          : [];
       return (
         <Directory
-          title={key === "type" ? t.name : "Camping in " + t.name}
-          intro={t.intro}
+          title={
+            key === "constituency"
+              ? "Camping in " + t.name + " Constituency"
+              : key === "type"
+                ? t.name
+                : "Camping in " + t.name
+          }
+          intro={
+            key === "county" ? (
+              <>
+                {t.intro}
+                <span className="flex gap-3 flex-wrap my-4">
+                  {children.map((x) => (
+                    <a key={x.slug} href={"/constituencies/" + x.slug}>
+                      {x.name}
+                    </a>
+                  ))}
+                </span>
+              </>
+            ) : key === "constituency" ? (
+              <a href={"/counties/" + t.counties.slug}>
+                Browse all stays in {t.counties.name} County →
+              </a>
+            ) : (
+              t.intro
+            )
+          }
           p={{ ...p, [key]: slug }}
         />
       );

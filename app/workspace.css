@@ -478,3 +478,36 @@ body:has(.desk) main {
 .management .camp-row strong small {
   font-weight: 400;
 }
+.management {
+  min-width: 0;
+}
+.management .calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  text-align: center;
+  margin: 18px auto;
+  max-width: 720px;
+}
+.management .calendar button {
+  width: 100%;
+  background: var(--soft);
+  padding: 13px 0;
+}
+.management .calendar .blocked {
+  background: #ffdebf;
+  color: #893405;
+}
+.management .calendar .available {
+  background: #c9ebd5;
+  color: #173f28;
+}
+.management .calendar button:disabled {
+  opacity: 0.4;
+}
+.management .calendar button:focus {
+  outline: 2px solid #287d91;
+}
+.management .line input[type="month"] {
+  width: auto;
+}

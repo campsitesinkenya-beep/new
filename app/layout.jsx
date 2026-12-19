@@ -45,6 +45,8 @@ export default function Layout({ children }) {
         {children}
         <footer>
           <strong>Camp Kenya</strong>
+          <a href="/counties">Counties</a>
+          <a href="/constituencies">Constituencies</a>
           <a href="/destinations">Destinations</a>
           <a href="/camping-types">Camping types</a>
           <a href="/saved">Saved camps</a>

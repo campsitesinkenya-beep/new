@@ -9,12 +9,14 @@ export default async function sitemap() {
     "destinations",
     "camping-types",
     "counties",
+    "constituencies",
     "community",
   ].map((path) => ({ url: new URL("/" + path, base).href }));
   for (const [table, path] of [
     ["campsites", "campsites"],
     ["articles", "guides"],
     ["counties", "counties"],
+
     ["destinations", "destinations"],
     ["camping_categories", "camping-types"],
   ]) {
@@ -24,5 +26,14 @@ export default async function sitemap() {
     for (const row of await read(query))
       result.push({ url: new URL("/" + path + "/" + row.slug, base).href });
   }
+  const live = await read(
+    db
+      .from("campsite_cards")
+      .select("constituency_slug")
+      .eq("status", "published")
+      .not("constituency_slug", "is", null),
+  );
+  for (const slug of new Set(live.map((c) => c.constituency_slug)))
+    result.push({ url: new URL("/constituencies/" + slug, base).href });
   return result;
 }

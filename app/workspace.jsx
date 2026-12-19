@@ -1,4 +1,5 @@
 "use client";
+import Owner from "./owner";
 import Admin from "./admin";
 import { Settings } from "lucide-react";
 import { useState } from "react";
@@ -21,16 +22,18 @@ import {
 } from "lucide-react";
 import { db, read, today } from "../lib/data";
 import "./workspace.css";
-export default function Workspace({ data, page, children }) {
+export default function Workspace({ data, page }) {
   const { user, saved, bookings, owned, pending, role, notices } = data;
   const admin = role === "Admin",
     camper = role === "Camper";
   const [tab, select] = useState(
-    page === "host"
-      ? "List a camp"
-      : page === "saved"
-        ? "Saved camps"
-        : "Overview",
+    page === "listings"
+      ? "My listings"
+      : page === "host"
+        ? "List a camp"
+        : page === "saved"
+          ? "Saved camps"
+          : "Overview",
   );
   const [dark, theme] = useState(false),
     [compact, collapse] = useState(false),
@@ -335,6 +338,17 @@ export default function Workspace({ data, page, children }) {
                             {b.user_id !== user.id && (
                               <small>
                                 {b.contact_name} {b.contact_phone}
+                                <br />
+                                {b.contact_email}
+                                <br />
+                                {b.adults} adults · {b.children} children ·{" "}
+                                {b.accommodation_types?.name}
+                                {b.special_requests && (
+                                  <details>
+                                    <summary>Requests</summary>
+                                    {b.special_requests}
+                                  </details>
+                                )}
                               </small>
                             )}
                           </td>
@@ -386,8 +400,14 @@ export default function Workspace({ data, page, children }) {
             ) : (
               <p>{q ? "No matching bookings." : "No bookings yet."}</p>
             )
-          ) : tab === "List a camp" ? (
-            children
+          ) : ["My listings", "List a camp"].includes(tab) ? (
+            <Owner
+              key={tab}
+              user={user}
+              owned={owned}
+              registering={tab === "List a camp"}
+              search={q}
+            />
           ) : filtered.length ? (
             filtered.map((c) => (
               <div className="entry" key={c.id || c.slug}>

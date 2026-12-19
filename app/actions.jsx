@@ -191,15 +191,16 @@ const fields = {
     "contact_phone",
     "special_requests",
   ],
+  inquiry: ["name", "email", "message"],
   review: ["rating", "body"],
   claim: ["role_at_camp", "phone", "evidence"],
-  host: ["name", "town", "phone", "summary"],
+
   community: ["title", "body"],
   login: ["email", "password"],
   reset: ["password"],
   newsletter: ["email"],
 };
-export function Submit({ kind, id, p = {}, label }) {
+export function Submit({ kind, id, p = {}, label, units = [] }) {
   const router = useRouter();
   const [msg, set] = useState(""),
     [busy, wait] = useState(false);
@@ -236,6 +237,12 @@ export function Submit({ kind, id, p = {}, label }) {
         set("Subscription received.");
         return;
       }
+      if (kind === "inquiry") {
+        await read(db.rpc("send_inquiry", { p: { ...v, campsite_id: id } }));
+        form.reset();
+        set("Inquiry sent.");
+        return;
+      }
       if (kind === "booking") {
         if (v.check_out <= v.check_in)
           throw Error("Choose a later check-out date.");
@@ -251,31 +258,17 @@ export function Submit({ kind, id, p = {}, label }) {
       }
       const user_id = (await db.auth.getUser()).data.user?.id;
       if (!user_id) throw Error("Sign in to continue.");
-      if (kind === "host") {
-        await read(db.rpc("become_owner"));
-        await read(
-          db.from("campsites").insert({
-            ...v,
-            owner_id: user_id,
-            status: "pending",
-            slug:
-              v.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") +
-              "-" +
-              crypto.randomUUID().slice(0, 8),
-          }),
-        );
-      } else
-        await read(
-          db
-            .from(
-              {
-                review: "reviews",
-                claim: "listing_claims",
-                community: "community_posts",
-              }[kind],
-            )
-            .insert({ ...v, user_id, ...(id ? { campsite_id: id } : {}) }),
-        );
+      await read(
+        db
+          .from(
+            {
+              review: "reviews",
+              claim: "listing_claims",
+              community: "community_posts",
+            }[kind],
+          )
+          .insert({ ...v, user_id, ...(id ? { campsite_id: id } : {}) }),
+      );
       form.reset();
       set("Submitted successfully.");
       if (kind === "community") location.reload();
@@ -287,6 +280,19 @@ export function Submit({ kind, id, p = {}, label }) {
   }
   return (
     <form className="panel stack" onSubmit={submit}>
+      {units.length > 0 && (
+        <label>
+          Accommodation
+          <select name="accommodation_type_id">
+            <option value="">Any available option</option>
+            {units.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {fields[kind].map((k) => (
         <label key={k}>
           {k.replaceAll("_", " ")}
@@ -357,7 +363,7 @@ export function Dashboard({ page }) {
           db
             .from("booking_requests")
             .select(
-              "id,created_at,user_id,reference,status,check_in,check_out,campsites(name),contact_name,contact_phone",
+              "id,created_at,user_id,reference,status,check_in,check_out,campsites(name),contact_name,contact_phone,contact_email,adults,children,special_requests,accommodation_types(name)",
             ),
         ),
         read(
@@ -403,8 +409,14 @@ export function Dashboard({ page }) {
   if (state.error) return <p>{state.error}</p>;
   if (!state.user) return <Submit kind="login" label="Sign in" />;
   return (
-    <Workspace data={state} page={page}>
-      <Submit kind="host" label="Submit for review" />
-    </Workspace>
+    <Workspace
+      data={state}
+      page={
+        page === "account" &&
+        new URLSearchParams(window.location.search).has("listings")
+          ? "listings"
+          : page
+      }
+    />
   );
 }
