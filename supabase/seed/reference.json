@@ -1,0 +1,1749 @@
+{
+"counties": [
+{
+"id": 1,
+"name": "Mombasa",
+"slug": "mombasa-county",
+"region": "Coast",
+"lat": -4.0374,
+"lng": 39.6489
+},
+{
+"id": 2,
+"name": "Kwale",
+"slug": "kwale",
+"region": "Coast",
+"lat": -4.1836,
+"lng": 39.1052
+},
+{
+"id": 3,
+"name": "Kilifi",
+"slug": "kilifi",
+"region": "Coast",
+"lat": -3.1507,
+"lng": 39.6751
+},
+{
+"id": 4,
+"name": "Tana River",
+"slug": "tana-river",
+"region": "Coast",
+"lat": -1.5365,
+"lng": 39.5509
+},
+{
+"id": 5,
+"name": "Lamu",
+"slug": "lamu-county",
+"region": "Coast",
+"lat": -2.1326,
+"lng": 40.7914
+},
+{
+"id": 6,
+"name": "Taita Taveta",
+"slug": "taita-taveta",
+"region": "Coast",
+"lat": -3.4076,
+"lng": 38.3724
+},
+{
+"id": 7,
+"name": "Garissa",
+"slug": "garissa",
+"region": "North Eastern",
+"lat": -0.5236,
+"lng": 40.3566
+},
+{
+"id": 8,
+"name": "Wajir",
+"slug": "wajir",
+"region": "North Eastern",
+"lat": 1.9366,
+"lng": 40.0251
+},
+{
+"id": 9,
+"name": "Mandera",
+"slug": "mandera",
+"region": "North Eastern",
+"lat": 3.2285,
+"lng": 40.712
+},
+{
+"id": 10,
+"name": "Marsabit",
+"slug": "marsabit",
+"region": "Northern",
+"lat": 2.8579,
+"lng": 37.7155
+},
+{
+"id": 11,
+"name": "Isiolo",
+"slug": "isiolo-county",
+"region": "Northern",
+"lat": 1.0032,
+"lng": 38.7485
+},
+{
+"id": 12,
+"name": "Meru",
+"slug": "meru",
+"region": "Mount Kenya",
+"lat": 0.2255,
+"lng": 37.7773
+},
+{
+"id": 13,
+"name": "Tharaka-Nithi",
+"slug": "tharaka-nithi",
+"region": "Mount Kenya",
+"lat": -0.1937,
+"lng": 37.9614
+},
+{
+"id": 14,
+"name": "Embu",
+"slug": "embu",
+"region": "Mount Kenya",
+"lat": -0.536,
+"lng": 37.6653
+},
+{
+"id": 15,
+"name": "Kitui",
+"slug": "kitui",
+"region": "Lower Eastern",
+"lat": -1.5647,
+"lng": 38.373
+},
+{
+"id": 16,
+"name": "Machakos",
+"slug": "machakos-county",
+"region": "Lower Eastern",
+"lat": -1.278,
+"lng": 37.3957
+},
+{
+"id": 17,
+"name": "Makueni",
+"slug": "makueni",
+"region": "Lower Eastern",
+"lat": -2.2571,
+"lng": 37.8772
+},
+{
+"id": 18,
+"name": "Nyandarua",
+"slug": "nyandarua",
+"region": "Central",
+"lat": -0.3916,
+"lng": 36.4978
+},
+{
+"id": 19,
+"name": "Nyeri",
+"slug": "nyeri-county",
+"region": "Central",
+"lat": -0.3147,
+"lng": 36.9315
+},
+{
+"id": 20,
+"name": "Kirinyaga",
+"slug": "kirinyaga",
+"region": "Central",
+"lat": -0.4691,
+"lng": 37.3028
+},
+{
+"id": 21,
+"name": "Murang'a",
+"slug": "muranga-county",
+"region": "Central",
+"lat": -0.8315,
+"lng": 37.005
+},
+{
+"id": 22,
+"name": "Kiambu",
+"slug": "kiambu-county",
+"region": "Central",
+"lat": -1.0367,
+"lng": 36.8443
+},
+{
+"id": 23,
+"name": "Turkana",
+"slug": "turkana-county",
+"region": "Northern",
+"lat": 3.1608,
+"lng": 35.314
+},
+{
+"id": 24,
+"name": "West Pokot",
+"slug": "west-pokot",
+"region": "North Rift",
+"lat": 1.8913,
+"lng": 35.2135
+},
+{
+"id": 25,
+"name": "Samburu",
+"slug": "samburu-county",
+"region": "Northern",
+"lat": 1.5394,
+"lng": 36.9422
+},
+{
+"id": 26,
+"name": "Trans Nzoia",
+"slug": "trans-nzoia",
+"region": "North Rift",
+"lat": 1.0455,
+"lng": 34.979
+},
+{
+"id": 27,
+"name": "Uasin Gishu",
+"slug": "uasin-gishu",
+"region": "North Rift",
+"lat": 0.4773,
+"lng": 35.3051
+},
+{
+"id": 28,
+"name": "Elgeyo Marakwet",
+"slug": "elgeyo-marakwet",
+"region": "North Rift",
+"lat": 0.7435,
+"lng": 35.5616
+},
+{
+"id": 29,
+"name": "Nandi",
+"slug": "nandi",
+"region": "North Rift",
+"lat": 0.2255,
+"lng": 35.1245
+},
+{
+"id": 30,
+"name": "Baringo",
+"slug": "baringo-county",
+"region": "North Rift",
+"lat": 0.7254,
+"lng": 36.0195
+},
+{
+"id": 31,
+"name": "Laikipia",
+"slug": "laikipia-county",
+"region": "Mount Kenya",
+"lat": 0.2858,
+"lng": 36.8258
+},
+{
+"id": 32,
+"name": "Nakuru",
+"slug": "nakuru-county",
+"region": "South Rift",
+"lat": -0.4598,
+"lng": 36.1007
+},
+{
+"id": 33,
+"name": "Narok",
+"slug": "narok-county",
+"region": "South Rift",
+"lat": -1.2779,
+"lng": 35.4782
+},
+{
+"id": 34,
+"name": "Kajiado",
+"slug": "kajiado-county",
+"region": "South Rift",
+"lat": -2.1184,
+"lng": 36.7827
+},
+{
+"id": 35,
+"name": "Kericho",
+"slug": "kericho-county",
+"region": "South Rift",
+"lat": -0.3213,
+"lng": 35.226
+},
+{
+"id": 36,
+"name": "Bomet",
+"slug": "bomet",
+"region": "South Rift",
+"lat": -0.7185,
+"lng": 35.2393
+},
+{
+"id": 37,
+"name": "Kakamega",
+"slug": "kakamega",
+"region": "Western",
+"lat": 0.4957,
+"lng": 34.8015
+},
+{
+"id": 38,
+"name": "Vihiga",
+"slug": "vihiga",
+"region": "Western",
+"lat": 0.0835,
+"lng": 34.7082
+},
+{
+"id": 39,
+"name": "Bungoma",
+"slug": "bungoma",
+"region": "Western",
+"lat": 0.7842,
+"lng": 34.7192
+},
+{
+"id": 40,
+"name": "Busia",
+"slug": "busia",
+"region": "Western",
+"lat": 0.3725,
+"lng": 34.2645
+},
+{
+"id": 41,
+"name": "Siaya",
+"slug": "siaya",
+"region": "Nyanza",
+"lat": -0.0618,
+"lng": 34.1986
+},
+{
+"id": 42,
+"name": "Kisumu",
+"slug": "kisumu-county",
+"region": "Nyanza",
+"lat": -0.1965,
+"lng": 34.7778
+},
+{
+"id": 43,
+"name": "Homa Bay",
+"slug": "homa-bay",
+"region": "Nyanza",
+"lat": -0.5626,
+"lng": 34.3156
+},
+{
+"id": 44,
+"name": "Migori",
+"slug": "migori",
+"region": "Nyanza",
+"lat": -1.0212,
+"lng": 34.3096
+},
+{
+"id": 45,
+"name": "Kisii",
+"slug": "kisii",
+"region": "Nyanza",
+"lat": -0.7388,
+"lng": 34.7539
+},
+{
+"id": 46,
+"name": "Nyamira",
+"slug": "nyamira",
+"region": "Nyanza",
+"lat": -0.6528,
+"lng": 34.9339
+},
+{
+"id": 47,
+"name": "Nairobi",
+"slug": "nairobi-county",
+"region": "Nairobi",
+"lat": -1.3019,
+"lng": 36.8286
+}
+],
+"destinations": [
+{
+"name": "Nairobi",
+"kind": "town",
+"county_id": 47,
+"lat": -1.2921,
+"lng": 36.8219,
+"radius_km": 25,
+"is_popular": true,
+"weekend_friendly": true,
+"intro": "Nairobi is the rare capital where you can pitch a tent in leafy suburbs like Karen and still be on the edge of a national park. City campsites suit overlanders, first-time campers and anyone who wants a night outdoors without a long drive.",
+"getting_there": "Most campsites sit on the southern and western edges of the city, around Karen, Lang'ata and Ngong Road. Allow extra time for evening traffic.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": null,
+"sort": 10,
+"slug": "nairobi"
+},
+{
+"name": "Naivasha",
+"kind": "town",
+"county_id": 32,
+"lat": -0.7172,
+"lng": 36.431,
+"radius_km": 22,
+"is_popular": true,
+"weekend_friendly": true,
+"intro": "Naivasha is the weekend camping town most Nairobi residents try first. It is close, it has sites for every budget, and Lake Naivasha, Hell's Gate and Mount Longonot are all a short drive from each other.",
+"getting_there": "About 90 km from Nairobi by road on the A104 or the old Mai Mahiu escarpment road. Matatus run all day.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": null,
+"sort": 20,
+"slug": "naivasha"
+},
+{
+"name": "Lake Naivasha",
+"kind": "lake",
+"county_id": 32,
+"lat": -0.77,
+"lng": 36.35,
+"radius_km": 13,
+"is_popular": true,
+"weekend_friendly": true,
+"intro": "Yellow fever trees, papyrus and hippos grazing at dusk give Lake Naivasha its character. Campsites line the shore along Moi South Lake Road, many of them with lawns that run down towards the water.",
+"getting_there": "Turn off at Naivasha town onto Moi South Lake Road. Most lakeside camps are between the town and Kongoni.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": "Hippos leave the water after dark. Stay behind camp fences and never walk by the shore at night.",
+"sort": 30,
+"slug": "lake-naivasha"
+},
+{
+"name": "Nakuru",
+"kind": "town",
+"county_id": 32,
+"lat": -0.3031,
+"lng": 36.08,
+"radius_km": 25,
+"is_popular": false,
+"weekend_friendly": true,
+"intro": "Nakuru is a practical base in the middle of the Rift Valley, with a lake national park on its doorstep, Menengai Crater above town and farm campsites on the roads out towards Njoro and Elementaita.",
+"getting_there": "About 160 km from Nairobi on the A104.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": null,
+"sort": 40,
+"slug": "nakuru"
+},
+{
+"name": "Lake Nakuru",
+"kind": "lake",
+"county_id": 32,
+"lat": -0.36,
+"lng": 36.09,
+"radius_km": 14,
+"is_popular": true,
+"weekend_friendly": true,
+"intro": "Lake Nakuru National Park packs rhinos, giraffes, waterbirds and cliff viewpoints into a compact, fenced park. The public campsites inside are simple, so bring what you need and expect baboons to take an interest in your food.",
+"getting_there": "The main gate is a few kilometres from Nakuru town.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": "Entry fees, opening hours and camping rules are set by the Kenya Wildlife Service. Check the current fees on the official KWS site before you travel.",
+"sort": 50,
+"slug": "lake-nakuru"
+},
+{
+"name": "Nanyuki",
+"kind": "town",
+"county_id": 31,
+"lat": 0.0167,
+"lng": 37.0728,
+"radius_km": 25,
+"is_popular": true,
+"weekend_friendly": true,
+"intro": "Nanyuki sits on the equator with Mount Kenya on one side and the Laikipia plains on the other. Campers use it as a base for the mountain, for Ol Pejeta and for cool, clear nights on the farms around town.",
+"getting_there": "Roughly 200 km north of Nairobi by road through Nyeri or Murang'a. There is also a weekend train service; check the current timetable.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": null,
+"sort": 60,
+"slug": "nanyuki"
+},
+{
+"name": "Mount Kenya",
+"kind": "mountain",
+"county_id": 19,
+"lat": -0.1521,
+"lng": 37.3084,
+"radius_km": 32,
+"is_popular": true,
+"weekend_friendly": false,
+"intro": "Africa's second highest mountain has moorland, glacial valleys and high camps that feel a world away from the farms below. Trekkers camp along the Sirimon, Naro Moru and Chogoria routes, while the lower forest has quieter sites for walkers.",
+"getting_there": "Naro Moru, Nanyuki and Chogoria are the usual starting points, depending on your route.",
+"best_time": "January to February and July to October are usually the driest months for mountain routes. Nights are very cold all year.",
+"entry_info": "Entry fees, opening hours and camping rules are set by the Kenya Wildlife Service. Check the current fees on the official KWS site before you travel. Go with a qualified guide and allow time to acclimatise.",
+"sort": 70,
+"slug": "mount-kenya"
+},
+{
+"name": "Maasai Mara",
+"kind": "reserve",
+"county_id": 33,
+"lat": -1.4061,
+"lng": 35.2,
+"radius_km": 45,
+"is_popular": true,
+"weekend_friendly": false,
+"intro": "Sleeping under canvas is the classic way to see the Mara. Choices run from simple campsites outside the Talek and Sekenani gates to tented camps in the conservancies, and the sounds of the plains carry all night.",
+"getting_there": "The road through Narok is the main route. Allow five to six hours from Nairobi. Some tracks need a 4x4, above all after rain.",
+"best_time": "The wildebeest are usually in the Mara between July and October. January to March is quieter and good for big cats.",
+"entry_info": "Reserve fees are set by Narok County, and conservancies charge their own. Confirm both with your camp before you travel.",
+"sort": 80,
+"slug": "maasai-mara"
+},
+{
+"name": "Amboseli",
+"kind": "park",
+"county_id": 34,
+"lat": -2.6527,
+"lng": 37.2606,
+"radius_km": 28,
+"is_popular": true,
+"weekend_friendly": false,
+"intro": "Amboseli is known for big elephant herds crossing open plains with Kilimanjaro behind them. Camps cluster around the Kimana side and the community land south of the park. Early mornings give the clearest mountain views.",
+"getting_there": "From Nairobi use Namanga Road or Mombasa Road via Emali and Kimana. Allow about four hours.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": "Entry fees, opening hours and camping rules are set by the Kenya Wildlife Service. Check the current fees on the official KWS site before you travel.",
+"sort": 90,
+"slug": "amboseli"
+},
+{
+"name": "Diani",
+"kind": "beach",
+"county_id": 2,
+"lat": -4.2797,
+"lng": 39.5947,
+"radius_km": 18,
+"is_popular": true,
+"weekend_friendly": false,
+"intro": "Diani pairs white sand with coastal forest where colobus monkeys still live. Camping here usually means a garden or beachside plot with shade, a breeze and a short walk to the reef-protected water.",
+"getting_there": "South of Mombasa across the Likoni ferry or by the Dongo Kundu bypass. Ukunda has an airstrip.",
+"best_time": "December to March and July to October are usually the driest, sunniest months at the coast. April and May are the wettest.",
+"entry_info": null,
+"sort": 100,
+"slug": "diani"
+},
+{
+"name": "Mombasa",
+"kind": "town",
+"county_id": 1,
+"lat": -4.0435,
+"lng": 39.6682,
+"radius_km": 22,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "Mombasa is the gateway to Kenya's coast. Tent camping inside the city is limited, so many campers pass through on their way to beach sites north at Kilifi and south at Tiwi and Diani.",
+"getting_there": "By SGR train, air or the A109 highway from Nairobi.",
+"best_time": "December to March and July to October are usually the driest, sunniest months at the coast. April and May are the wettest.",
+"entry_info": null,
+"sort": 110,
+"slug": "mombasa"
+},
+{
+"name": "Watamu",
+"kind": "beach",
+"county_id": 3,
+"lat": -3.354,
+"lng": 40.024,
+"radius_km": 12,
+"is_popular": true,
+"weekend_friendly": false,
+"intro": "Watamu has coral gardens, mangroves at Mida Creek and one of Kenya's oldest marine parks. Small eco camps near the creek suit birdwatchers, kayakers and people who want a quieter coast.",
+"getting_there": "About two hours north of Mombasa by road, or fly to Malindi.",
+"best_time": "December to March and July to October are usually the driest, sunniest months at the coast. April and May are the wettest.",
+"entry_info": "Entry fees, opening hours and camping rules are set by the Kenya Wildlife Service. Check the current fees on the official KWS site before you travel.",
+"sort": 120,
+"slug": "watamu"
+},
+{
+"name": "Malindi",
+"kind": "beach",
+"county_id": 3,
+"lat": -3.2175,
+"lng": 40.1191,
+"radius_km": 18,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "Malindi mixes Swahili history with long beaches and easy access to the Marafa canyon and the Sabaki river mouth. Campsites here are basic and close to the sea.",
+"getting_there": "Around 120 km north of Mombasa, with flights from Nairobi.",
+"best_time": "December to March and July to October are usually the driest, sunniest months at the coast. April and May are the wettest.",
+"entry_info": null,
+"sort": 130,
+"slug": "malindi"
+},
+{
+"name": "Lamu",
+"kind": "beach",
+"county_id": 5,
+"lat": -2.2717,
+"lng": 40.902,
+"radius_km": 30,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "The Lamu islands move at the pace of donkeys and dhows. Outdoor stays are on the quieter islands and beaches, where reaching camp is usually by boat.",
+"getting_there": "Most visitors fly to Manda airstrip and continue by boat.",
+"best_time": "December to March and July to October are usually the driest, sunniest months at the coast. April and May are the wettest.",
+"entry_info": "Check the latest official travel advice for Lamu County before you book.",
+"sort": 140,
+"slug": "lamu"
+},
+{
+"name": "Tsavo East",
+"kind": "park",
+"county_id": 6,
+"lat": -2.95,
+"lng": 38.75,
+"radius_km": 55,
+"is_popular": true,
+"weekend_friendly": false,
+"intro": "Red earth, red elephants and very big skies. Tsavo East is open and dry, with the Galana River running through it and camps set along the water or near Voi.",
+"getting_there": "Voi, on the Nairobi to Mombasa highway and SGR line, is the main gateway.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": "Entry fees, opening hours and camping rules are set by the Kenya Wildlife Service. Check the current fees on the official KWS site before you travel.",
+"sort": 150,
+"slug": "tsavo-east"
+},
+{
+"name": "Tsavo West",
+"kind": "park",
+"county_id": 6,
+"lat": -2.9833,
+"lng": 38.0,
+"radius_km": 48,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "Tsavo West is hillier and greener than its neighbour, with lava flows, the clear pools of Mzima Springs and a rhino sanctuary at Ngulia. Campsites are simple and well spread out.",
+"getting_there": "Enter from Mtito Andei on the Mombasa highway, or from the Taveta side.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": "Entry fees, opening hours and camping rules are set by the Kenya Wildlife Service. Check the current fees on the official KWS site before you travel.",
+"sort": 160,
+"slug": "tsavo-west"
+},
+{
+"name": "Samburu",
+"kind": "reserve",
+"county_id": 25,
+"lat": 0.57,
+"lng": 37.55,
+"radius_km": 35,
+"is_popular": true,
+"weekend_friendly": false,
+"intro": "The Ewaso Ng'iro river draws elephants, leopards and northern species like the reticulated giraffe and Grevy's zebra. Camps sit under the doum palms on the riverbanks.",
+"getting_there": "North of Isiolo on the A2. Archer's Post is the nearest town.",
+"best_time": "It is hot for most of the year. June to September is usually the most comfortable time for tents.",
+"entry_info": "Reserve fees are set by the county governments. Confirm them with your camp.",
+"sort": 170,
+"slug": "samburu"
+},
+{
+"name": "Isiolo",
+"kind": "town",
+"county_id": 11,
+"lat": 0.3546,
+"lng": 37.5822,
+"radius_km": 25,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "Isiolo is where the highlands give way to the north. It makes a sensible overnight stop for overlanders heading to Samburu, Marsabit or Lake Turkana.",
+"getting_there": "About 285 km from Nairobi on the A2, tarmac all the way.",
+"best_time": "It is hot for most of the year. June to September is usually the most comfortable time for tents.",
+"entry_info": null,
+"sort": 180,
+"slug": "isiolo"
+},
+{
+"name": "Laikipia",
+"kind": "area",
+"county_id": 31,
+"lat": 0.25,
+"lng": 36.9,
+"radius_km": 50,
+"is_popular": true,
+"weekend_friendly": false,
+"intro": "Laikipia is a patchwork of ranches, community land and conservancies where wildlife moves freely. Bush camps here offer walking, riding and long quiet evenings, often with Mount Kenya on the horizon.",
+"getting_there": "Most camps are reached from Nanyuki or Rumuruti. Ask about road conditions after rain.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": null,
+"sort": 190,
+"slug": "laikipia"
+},
+{
+"name": "Nyeri",
+"kind": "town",
+"county_id": 19,
+"lat": -0.4201,
+"lng": 36.9476,
+"radius_km": 22,
+"is_popular": false,
+"weekend_friendly": true,
+"intro": "Nyeri lies between Mount Kenya and the Aberdares, with cold rivers, tea and forest edges. Riverside camps here are good for hikers and for families who like cool weather.",
+"getting_there": "About 150 km from Nairobi on the dual carriageway through Kenol and Murang'a.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": null,
+"sort": 200,
+"slug": "nyeri"
+},
+{
+"name": "Aberdares",
+"kind": "mountain",
+"county_id": 19,
+"lat": -0.45,
+"lng": 36.7,
+"radius_km": 26,
+"is_popular": false,
+"weekend_friendly": true,
+"intro": "Moorland, bamboo and some of Kenya's tallest waterfalls make the Aberdare Range a proper cool-weather camping trip. Campsites in the park are remote and simple.",
+"getting_there": "Use the Nyeri side for Ruhuruini and Wandare gates, or the Naivasha and Ndunyu Njeru side for the western gates. A 4x4 is needed on park tracks.",
+"best_time": "January to February and July to October are usually the driest months for mountain routes. Nights are very cold all year.",
+"entry_info": "Entry fees, opening hours and camping rules are set by the Kenya Wildlife Service. Check the current fees on the official KWS site before you travel.",
+"sort": 210,
+"slug": "aberdares"
+},
+{
+"name": "Narok",
+"kind": "town",
+"county_id": 33,
+"lat": -1.0783,
+"lng": 35.8601,
+"radius_km": 25,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "Narok town is the last big stop for fuel, food and cash on the way to the Mara. Camps around it suit travellers breaking the journey or exploring the Loita plains.",
+"getting_there": "About 140 km west of Nairobi.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": null,
+"sort": 220,
+"slug": "narok"
+},
+{
+"name": "Kajiado",
+"kind": "area",
+"county_id": 34,
+"lat": -1.8524,
+"lng": 36.7768,
+"radius_km": 40,
+"is_popular": false,
+"weekend_friendly": true,
+"intro": "South of Nairobi the land opens into acacia country, with ranch camps, rocky hills and dark skies good for stargazing. Many sites are close enough for a single night away.",
+"getting_there": "Along Namanga Road or Magadi Road.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": null,
+"sort": 230,
+"slug": "kajiado"
+},
+{
+"name": "Ngong Hills",
+"kind": "mountain",
+"county_id": 34,
+"lat": -1.4,
+"lng": 36.636,
+"radius_km": 14,
+"is_popular": true,
+"weekend_friendly": true,
+"intro": "The Ngong Hills ridge gives wide views over Nairobi on one side and the Rift Valley on the other. Campsites on the western slopes and at Champagne Ridge are popular for sunset and one-night escapes.",
+"getting_there": "Reach them through Ngong town, Kiserian or Corner Baridi.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": "The ridge walk has an entry gate. Walk in a group and ask about a ranger escort.",
+"sort": 240,
+"slug": "ngong-hills"
+},
+{
+"name": "Magadi",
+"kind": "lake",
+"county_id": 34,
+"lat": -1.89,
+"lng": 36.28,
+"radius_km": 30,
+"is_popular": false,
+"weekend_friendly": true,
+"intro": "Lake Magadi is a hot, strange and beautiful soda lake with pink shallows, hot springs and almost no shade. Campers come for the drive, the stars and the silence.",
+"getting_there": "Around 110 km from Nairobi on the C58 through Kiserian and Olepolos.",
+"best_time": "It is very hot. June to August is the most comfortable period.",
+"entry_info": "Carry far more drinking water than you think you need.",
+"sort": 250,
+"slug": "magadi"
+},
+{
+"name": "Machakos",
+"kind": "town",
+"county_id": 16,
+"lat": -1.5177,
+"lng": 37.2634,
+"radius_km": 25,
+"is_popular": false,
+"weekend_friendly": true,
+"intro": "Machakos and the Lukenya and Mua hills are an easy run from Nairobi for rock climbing, team building and short family trips. Sites here tend to be dry, rocky and sunny.",
+"getting_there": "About 65 km from Nairobi along Mombasa Road.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": null,
+"sort": 260,
+"slug": "machakos"
+},
+{
+"name": "Sagana",
+"kind": "area",
+"county_id": 20,
+"lat": -0.67,
+"lng": 37.21,
+"radius_km": 14,
+"is_popular": true,
+"weekend_friendly": true,
+"intro": "Sagana is Kenya's white-water town. Camps sit right on the Tana River, so you can raft, kayak or jump in the morning and sit round a fire in the evening.",
+"getting_there": "Roughly 100 km from Nairobi on the A2, about one and a half to two hours.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping. River levels are higher in and after the rains.",
+"entry_info": "Only go on the river with a licensed operator.",
+"sort": 270,
+"slug": "sagana"
+},
+{
+"name": "Murang'a",
+"kind": "area",
+"county_id": 21,
+"lat": -0.721,
+"lng": 37.1526,
+"radius_km": 22,
+"is_popular": false,
+"weekend_friendly": true,
+"intro": "Steep green ridges, tea, waterfalls and rivers fed by the Aberdares. Murang'a camps are mostly riverside and family-run.",
+"getting_there": "About 85 km from Nairobi on the A2.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": null,
+"sort": 280,
+"slug": "muranga"
+},
+{
+"name": "Kiambu",
+"kind": "area",
+"county_id": 22,
+"lat": -1.1714,
+"lng": 36.8356,
+"radius_km": 22,
+"is_popular": false,
+"weekend_friendly": true,
+"intro": "Kiambu's forests, tea farms and rivers begin where Nairobi ends. It is the place for a first night in a tent, a school group or a forest walk.",
+"getting_there": "Reach it by Kiambu Road, Thika Road or Waiyaki Way.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": null,
+"sort": 290,
+"slug": "kiambu"
+},
+{
+"name": "Limuru",
+"kind": "area",
+"county_id": 22,
+"lat": -1.1069,
+"lng": 36.6431,
+"radius_km": 15,
+"is_popular": false,
+"weekend_friendly": true,
+"intro": "Limuru is high, misty and green. Forest camps near the escarpment and the Tigoni tea farms offer cool air, ziplines and short trails. Pack warm layers.",
+"getting_there": "About 35 km northwest of Nairobi.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping. June to August is misty and cold.",
+"entry_info": null,
+"sort": 300,
+"slug": "limuru"
+},
+{
+"name": "Elementaita",
+"kind": "lake",
+"county_id": 32,
+"lat": -0.45,
+"lng": 36.24,
+"radius_km": 13,
+"is_popular": true,
+"weekend_friendly": true,
+"intro": "Lake Elementaita is a shallow soda lake with flamingos, pelicans and hot springs, overlooked by the hill known as the Sleeping Warrior. Campsites face the water and the sunsets are excellent.",
+"getting_there": "Just off the A104 between Gilgil and Nakuru.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": null,
+"sort": 310,
+"slug": "elementaita"
+},
+{
+"name": "Baringo",
+"kind": "lake",
+"county_id": 30,
+"lat": 0.63,
+"lng": 36.05,
+"radius_km": 30,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "Lake Baringo is a freshwater lake with hippos, crocodiles and one of the country's best bird lists. It is hot, relaxed and well off the usual weekend circuit.",
+"getting_there": "From Nakuru through Marigat on the B4.",
+"best_time": "It is hot for most of the year. June to September is usually the most comfortable time for tents.",
+"entry_info": "Ask locally about security and lake levels before you go.",
+"sort": 320,
+"slug": "baringo"
+},
+{
+"name": "Lake Bogoria",
+"kind": "lake",
+"county_id": 30,
+"lat": 0.25,
+"lng": 36.1,
+"radius_km": 22,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "Boiling springs and geysers line the western shore of Lake Bogoria, and flamingos feed in the shallows. Camping is basic and the heat is real.",
+"getting_there": "South of Marigat, reached from Nakuru.",
+"best_time": "It is hot for most of the year. June to September is usually the most comfortable time for tents.",
+"entry_info": "Entry fees are set by Baringo County. Keep children well back from the hot springs.",
+"sort": 330,
+"slug": "lake-bogoria"
+},
+{
+"name": "Kisumu",
+"kind": "town",
+"county_id": 42,
+"lat": -0.0917,
+"lng": 34.768,
+"radius_km": 28,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "Kisumu brings lake breezes, fresh fish and long sunsets over Lake Victoria. Campsites are near Dunga, Impala Sanctuary and the hills around the city.",
+"getting_there": "By road, train or air from Nairobi.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": null,
+"sort": 340,
+"slug": "kisumu"
+},
+{
+"name": "Kakamega Forest",
+"kind": "forest",
+"county_id": 37,
+"lat": 0.29,
+"lng": 34.86,
+"radius_km": 18,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "Kakamega is the Kenyan remnant of the great Congo basin rainforest, alive with monkeys, butterflies and birds found nowhere else in the country. Forest campsites are simple and wonderfully noisy at dawn.",
+"getting_there": "The forest is east of Kakamega town. Buyangu and Isecheno are the two main entry points.",
+"best_time": "December to March is the driest time. Expect rain at other times.",
+"entry_info": "Entry fees, opening hours and camping rules are set by the Kenya Wildlife Service. Check the current fees on the official KWS site before you travel.",
+"sort": 350,
+"slug": "kakamega-forest"
+},
+{
+"name": "Kericho",
+"kind": "area",
+"county_id": 35,
+"lat": -0.3689,
+"lng": 35.2863,
+"radius_km": 22,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "Tea covers the hills around Kericho in every direction. It rains often, so a good flysheet matters, and the reward is cool air and bright green views.",
+"getting_there": "About 265 km from Nairobi through Nakuru.",
+"best_time": "December to February is usually the driest time.",
+"entry_info": null,
+"sort": 360,
+"slug": "kericho"
+},
+{
+"name": "Eldoret",
+"kind": "town",
+"county_id": 27,
+"lat": 0.5143,
+"lng": 35.2698,
+"radius_km": 25,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "Eldoret is the hub of the North Rift and a long-standing stop for overlanders heading to Uganda. Riverside resorts outside town have space for tents.",
+"getting_there": "On the A104 about 310 km from Nairobi, with daily flights.",
+"best_time": "December to March is usually the driest time.",
+"entry_info": null,
+"sort": 370,
+"slug": "eldoret"
+},
+{
+"name": "Iten",
+"kind": "town",
+"county_id": 28,
+"lat": 0.6703,
+"lng": 35.5081,
+"radius_km": 20,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "The home of champions is also a fine place to camp. Iten stands on the edge of the Elgeyo escarpment, with running trails, paragliding and huge views into the Kerio Valley.",
+"getting_there": "About 35 km from Eldoret.",
+"best_time": "December to March is usually the driest time.",
+"entry_info": null,
+"sort": 380,
+"slug": "iten"
+},
+{
+"name": "Mount Elgon",
+"kind": "mountain",
+"county_id": 26,
+"lat": 1.05,
+"lng": 34.75,
+"radius_km": 25,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "Mount Elgon has caves mined by elephants for salt, giant podo trees and a huge, quiet caldera. It is one of Kenya's least crowded mountain parks.",
+"getting_there": "From Kitale to Chorlim Gate near Endebess.",
+"best_time": "December to March is usually the driest time.",
+"entry_info": "Entry fees, opening hours and camping rules are set by the Kenya Wildlife Service. Check the current fees on the official KWS site before you travel.",
+"sort": 390,
+"slug": "mount-elgon"
+},
+{
+"name": "Turkana",
+"kind": "lake",
+"county_id": 23,
+"lat": 3.4,
+"lng": 35.9,
+"radius_km": 90,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "Lake Turkana is the world's largest permanent desert lake, jade green and windblown. Camping here is a real expedition and needs planning, water and a capable vehicle.",
+"getting_there": "Fly or drive to Lodwar for the western shore, or travel through Marsabit for Loiyangalani in the east.",
+"best_time": "It is hot for most of the year. June to September is usually the most comfortable time for tents.",
+"entry_info": "Travel in convoy where advised and check current security guidance.",
+"sort": 400,
+"slug": "turkana"
+},
+{
+"name": "Hell's Gate",
+"kind": "park",
+"county_id": 32,
+"lat": -0.89,
+"lng": 36.32,
+"radius_km": 9,
+"is_popular": true,
+"weekend_friendly": true,
+"intro": "Hell's Gate is one of the few Kenyan parks where you can walk and cycle among zebra and giraffe. Cliffs, rock towers and gorge walks make it a favourite for active weekends, with campsites on the clifftops.",
+"getting_there": "Elsa Gate is off Moi South Lake Road in Naivasha.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping. Do not enter the gorge when rain is forecast, because flash floods happen.",
+"entry_info": "Entry fees, opening hours and camping rules are set by the Kenya Wildlife Service. Check the current fees on the official KWS site before you travel.",
+"sort": 410,
+"slug": "hells-gate"
+},
+{
+"name": "Mount Longonot",
+"kind": "mountain",
+"county_id": 32,
+"lat": -0.914,
+"lng": 36.446,
+"radius_km": 13,
+"is_popular": false,
+"weekend_friendly": true,
+"intro": "A dormant volcano with a full crater rim walk. Most people climb it as a day hike and camp around Naivasha, although there is also a site near the gate.",
+"getting_there": "The gate is near Longonot town on the old Naivasha road.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": "Entry fees, opening hours and camping rules are set by the Kenya Wildlife Service. Check the current fees on the official KWS site before you travel.",
+"sort": 420,
+"slug": "mount-longonot"
+},
+{
+"name": "Chyulu Hills",
+"kind": "mountain",
+"county_id": 17,
+"lat": -2.58,
+"lng": 37.85,
+"radius_km": 28,
+"is_popular": false,
+"weekend_friendly": false,
+"intro": "Green volcanic hills, lava caves and views towards Kilimanjaro. Chyulu is remote, quiet and best for self-sufficient campers.",
+"getting_there": "From Kibwezi on the Mombasa highway. A 4x4 is needed.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": "Entry fees, opening hours and camping rules are set by the Kenya Wildlife Service. Check the current fees on the official KWS site before you travel.",
+"sort": 430,
+"slug": "chyulu-hills"
+},
+{
+"name": "Ol Pejeta",
+"kind": "reserve",
+"county_id": 31,
+"lat": 0.02,
+"lng": 36.9,
+"radius_km": 15,
+"is_popular": true,
+"weekend_friendly": false,
+"intro": "Ol Pejeta Conservancy is home to the last two northern white rhinos and a large black rhino population. Its bush campsites put you right in the conservancy, with firewood and little else.",
+"getting_there": "About 20 minutes from Nanyuki to Rongai Gate.",
+"best_time": "The drier months, roughly June to October and January to February, are the easiest for camping.",
+"entry_info": "The conservancy sets its own entry and camping fees. Book campsites ahead through the conservancy.",
+"sort": 440,
+"slug": "ol-pejeta"
+}
+],
+"categories": [
+{
+"name": "Glamping",
+"short_name": "Glamping",
+"icon": "tent-tree",
+"color": "#C65D21",
+"on_home": true,
+"intro": "Glamping gives you the outdoors with a proper bed. Expect furnished tents, private bathrooms and meals, so you can pack light.",
+"tips": "Ask whether the tent has its own bathroom, hot water and power.",
+"sort": 10,
+"slug": "glamping"
+},
+{
+"name": "Lakeside Camping",
+"short_name": "Lakeside",
+"icon": "waves",
+"color": "#287D91",
+"on_home": true,
+"intro": "Wake up by the water at Naivasha, Elementaita, Baringo, Victoria and Kenya's other lakes. Lakeside sites are good for birds, boats and sunsets.",
+"tips": "Hippos graze on land at night. Stay inside the camp fence after dark.",
+"sort": 20,
+"slug": "lakeside-camping"
+},
+{
+"name": "Safari Tented Camps",
+"short_name": "Safari Tents",
+"icon": "tent",
+"color": "#C65D21",
+"on_home": true,
+"intro": "Canvas tents in or beside Kenya's parks, reserves and conservancies, usually with guides, meals and game drives available.",
+"tips": "Ask which park or conservancy fees are not included in the rate.",
+"sort": 30,
+"slug": "safari-tented-camps"
+},
+{
+"name": "Family Camping",
+"short_name": "Family Camps",
+"icon": "users",
+"color": "#C65D21",
+"on_home": true,
+"intro": "Campsites that families can enjoy together, with space to play and facilities that make a night with children easier.",
+"tips": "Pick a site with hot showers and a fence for a first trip with young children.",
+"sort": 40,
+"slug": "family-camping"
+},
+{
+"name": "Mountain Camping",
+"short_name": "Mountain View",
+"icon": "mountain",
+"color": "#173F28",
+"on_home": true,
+"intro": "Cool nights, long views and trails from your tent. Sites around Mount Kenya, the Aberdares, Elgon and the Ngong Hills.",
+"tips": "Temperatures drop quickly. Carry a warm sleeping bag and a rain layer.",
+"sort": 50,
+"slug": "mountain-camping"
+},
+{
+"name": "Beach Camping",
+"short_name": "Beach Camping",
+"icon": "palmtree",
+"color": "#708238",
+"on_home": true,
+"intro": "Pitch near the Indian Ocean in Diani, Tiwi, Kilifi, Watamu and Malindi.",
+"tips": "Choose shade, peg down well for the wind and keep above the high tide line.",
+"sort": 60,
+"slug": "beach-camping"
+},
+{
+"name": "Overland Camping",
+"short_name": "RV / Overland",
+"icon": "caravan",
+"color": "#C65D21",
+"on_home": true,
+"intro": "Stops with space for overland trucks, 4x4s and long-distance travellers.",
+"tips": "Call ahead about gate height, parking and water refills.",
+"sort": 70,
+"slug": "overland-camping"
+},
+{
+"name": "Budget Camping",
+"short_name": "Budget Stays",
+"icon": "tag",
+"color": "#708238",
+"on_home": true,
+"intro": "Simple, affordable campsites where you bring your own tent and cook your own food.",
+"tips": "Check whether firewood, showers and parking cost extra.",
+"sort": 80,
+"slug": "budget-camping"
+},
+{
+"name": "Tent Camping",
+"short_name": "Tent Camping",
+"icon": "tent",
+"color": "#173F28",
+"on_home": false,
+"intro": "Campsites where you can pitch your own tent, from park clearings to farm lawns.",
+"tips": "Confirm whether tents are for hire if you do not own one.",
+"sort": 90,
+"slug": "tent-camping"
+},
+{
+"name": "Luxury Camping",
+"short_name": "Luxury",
+"icon": "gem",
+"color": "#C65D21",
+"on_home": false,
+"intro": "High-end camps with large tents, full board and guided experiences.",
+"tips": "Rates are often per person sharing. Ask about the single supplement.",
+"sort": 100,
+"slug": "luxury-camping"
+},
+{
+"name": "Forest Camping",
+"short_name": "Forest",
+"icon": "trees",
+"color": "#173F28",
+"on_home": false,
+"intro": "Sleep among the trees in places like Kakamega, Limuru, Gatamaiyu and the Mount Kenya forest.",
+"tips": "Forest sites stay damp. Bring a groundsheet and insect repellent.",
+"sort": 110,
+"slug": "forest-camping"
+},
+{
+"name": "Riverside Camping",
+"short_name": "Riverside",
+"icon": "droplets",
+"color": "#287D91",
+"on_home": false,
+"intro": "Camps beside rivers such as the Tana, Mara, Ewaso Ng'iro and Galana.",
+"tips": "Never pitch in a dry riverbed, and ask about water levels in the rains.",
+"sort": 120,
+"slug": "riverside-camping"
+},
+{
+"name": "Bush Camping",
+"short_name": "Bush",
+"icon": "shrub",
+"color": "#708238",
+"on_home": false,
+"intro": "Quiet, simple sites out in the bush, away from towns and light.",
+"tips": "Carry water, a torch and a way to reach help.",
+"sort": 130,
+"slug": "bush-camping"
+},
+{
+"name": "Wildlife Camping",
+"short_name": "Wildlife",
+"icon": "paw-print",
+"color": "#C65D21",
+"on_home": false,
+"intro": "Camps in or beside Kenya's parks, reserves and conservancies, where animals may pass through.",
+"tips": "Keep food in the car, not the tent, and follow the ranger's advice.",
+"sort": 140,
+"slug": "wildlife-camping"
+},
+{
+"name": "Romantic Camping",
+"short_name": "Romantic",
+"icon": "heart",
+"color": "#C65D21",
+"on_home": false,
+"intro": "Private, scenic stays for couples.",
+"tips": "Tell the camp if it is a special occasion. Many will help with a dinner or a fire.",
+"sort": 150,
+"slug": "romantic-camping"
+},
+{
+"name": "Group Camping",
+"short_name": "Groups",
+"icon": "users",
+"color": "#173F28",
+"on_home": false,
+"intro": "Sites with room for schools, churches, companies and big groups of friends.",
+"tips": "Ask about group rates, kitchen space and the number of toilets.",
+"sort": 160,
+"slug": "group-camping"
+},
+{
+"name": "Solo Camping",
+"short_name": "Solo",
+"icon": "user",
+"color": "#287D91",
+"on_home": false,
+"intro": "Sites that suit people travelling alone, with staff on site and other campers around.",
+"tips": "Share your plan with someone and arrive before dark.",
+"sort": 170,
+"slug": "solo-camping"
+},
+{
+"name": "Pet-Friendly Camping",
+"short_name": "Pet Friendly",
+"icon": "dog",
+"color": "#C65D21",
+"on_home": false,
+"intro": "Campsites that have said they welcome pets.",
+"tips": "National parks do not allow pets. Always confirm before you travel.",
+"sort": 180,
+"slug": "pet-friendly-camping"
+},
+{
+"name": "Eco Camping",
+"short_name": "Eco",
+"icon": "leaf",
+"color": "#708238",
+"on_home": false,
+"intro": "Camps that describe themselves as eco camps, often with solar power, compost toilets or community projects.",
+"tips": "Ask what the camp does in practice, and take your rubbish home.",
+"sort": 190,
+"slug": "eco-camping"
+},
+{
+"name": "Farm Camping",
+"short_name": "Farm",
+"icon": "wheat",
+"color": "#708238",
+"on_home": false,
+"intro": "Camp on working farms and ranches, often with fresh produce and space for children.",
+"tips": "Close gates behind you and keep dogs away from livestock.",
+"sort": 200,
+"slug": "farm-camping"
+},
+{
+"name": "Caravan Camping",
+"short_name": "Caravan",
+"icon": "caravan",
+"color": "#287D91",
+"on_home": false,
+"intro": "Sites that can take caravans and trailers.",
+"tips": "Ask about the access road, level ground and power.",
+"sort": 210,
+"slug": "caravan-camping"
+},
+{
+"name": "Rooftop Tent Camping",
+"short_name": "Rooftop Tents",
+"icon": "car",
+"color": "#173F28",
+"on_home": false,
+"intro": "Places with firm, level parking for vehicles with rooftop tents.",
+"tips": "Check for low branches and ask if you can sleep in the parking area.",
+"sort": 220,
+"slug": "rooftop-tent-camping"
+},
+{
+"name": "Private Campsites",
+"short_name": "Private",
+"icon": "lock",
+"color": "#173F28",
+"on_home": false,
+"intro": "Sites you can have to yourself or that are run privately outside public parks.",
+"tips": "Confirm what exclusive use means and what it costs.",
+"sort": 230,
+"slug": "private-campsites"
+},
+{
+"name": "Public Campsites",
+"short_name": "Public",
+"icon": "flag",
+"color": "#287D91",
+"on_home": false,
+"intro": "Shared sites in parks, reserves and forests, normally with few facilities.",
+"tips": "Carry water, fuel and toilet paper, and pay fees through the official channel.",
+"sort": 240,
+"slug": "public-campsites"
+},
+{
+"name": "National Park Camping",
+"short_name": "National Parks",
+"icon": "binoculars",
+"color": "#708238",
+"on_home": false,
+"intro": "Campsites in or very close to Kenya's national parks and reserves.",
+"tips": "Park entry is charged separately from camping.",
+"sort": 250,
+"slug": "national-park-camping"
+},
+{
+"name": "Cabins and Cottages",
+"short_name": "Cabins",
+"icon": "house",
+"color": "#C65D21",
+"on_home": false,
+"intro": "Solid walls, outdoor setting. Cabins, bandas and cottages at places that also suit campers.",
+"tips": "Ask if bedding and kitchen equipment are included.",
+"sort": 260,
+"slug": "cabins-and-cottages"
+}
+],
+"amenities": [
+{
+"name": "Toilets",
+"icon": "toilet",
+"group_name": "Bathroom",
+"sort": 10,
+"slug": "toilets"
+},
+{
+"name": "Hot showers",
+"icon": "shower-head",
+"group_name": "Bathroom",
+"sort": 20,
+"slug": "hot-showers"
+},
+{
+"name": "Cold showers",
+"icon": "droplets",
+"group_name": "Bathroom",
+"sort": 30,
+"slug": "cold-showers"
+},
+{
+"name": "Drinking water",
+"icon": "glass-water",
+"group_name": "Bathroom",
+"sort": 40,
+"slug": "drinking-water"
+},
+{
+"name": "Electricity",
+"icon": "plug",
+"group_name": "Power",
+"sort": 50,
+"slug": "electricity"
+},
+{
+"name": "Solar power",
+"icon": "sun",
+"group_name": "Power",
+"sort": 60,
+"slug": "solar-power"
+},
+{
+"name": "Wi-Fi",
+"icon": "wifi",
+"group_name": "Power",
+"sort": 70,
+"slug": "wi-fi"
+},
+{
+"name": "Mobile network",
+"icon": "signal",
+"group_name": "Power",
+"sort": 80,
+"slug": "mobile-network"
+},
+{
+"name": "Parking",
+"icon": "square-parking",
+"group_name": "Arrival",
+"sort": 90,
+"slug": "parking"
+},
+{
+"name": "Secure parking",
+"icon": "shield-check",
+"group_name": "Arrival",
+"sort": 100,
+"slug": "secure-parking"
+},
+{
+"name": "Campfire area",
+"icon": "flame",
+"group_name": "Camp",
+"sort": 110,
+"slug": "campfire-area"
+},
+{
+"name": "Firewood",
+"icon": "tree-pine",
+"group_name": "Camp",
+"sort": 120,
+"slug": "firewood"
+},
+{
+"name": "BBQ facilities",
+"icon": "beef",
+"group_name": "Food",
+"sort": 130,
+"slug": "bbq-facilities"
+},
+{
+"name": "Kitchen",
+"icon": "cooking-pot",
+"group_name": "Food",
+"sort": 140,
+"slug": "kitchen"
+},
+{
+"name": "Restaurant",
+"icon": "utensils",
+"group_name": "Food",
+"sort": 150,
+"slug": "restaurant"
+},
+{
+"name": "Swimming pool",
+"icon": "waves",
+"group_name": "Fun",
+"sort": 160,
+"slug": "swimming-pool"
+},
+{
+"name": "Swimming access",
+"icon": "waves",
+"group_name": "Fun",
+"sort": 170,
+"slug": "swimming-access"
+},
+{
+"name": "Tent rental",
+"icon": "tent",
+"group_name": "Camp",
+"sort": 180,
+"slug": "tent-rental"
+},
+{
+"name": "Camping equipment rental",
+"icon": "backpack",
+"group_name": "Camp",
+"sort": 190,
+"slug": "camping-equipment-rental"
+},
+{
+"name": "Bedding",
+"icon": "bed",
+"group_name": "Camp",
+"sort": 200,
+"slug": "bedding"
+},
+{
+"name": "Picnic tables",
+"icon": "table",
+"group_name": "Camp",
+"sort": 210,
+"slug": "picnic-tables"
+},
+{
+"name": "Security guards",
+"icon": "shield",
+"group_name": "Safety",
+"sort": 220,
+"slug": "security-guards"
+},
+{
+"name": "First aid",
+"icon": "cross",
+"group_name": "Safety",
+"sort": 230,
+"slug": "first-aid"
+},
+{
+"name": "Accessible facilities",
+"icon": "accessibility",
+"group_name": "Safety",
+"sort": 240,
+"slug": "accessible-facilities"
+},
+{
+"name": "Children's playground",
+"icon": "baby",
+"group_name": "Fun",
+"sort": 250,
+"slug": "childrens-playground"
+},
+{
+"name": "Pet friendly",
+"icon": "paw-print",
+"group_name": "Camp",
+"sort": 260,
+"slug": "pet-friendly"
+},
+{
+"name": "Waste disposal",
+"icon": "trash-2",
+"group_name": "Camp",
+"sort": 270,
+"slug": "waste-disposal"
+},
+{
+"name": "Generator",
+"icon": "zap",
+"group_name": "Power",
+"sort": 280,
+"slug": "generator"
+},
+{
+"name": "Charging stations",
+"icon": "battery-charging",
+"group_name": "Power",
+"sort": 290,
+"slug": "charging-stations"
+},
+{
+"name": "Laundry facilities",
+"icon": "shirt",
+"group_name": "Bathroom",
+"sort": 300,
+"slug": "laundry-facilities"
+},
+{
+"name": "Guide services",
+"icon": "compass",
+"group_name": "Fun",
+"sort": 310,
+"slug": "guide-services"
+},
+{
+"name": "Campground shop",
+"icon": "store",
+"group_name": "Food",
+"sort": 320,
+"slug": "campground-shop"
+}
+],
+"activities": [
+{
+"name": "Hiking",
+"icon": "footprints",
+"group_name": "Activities",
+"sort": 10,
+"slug": "hiking"
+},
+{
+"name": "Nature walks",
+"icon": "trees",
+"group_name": "Activities",
+"sort": 20,
+"slug": "nature-walks"
+},
+{
+"name": "Game drives",
+"icon": "car",
+"group_name": "Activities",
+"sort": 30,
+"slug": "game-drives"
+},
+{
+"name": "Wildlife viewing",
+"icon": "binoculars",
+"group_name": "Activities",
+"sort": 40,
+"slug": "wildlife-viewing"
+},
+{
+"name": "Birdwatching",
+"icon": "bird",
+"group_name": "Activities",
+"sort": 50,
+"slug": "birdwatching"
+},
+{
+"name": "Fishing",
+"icon": "fish",
+"group_name": "Activities",
+"sort": 60,
+"slug": "fishing"
+},
+{
+"name": "Swimming",
+"icon": "waves",
+"group_name": "Activities",
+"sort": 70,
+"slug": "swimming"
+},
+{
+"name": "Kayaking",
+"icon": "sailboat",
+"group_name": "Activities",
+"sort": 80,
+"slug": "kayaking"
+},
+{
+"name": "Boat riding",
+"icon": "ship",
+"group_name": "Activities",
+"sort": 90,
+"slug": "boat-riding"
+},
+{
+"name": "Mountain climbing",
+"icon": "mountain",
+"group_name": "Activities",
+"sort": 100,
+"slug": "mountain-climbing"
+},
+{
+"name": "Rock climbing",
+"icon": "mountain",
+"group_name": "Activities",
+"sort": 110,
+"slug": "rock-climbing"
+},
+{
+"name": "Cycling",
+"icon": "bike",
+"group_name": "Activities",
+"sort": 120,
+"slug": "cycling"
+},
+{
+"name": "Horse riding",
+"icon": "star",
+"group_name": "Activities",
+"sort": 130,
+"slug": "horse-riding"
+},
+{
+"name": "Stargazing",
+"icon": "sparkles",
+"group_name": "Activities",
+"sort": 140,
+"slug": "stargazing"
+},
+{
+"name": "Photography",
+"icon": "camera",
+"group_name": "Activities",
+"sort": 150,
+"slug": "photography"
+},
+{
+"name": "Water sports",
+"icon": "waves",
+"group_name": "Activities",
+"sort": 160,
+"slug": "water-sports"
+},
+{
+"name": "Cultural experiences",
+"icon": "drum",
+"group_name": "Activities",
+"sort": 170,
+"slug": "cultural-experiences"
+},
+{
+"name": "Team building",
+"icon": "users",
+"group_name": "Activities",
+"sort": 180,
+"slug": "team-building"
+},
+{
+"name": "Bonfires",
+"icon": "flame",
+"group_name": "Activities",
+"sort": 190,
+"slug": "bonfires"
+},
+{
+"name": "Picnics",
+"icon": "sandwich",
+"group_name": "Activities",
+"sort": 200,
+"slug": "picnics"
+},
+{
+"name": "Outdoor yoga",
+"icon": "flower",
+"group_name": "Activities",
+"sort": 210,
+"slug": "outdoor-yoga"
+}
+]
+}
