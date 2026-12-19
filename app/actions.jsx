@@ -1,4 +1,5 @@
 "use client";
+import Workspace from "./workspace";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { db, read, today } from "../lib/data";
@@ -253,17 +254,15 @@ export function Submit({ kind, id, p = {}, label }) {
       if (kind === "host") {
         await read(db.rpc("become_owner"));
         await read(
-          db
-            .from("campsites")
-            .insert({
-              ...v,
-              owner_id: user_id,
-              status: "pending",
-              slug:
-                v.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") +
-                "-" +
-                crypto.randomUUID().slice(0, 8),
-            }),
+          db.from("campsites").insert({
+            ...v,
+            owner_id: user_id,
+            status: "pending",
+            slug:
+              v.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") +
+              "-" +
+              crypto.randomUUID().slice(0, 8),
+          }),
         );
       } else
         await read(
@@ -342,13 +341,12 @@ export function Submit({ kind, id, p = {}, label }) {
   );
 }
 export function Dashboard({ page }) {
-  const router = useRouter();
   const [state, set] = useState(null);
   useEffect(() => {
     async function load() {
       const user = (await db.auth.getUser()).data.user;
       if (!user) return set({});
-      const [saved, bookings, owned, roles] = await Promise.all([
+      const [saved, bookings, owned, roles, notices] = await Promise.all([
         read(
           db
             .from("favourites")
@@ -359,13 +357,21 @@ export function Dashboard({ page }) {
           db
             .from("booking_requests")
             .select(
-              "id,user_id,reference,status,check_in,check_out,campsites(name),contact_name,contact_phone",
+              "id,created_at,user_id,reference,status,check_in,check_out,campsites(name),contact_name,contact_phone",
             ),
         ),
         read(
           db.from("campsites").select("id,name,status").eq("owner_id", user.id),
         ),
         read(db.from("user_roles").select("role").eq("user_id", user.id)),
+        read(
+          db
+            .from("notifications")
+            .select("id,title,body,read_at")
+            .eq("user_id", user.id)
+            .order("created_at", { ascending: false })
+            .limit(25),
+        ),
       ]);
       const pending = roles.some((r) =>
         ["admin", "super_admin"].includes(r.role),
@@ -377,115 +383,28 @@ export function Dashboard({ page }) {
               .eq("status", "pending"),
           )
         : null;
-      set({ user, saved, bookings, owned, pending });
+      set({
+        user,
+        saved,
+        bookings,
+        owned,
+        pending,
+        notices,
+        role: pending
+          ? "Admin"
+          : owned.length || roles.some((r) => r.role === "owner")
+            ? "Owner"
+            : "Camper",
+      });
     }
     load().catch((err) => set({ error: err.message }));
   }, []);
   if (!state) return <p>Loading account…</p>;
   if (state.error) return <p>{state.error}</p>;
   if (!state.user) return <Submit kind="login" label="Sign in" />;
-  async function act(query) {
-    try {
-      await read(query);
-      location.reload();
-    } catch (e) {
-      alert(e.message);
-    }
-  }
   return (
-    <div className="stack">
-      <p>{state.user.email}</p>
-      <button
-        onClick={async () => {
-          await db.auth.signOut();
-          router.push("/");
-        }}
-      >
-        Sign out
-      </button>
-      {page === "host" && <Submit kind="host" label="Submit for review" />}
-      <h2>Saved camps</h2>
-      {state.saved.length
-        ? state.saved.map(
-            ({ campsites: c }) =>
-              c && (
-                <a key={c.slug} href={"/campsites/" + c.slug}>
-                  {c.name}
-                </a>
-              ),
-          )
-        : "Tap the heart on a camp to save it."}
-      <h2>Booking requests</h2>
-      {state.bookings.map((b) => (
-        <section key={b.id} className="panel">
-          {b.campsites?.name} · {b.reference} · {b.check_in} – {b.check_out} ·{" "}
-          {b.status}
-          {b.user_id !== state.user.id && (
-            <p>
-              {b.contact_name} {b.contact_phone}
-            </p>
-          )}
-          {b.user_id === state.user.id
-            ? ["requested", "accepted"].includes(b.status) && (
-                <button
-                  onClick={() => act(db.rpc("cancel_booking", { bid: b.id }))}
-                >
-                  Cancel request
-                </button>
-              )
-            : b.status === "requested" &&
-              ["accepted", "declined"].map((s) => (
-                <button
-                  key={s}
-                  onClick={() =>
-                    act(
-                      db
-                        .from("booking_requests")
-                        .update({ status: s })
-                        .eq("id", b.id),
-                    )
-                  }
-                >
-                  {s === "accepted" ? "Accept" : "Decline"}
-                </button>
-              ))}
-        </section>
-      ))}
-      <h2>My listings</h2>
-      {state.owned.map((c) => (
-        <p key={c.id}>
-          {c.name} · {c.status}
-        </p>
-      ))}
-      <a href="/host">Add a campsite</a>
-      {state.pending && (
-        <>
-          <h2>Admin · Pending listings</h2>
-          {state.pending.map((c) => (
-            <section key={c.id} className="panel">
-              {c.name} · {c.town}
-              <p>{c.summary}</p>
-              {["published", "rejected"].map((s) => (
-                <button
-                  key={s}
-                  onClick={() =>
-                    confirm("Change listing to " + s + "?") &&
-                    act(
-                      db
-                        .from("campsites")
-                        .update({ status: s })
-                        .eq("id", c.id)
-                        .eq("status", "pending"),
-                    )
-                  }
-                >
-                  {s === "published" ? "Publish" : "Reject"}
-                </button>
-              ))}
-            </section>
-          ))}
-        </>
-      )}
-    </div>
+    <Workspace data={state} page={page}>
+      <Submit kind="host" label="Submit for review" />
+    </Workspace>
   );
 }
