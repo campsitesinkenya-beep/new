@@ -1,4 +1,5 @@
 "use client";
+import { PAGE_SIZE } from "../lib/pagination";
 import { statuses } from "../lib/stays";
 import Camper, { camperLinks } from "./camper";
 import { isHistory } from "../lib/planner";
@@ -30,7 +31,8 @@ export default function Workspace({ data, page }) {
   const [profile, updateProfile] = useState(data.profile),
     [notices, updateNotices] = useState(data.notices),
     [saved, updateSaved] = useState(data.saved),
-    [mode, changeMode] = useState("All");
+    [mode, changeMode] = useState("All"),
+    [resultPage, chooseResultPage] = useState(0);
   async function mark(id) {
     const read_at = new Date().toISOString();
     let req = db
@@ -130,6 +132,7 @@ export default function Workspace({ data, page }) {
   function go(t) {
     select(t);
     query("");
+    chooseResultPage(0);
   }
   const matches = (...v) =>
     v.join(" ").toLowerCase().includes(q.trim().toLowerCase());
@@ -155,6 +158,16 @@ export default function Workspace({ data, page }) {
   const filtered = list.filter((c) =>
     matches(c.title, c.body, c.name, c.status, c.town),
   );
+  const paged = [
+    "Bookings",
+    "Saved camps",
+    "Notifications",
+    "Approvals",
+  ].includes(tab);
+  const total = tab === "Bookings" ? records.length : filtered.length;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  const currentPage = Math.min(resultPage, pageCount - 1);
+  const from = currentPage * PAGE_SIZE;
   return (
     <div className={"desk " + (dark ? "night " : "") + (compact ? "mini" : "")}>
       <div className="rail">
@@ -221,7 +234,10 @@ export default function Workspace({ data, page }) {
                   "Search " + (overview ? "bookings" : tab.toLowerCase())
                 }
                 value={q}
-                onChange={(e) => query(e.target.value)}
+                onChange={(e) => {
+                  query(e.target.value);
+                  chooseResultPage(0);
+                }}
               />
             </label>
           )}
@@ -362,7 +378,10 @@ export default function Workspace({ data, page }) {
                   <button
                     key={x}
                     aria-pressed={mode === x}
-                    onClick={() => changeMode(x)}
+                    onClick={() => {
+                      changeMode(x);
+                      chooseResultPage(0);
+                    }}
                   >
                     {x}
                   </button>
@@ -404,7 +423,10 @@ export default function Workspace({ data, page }) {
                   </thead>
                   <tbody>
                     {records
-                      .slice(0, overview && !q ? 5 : undefined)
+                      .slice(
+                        overview ? 0 : from,
+                        overview ? 5 : from + PAGE_SIZE,
+                      )
                       .map((b) => (
                         <tr key={b.id}>
                           <td>
@@ -523,7 +545,7 @@ export default function Workspace({ data, page }) {
               search={q}
             />
           ) : filtered.length ? (
-            filtered.map((c) => (
+            filtered.slice(from, from + PAGE_SIZE).map((c) => (
               <div className="entry" key={c.id || c.slug}>
                 {c.slug ? (
                   <a href={"/campsites/" + c.slug}>{c.name} →</a>
@@ -573,6 +595,27 @@ export default function Workspace({ data, page }) {
               No {q ? "matching " : ""}
               {tab.toLowerCase()} yet.
             </p>
+          )}
+          {paged && pageCount > 1 && (
+            <nav className="workspace-pages" aria-label={tab + " pages"}>
+              <button
+                type="button"
+                disabled={currentPage === 0}
+                onClick={() => chooseResultPage(currentPage - 1)}
+              >
+                Previous
+              </button>
+              <span aria-live="polite">
+                Page {currentPage + 1} of {pageCount}
+              </span>
+              <button
+                type="button"
+                disabled={currentPage + 1 === pageCount}
+                onClick={() => chooseResultPage(currentPage + 1)}
+              >
+                Next
+              </button>
+            </nav>
           )}
         </section>
         <div className="line">

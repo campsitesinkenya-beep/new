@@ -1,6 +1,5 @@
-"use client";
-
-import { useState } from "react";
+import Pagination from "./pagination";
+import { pageHref, pageOffset, PAGE_SIZE } from "../lib/pagination";
 import {
   ArrowRight,
   Map as MapIcon,
@@ -29,10 +28,22 @@ const highlight = [
 const priority = (slug) =>
   highlight.includes(slug) ? highlight.indexOf(slug) : highlight.length;
 
-export default function Destinations({ rows, counts }) {
-  const [query, setQuery] = useState("");
-  const [kind, setKind] = useState("");
-  const term = query.trim().toLowerCase();
+export default function Destinations({ rows, counts, params }) {
+  const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
+  const kind =
+    typeof params.kind === "string" && Object.hasOwn(kinds, params.kind)
+      ? params.kind
+      : "";
+  const term = q.toLowerCase();
+  const offset = pageOffset(params.offset);
+  const query = { ...(q ? { q } : {}), ...(kind ? { kind } : {}) };
+  const kindHref = (value) =>
+    pageHref(
+      "/destinations",
+      1,
+      { ...(q ? { q } : {}), ...(value ? { kind: value } : {}) },
+      "#places",
+    );
   const results = rows
     .filter(
       (row) =>
@@ -66,106 +77,127 @@ export default function Destinations({ rows, counts }) {
           <MapIcon size={18} /> View campsite map
         </a>
       </section>
-      <section className="destination-results">
+      <section className="destination-results" id="places">
         <div className="destination-tools">
           <h2 aria-live="polite">
             {results.length}{" "}
             {results.length === 1 ? "destination" : "destinations"}
           </h2>
-          <label className="destination-search">
-            <Search size={18} aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              aria-label="Search destinations"
-              placeholder="Search by destination or county…"
-            />
-          </label>
+          <form className="destination-form" action="/destinations#places">
+            {kind && <input type="hidden" name="kind" value={kind} />}
+            <label className="destination-search">
+              <Search size={18} aria-hidden="true" />
+              <input
+                type="search"
+                name="q"
+                defaultValue={q}
+                maxLength={100}
+                aria-label="Search destinations"
+                placeholder="Search by destination or county…"
+              />
+            </label>
+            <button type="submit" className="btn">
+              Search
+            </button>
+          </form>
         </div>
         <div
           className="destination-kinds"
           role="group"
           aria-label="Destination type"
         >
-          <button
-            type="button"
-            aria-pressed={!kind}
-            onClick={() => setKind("")}
-          >
+          <a href={kindHref("")} aria-current={!kind ? "true" : undefined}>
             All places
-          </button>
+          </a>
           {Object.entries(kinds)
             .filter(([key]) => rows.some((row) => row.kind === key))
             .map(([key, [label]]) => (
-              <button
-                type="button"
+              <a
+                href={kindHref(key)}
                 key={key}
-                aria-pressed={key === kind}
-                onClick={() => setKind(key)}
+                aria-current={key === kind ? "true" : undefined}
               >
                 {label}
-              </button>
+              </a>
             ))}
         </div>
-        {results.length ? (
+        {results.length > offset ? (
           <div className="destination-grid">
-            {results.map(({ slug, name, kind, intro, image_url, counties }) => {
-              const [label, scene] = kinds[kind] || kinds.area;
-              const photo = /^https:\/\//i.test(image_url || "");
-              const count = counts[slug] || 0;
-              return (
-                <article className="destination-card" key={slug}>
-                  <a href={"/destinations/" + slug}>
-                    <div className="destination-art">
-                      <img
-                        src={
-                          photo ? image_url : "/county-view-" + scene + ".webp"
-                        }
-                        width="640"
-                        height="340"
-                        loading="lazy"
-                        alt=""
-                      />
-                      {!photo && <small>Illustration</small>}
-                    </div>
-                    <div className="destination-copy">
-                      <span className="destination-place">
-                        <MapPin size={15} />
-                        {counties?.name || label}
-                      </span>
-                      <h3>{name}</h3>
-                      {intro && <p>{intro}</p>}
-                      <div className="destination-card-bottom">
-                        <span>
-                          {count
-                            ? count + (count === 1 ? " campsite" : " campsites")
-                            : "Explore area"}
-                        </span>
-                        <span className="btn" aria-label={"Explore " + name}>
-                          Explore <ArrowRight size={16} />
-                        </span>
+            {results
+              .slice(offset, offset + PAGE_SIZE)
+              .map(({ slug, name, kind, intro, image_url, counties }) => {
+                const [label, scene] = kinds[kind] || kinds.area;
+                const photo = /^https:\/\//i.test(image_url || "");
+                const count = counts[slug] || 0;
+                return (
+                  <article className="destination-card" key={slug}>
+                    <a href={"/destinations/" + slug}>
+                      <div className="destination-art">
+                        <img
+                          src={
+                            photo
+                              ? image_url
+                              : "/county-view-" + scene + ".webp"
+                          }
+                          width="640"
+                          height="340"
+                          loading="lazy"
+                          alt=""
+                        />
+                        {!photo && <small>Illustration</small>}
                       </div>
-                    </div>
-                  </a>
-                </article>
-              );
-            })}
+                      <div className="destination-copy">
+                        <span className="destination-place">
+                          <MapPin size={15} />
+                          {counties?.name || label}
+                        </span>
+                        <h3>{name}</h3>
+                        {intro && <p>{intro}</p>}
+                        <div className="destination-card-bottom">
+                          <span>
+                            {count
+                              ? count +
+                                (count === 1 ? " campsite" : " campsites")
+                              : "Explore area"}
+                          </span>
+                          <span className="btn" aria-label={"Explore " + name}>
+                            Explore <ArrowRight size={16} />
+                          </span>
+                        </div>
+                      </div>
+                    </a>
+                  </article>
+                );
+              })}
           </div>
         ) : (
           <div className="county-empty">
             <SearchX size={32} />
-            <h3>No destinations match your search</h3>
-            <button
-              type="button"
-              onClick={() => {
-                setQuery("");
-                setKind("");
-              }}
+            <h3>
+              {offset
+                ? "No destinations on this page"
+                : "No destinations match your search"}
+            </h3>
+            <a
+              className="btn"
+              href={
+                offset
+                  ? pageHref("/destinations", 1, query, "#places")
+                  : "/destinations#places"
+              }
             >
-              Clear filters
-            </button>
+              {offset ? "Back to the first page" : "Clear filters"}
+            </a>
           </div>
+        )}
+        {results.length > offset && (
+          <Pagination
+            path="/destinations"
+            offset={offset}
+            total={results.length}
+            params={query}
+            anchor="#places"
+          />
         )}
       </section>
     </main>

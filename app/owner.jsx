@@ -2,7 +2,7 @@
 import { BadgeCheck } from "lucide-react";
 import { Media } from "./members";
 import ListingFee from "./listing-fee";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { db, read, today } from "../lib/data";
 import { nights, monthDates } from "../lib/calendar";
 import { Editor, Relations, schema } from "./admin";
@@ -36,8 +36,16 @@ async function locations() {
   return { counties, seats };
 }
 function Register({ user, camp = {}, loc, run }) {
+  const draftKey = "ck-listing-draft:" + user.id;
   const [step, next] = useState(0),
-    [v, update] = useState(camp),
+    [v, update] = useState(() => {
+      if (camp.id || typeof window === "undefined") return camp;
+      try {
+        return JSON.parse(window.sessionStorage.getItem(draftKey)) || camp;
+      } catch {
+        return camp;
+      }
+    }),
     [profile, setProfile] = useState(null);
   useEffect(() => {
     read(
@@ -100,6 +108,11 @@ function Register({ user, camp = {}, loc, run }) {
             .select()
             .single(),
         );
+      if (!camp.id) {
+        try {
+          window.sessionStorage.removeItem(draftKey);
+        } catch {}
+      }
       location.assign(new URL("/account?listings=1", location.origin).href);
     });
   }
@@ -125,6 +138,21 @@ function Register({ user, camp = {}, loc, run }) {
           ][step]
         }
       </p>
+      {step === 3 && (
+        <div className="host-preview">
+          <strong>{values.name}</strong>
+          <span>
+            {[
+              values.town,
+              loc.counties.find((county) => county.id == values.county_id)
+                ?.name,
+            ]
+              .filter(Boolean)
+              .join(", ")}
+          </span>
+          <p>{values.summary}</p>
+        </div>
+      )}
       <div className="fields">
         {step === 3
           ? pages
@@ -155,12 +183,22 @@ function Register({ user, camp = {}, loc, run }) {
                   "constituency_id",
                   "summary",
                 ].includes(k),
-                onChange: (e) =>
-                  update({
+                onChange: (e) => {
+                  const change = {
                     ...v,
                     [k]: e.target.value,
                     ...(k === "county_id" ? { constituency_id: "" } : {}),
-                  }),
+                  };
+                  update(change);
+                  if (!camp.id) {
+                    try {
+                      window.sessionStorage.setItem(
+                        draftKey,
+                        JSON.stringify(change),
+                      );
+                    } catch {}
+                  }
+                },
               };
               return (
                 <label key={k}>
@@ -270,6 +308,7 @@ export default function Owner({ user, owned, registering, search }) {
     [busy, wait] = useState(false),
     [counter, refresh] = useState(0),
     [row, edit] = useState(null);
+  const saving = useRef(false);
   const campId = registering ? "" : id;
   useEffect(() => {
     let current = true;
@@ -344,6 +383,8 @@ export default function Owner({ user, owned, registering, search }) {
     say("");
   }
   async function run(fn) {
+    if (saving.current) return;
+    saving.current = true;
     wait(true);
     say("");
     try {
@@ -354,6 +395,7 @@ export default function Owner({ user, owned, registering, search }) {
     } catch (e) {
       say(e.message);
     } finally {
+      saving.current = false;
       wait(false);
     }
   }

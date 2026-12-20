@@ -1,3 +1,5 @@
+import Pagination from "./pagination";
+import { pageOffset, PAGE_SIZE } from "../lib/pagination";
 import {
   Map as MapIcon,
   MapPin,
@@ -81,14 +83,9 @@ export async function County({ county, p, places, guides, Cards }) {
     base = "/counties/" + slug;
   const params = filters(p);
   delete params.county;
-  const offset =
-    /^\d+$/.test(p.offset) &&
-    Number(p.offset) <= 100000 &&
-    Number(p.offset) % 12 === 0
-      ? Number(p.offset)
-      : 0;
+  const offset = pageOffset(p.offset);
   const [data, camps] = await Promise.all([
-    search({ ...params, county: slug }, 12, offset),
+    search({ ...params, county: slug }, PAGE_SIZE, offset),
     read(
       db
         .from("campsite_cards")
@@ -224,32 +221,14 @@ export async function County({ county, p, places, guides, Cards }) {
                 </a>
               </div>
             )}
-            {(offset > 0 || data.total > 12) && (
-              <div className="county-pagination">
-                {offset > 0 && (
-                  <a
-                    href={link(
-                      offset === 12
-                        ? params
-                        : { ...params, offset: offset - 12 },
-                    )}
-                  >
-                    <ArrowLeft size={16} />
-                    Previous
-                  </a>
-                )}
-                {offset < data.total && (
-                  <span>
-                    Page {1 + offset / 12} of {Math.ceil(data.total / 12)}
-                  </span>
-                )}
-                {offset + 12 < data.total && (
-                  <a href={link({ ...params, offset: offset + 12 })}>
-                    Next
-                    <ArrowRight size={16} />
-                  </a>
-                )}
-              </div>
+            {(data.items.length > 0 || !offset) && (
+              <Pagination
+                path={base}
+                offset={offset}
+                total={data.total}
+                params={params}
+                anchor="#stays"
+              />
             )}
           </div>
         </div>
