@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Pagination from "./pagination";
 import { pageHref, pageOffset, PAGE_SIZE } from "../lib/pagination";
 import {
@@ -131,7 +132,7 @@ export default function Destinations({ rows, counts, params }) {
                 const count = counts[slug] || 0;
                 return (
                   <article className="destination-card" key={slug}>
-                    <a href={"/destinations/" + slug}>
+                    <Link prefetch={false} href={"/destinations/" + slug}>
                       <div className="destination-art">
                         <img
                           src={
@@ -165,7 +166,7 @@ export default function Destinations({ rows, counts, params }) {
                           </span>
                         </div>
                       </div>
-                    </a>
+                    </Link>
                   </article>
                 );
               })}

@@ -1,7 +1,8 @@
 "use client";
 
 import { Compass, Heart, House, Map, UserRound } from "lucide-react";
-import { usePathname } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import HeaderAccount from "./header-account";
 
 const quickLinks = [
@@ -14,13 +15,23 @@ const quickLinks = [
 
 export default function SiteHeader() {
   const pathname = usePathname();
+  const router = useRouter();
+  const warm = (href) => {
+    if (pathname !== href) router.prefetch(href);
+  };
   return (
     <>
       <div className="discover-head" role="banner">
-        <a className="discover-logo" href="/">
+        <Link
+          className="discover-logo"
+          href="/"
+          prefetch={false}
+          onMouseEnter={() => warm("/")}
+          onFocus={() => warm("/")}
+        >
           <img width="42" height="42" src="/SVG/camp-kenya.svg" alt="" />
           Camp Kenya
-        </a>
+        </Link>
         <form action="/campsites" role="search">
           <input
             type="search"
@@ -32,21 +43,30 @@ export default function SiteHeader() {
         </form>
         <div className="header-actions">
           <HeaderAccount />
-          <a className="discover-host" href="/host">
+          <Link
+            className="discover-host"
+            href="/host"
+            prefetch={false}
+            onMouseEnter={() => warm("/host")}
+            onFocus={() => warm("/host")}
+          >
             + List your campsite
-          </a>
+          </Link>
         </div>
       </div>
       <nav className="discover-nav" aria-label="Quick links">
         {quickLinks.map(([label, url, Icon]) => (
-          <a
+          <Link
             href={url}
             key={url}
+            prefetch={false}
+            onMouseEnter={() => warm(url)}
+            onFocus={() => warm(url)}
             aria-current={pathname === url ? "page" : undefined}
           >
             <Icon size={21} aria-hidden="true" />
             {label}
-          </a>
+          </Link>
         ))}
       </nav>
     </>

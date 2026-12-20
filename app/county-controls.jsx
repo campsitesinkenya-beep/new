@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   ArrowUpDown,
@@ -45,7 +46,7 @@ export function CountyList({ rows }) {
       </div>
       <div className="county-list">
         {shown.map((c) => (
-          <a key={c.slug} href={"/counties/" + c.slug}>
+          <Link prefetch={false} key={c.slug} href={"/counties/" + c.slug}>
             <img
               src={"/tent-pin-" + c.scene + ".webp"}
               width="52"
@@ -62,7 +63,7 @@ export function CountyList({ rows }) {
               </small>
             </span>
             <ArrowRight size={17} />
-          </a>
+          </Link>
         ))}
       </div>
       {!shown.length && (

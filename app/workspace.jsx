@@ -20,6 +20,8 @@ import {
   Moon,
   Sun,
   CheckCheck,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   MapPinned,
   PanelLeft,
@@ -597,24 +599,36 @@ export default function Workspace({ data, page }) {
             </p>
           )}
           {paged && pageCount > 1 && (
-            <nav className="workspace-pages" aria-label={tab + " pages"}>
-              <button
-                type="button"
-                disabled={currentPage === 0}
-                onClick={() => chooseResultPage(currentPage - 1)}
-              >
-                Previous
-              </button>
-              <span aria-live="polite">
-                Page {currentPage + 1} of {pageCount}
-              </span>
-              <button
-                type="button"
-                disabled={currentPage + 1 === pageCount}
-                onClick={() => chooseResultPage(currentPage + 1)}
-              >
-                Next
-              </button>
+            <nav
+              className="result-pages workspace-pages"
+              aria-label={tab + " pages"}
+            >
+              <div className="pager-surface">
+                <p className="pager-summary" aria-live="polite">
+                  <strong>
+                    Page {currentPage + 1} of {pageCount}
+                  </strong>
+                  <span> · {total} results</span>
+                </p>
+                <div className="pager-controls">
+                  <button
+                    className="pager-direction pager-previous"
+                    type="button"
+                    disabled={currentPage === 0}
+                    onClick={() => chooseResultPage(currentPage - 1)}
+                  >
+                    <ChevronLeft size={17} aria-hidden="true" /> Previous
+                  </button>
+                  <button
+                    className="pager-direction pager-next"
+                    type="button"
+                    disabled={currentPage + 1 === pageCount}
+                    onClick={() => chooseResultPage(currentPage + 1)}
+                  >
+                    Next <ChevronRight size={17} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
             </nav>
           )}
         </section>
