@@ -226,20 +226,30 @@ function Register({ user, camp = {}, loc, run }) {
               );
             })}
       </div>
-      {step > 0 && (
-        <button type="button" onClick={() => next(step - 1)}>
-          Back
-        </button>
-      )}
-      <button className="primary">
-        {step < 3
-          ? step === 2
-            ? "Preview listing"
-            : "Continue"
-          : camp.id
-            ? "Save changes"
-            : "Submit for approval"}
-      </button>
+      <div className="host-step-actions">
+        {step > 0 && (
+          <button type="button" onClick={() => next(step - 1)}>
+            Back
+          </button>
+        )}
+        {step < 3 ? (
+          <button
+            key={step}
+            type="submit"
+            className="primary"
+            onClick={(event) => {
+              event.preventDefault();
+              if (event.currentTarget.form.reportValidity()) next(step + 1);
+            }}
+          >
+            {step === 2 ? "Preview listing" : "Continue"}
+          </button>
+        ) : (
+          <button type="submit" key="save" className="primary">
+            {camp.id ? "Save changes" : "Submit for approval"}
+          </button>
+        )}
+      </div>
     </form>
   );
 }

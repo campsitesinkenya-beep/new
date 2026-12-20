@@ -312,3 +312,12 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+.host-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+.host-step-actions button:active:not(.heart) {
+  transform: none;
+}
