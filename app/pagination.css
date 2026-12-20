@@ -50,7 +50,8 @@
   color: var(--pager-muted);
   font-size: 12px;
 }
-.result-pages :is(.pager-direction, .pager-step a) {
+.result-pages .pager-direction,
+.result-pages .pager-step a {
   display: inline-flex;
   flex-direction: row;
   justify-content: center;
