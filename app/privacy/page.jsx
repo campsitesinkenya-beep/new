@@ -1,3 +1,4 @@
+import Breadcrumbs from "../breadcrumbs";
 export const metadata = {
   title: "Privacy policy",
   description:
@@ -6,6 +7,7 @@ export const metadata = {
 export default function Privacy() {
   return (
     <main className="prose">
+      <Breadcrumbs title="Privacy policy" path="/privacy" />
       <h1>Privacy policy</h1>
       <p>Camp Kenya · 20 December 2026</p>
       <p>

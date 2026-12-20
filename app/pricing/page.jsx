@@ -1,3 +1,4 @@
+import Breadcrumbs from "../breadcrumbs";
 import { db, read } from "../../lib/data";
 import { origin } from "../../lib/seo";
 import { Check, TreePine, Sunrise } from "lucide-react";
@@ -14,7 +15,7 @@ export default async function Pricing() {
   const slots = await read(db.rpc("ck_slots"));
   return (
     <main className="ck-pricing">
-      <a href="/">Home</a> / Listing plans
+      <Breadcrumbs title="Listing plans" path="/pricing" />
       <h1>Welcome more campers</h1>
       <p>
         One campsite per listing. Keep your direct bookings commission free.

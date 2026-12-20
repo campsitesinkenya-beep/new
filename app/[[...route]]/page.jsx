@@ -1,3 +1,4 @@
+import Breadcrumbs from "../breadcrumbs";
 import { Gallery, ShareCamp } from "../camp-media";
 import {
   Kayak,
@@ -267,26 +268,7 @@ async function Trail({ page, slug }) {
   }
   return (
     <>
-      {page && (
-        <div
-          role="navigation"
-          aria-label="Breadcrumb"
-          className="flex flex-wrap gap-2 px-[3%] pt-4 text-sm text-green-950"
-        >
-          {links.map(([label, href], i) => (
-            <span key={href}>
-              {i > 0 && " / "}
-              {i === links.length - 1 ? (
-                <span aria-current="page">{label}</span>
-              ) : (
-                <a className="underline" href={href}>
-                  {label}
-                </a>
-              )}
-            </span>
-          ))}
-        </div>
-      )}
+      {page && <Breadcrumbs links={links} />}
       {graph.length > 0 && (
         <script
           type="application/ld+json"
@@ -684,17 +666,22 @@ async function Detail({ slug, p }) {
       </div>
       {gallery.length ? (
         <Gallery photos={gallery} name={c.name} />
-      ) : isJangwani ? (
-        <figure className="camp-poster">
+      ) : (
+        <figure
+          className="camp-poster"
+          data-landscape={isJangwani ? "sagana" : artwork(c)}
+        >
           <img
-            src="/sagana.webp"
+            src={isJangwani ? "/sagana.webp" : "/camp-" + artwork(c) + ".webp"}
             fetchPriority="high"
-            alt="Illustration of a tent and kayakers near waterfalls on the Sagana River"
+            alt={
+              isJangwani
+                ? "Illustration of a tent and kayakers near waterfalls on the Sagana River"
+                : "Camping illustration"
+            }
           />
           <small>Artist’s illustration</small>
         </figure>
-      ) : (
-        <Art c={c} />
       )}
       <div className="camp-mobile">
         <a className="btn" href="#dates">
