@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Pagination from "../pagination";
 import { pageOffset, PAGE_SIZE } from "../../lib/pagination";
 import { CountyFilters, CountySort } from "../county-controls";
@@ -362,7 +363,10 @@ function Cards({ items, p = {}, countyView = false }) {
         return (
           <article className="card" key={c.id}>
             <Save id={c.id} />
-            <a href={"/campsites/" + c.slug + (dates ? "?" + dates : "")}>
+            <Link
+              prefetch={false}
+              href={"/campsites/" + c.slug + (dates ? "?" + dates : "")}
+            >
               <Art c={display} />
               <b className="tag">
                 {c.categories.find((t) =>
@@ -407,7 +411,7 @@ function Cards({ items, p = {}, countyView = false }) {
                   </span>
                 </div>
               </div>
-            </a>
+            </Link>
           </article>
         );
       })}
@@ -1189,10 +1193,14 @@ async function Directory({
 export default async function Page(props) {
   const [page, slug, extra] = (await props.params).route || [];
   if (extra || (page && !groups.slice(1).includes(page))) return Content(props);
+  const [trail, content] = await Promise.all([
+    Trail({ page, slug }),
+    Content(props),
+  ]);
   return (
     <>
-      <Trail page={page} slug={slug} />
-      {await Content(props)}
+      {trail}
+      {content}
     </>
   );
 }

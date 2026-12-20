@@ -260,37 +260,6 @@ body:has(.explore-page) {
   }
 }
 
-.result-pages {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin: 28px 0 16px;
-}
-.result-page-step {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.result-pages a {
-  display: grid;
-  place-items: center;
-  min-width: 42px;
-  min-height: 44px;
-  padding: 4px;
-  background: #fffdf7;
-  border: 1px solid #dce3d9;
-  border-radius: 28px;
-  color: var(--forest);
-}
-.result-pages a:is(:hover, [aria-current="page"]) {
-  background: var(--forest);
-  border-color: var(--forest);
-  color: white;
-}
-.result-page-step > span {
-  color: #586358;
-}
 #places,
 #guide-results,
 #map-results {
@@ -303,12 +272,6 @@ body:has(.explore-page) {
     scroll-margin-top: 18px;
   }
 }
-@media (max-width: 400px) {
-  .result-pages a {
-    min-width: 32px;
-  }
-}
-
 .destination-form {
   display: flex;
   align-items: center;

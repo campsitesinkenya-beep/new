@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   House,
   Compass,
@@ -30,19 +31,24 @@ export function Menu({ home }) {
   return (
     <aside className="discover-menu">
       {links.map(([label, url, Icon]) => (
-        <a href={url} key={url} aria-current={url === "/" ? "page" : undefined}>
+        <Link
+          prefetch={false}
+          href={url}
+          key={url}
+          aria-current={url === "/" ? "page" : undefined}
+        >
           <Icon size={19} />
           {label}
-        </a>
+        </Link>
       ))}
       {home.show_categories !== false && (
         <>
           <h3>Camping styles</h3>
           {styles.map(([label, slug, Icon]) => (
-            <a href={"/camping-types/" + slug} key={slug}>
+            <Link prefetch={false} href={"/camping-types/" + slug} key={slug}>
               <Icon size={19} />
               {label}
-            </a>
+            </Link>
           ))}
         </>
       )}
@@ -53,7 +59,9 @@ export function Menu({ home }) {
             {home.host_text ||
               "Share your outdoor space with campers across Kenya."}
           </p>
-          <a href="/host">Get started →</a>
+          <Link prefetch={false} href="/host">
+            Get started →
+          </Link>
         </section>
       )}
     </aside>
@@ -64,7 +72,9 @@ export function Stories() {
     <>
       <div className="discover-title">
         <h2>Explore destinations</h2>
-        <a href="/destinations">See all →</a>
+        <Link prefetch={false} href="/destinations">
+          See all →
+        </Link>
       </div>
       <div className="discover-stories">
         {[
@@ -75,10 +85,10 @@ export function Stories() {
           ["Embu", "/counties/embu", "sagana"],
           ["Amboseli", "/destinations/amboseli", "sunset"],
         ].map(([label, url, image]) => (
-          <a key={url} href={url}>
+          <Link prefetch={false} key={url} href={url}>
             <img alt="" width="76" height="76" src={"/" + image + ".webp"} />
             {label}
-          </a>
+          </Link>
         ))}
       </div>
     </>
@@ -94,10 +104,10 @@ export function Popular() {
         ["Family camping", "/camping-types/family-camping"],
         ["Luxury camping", "/camping-types/luxury-camping"],
       ].map(([label, url]) => (
-        <a href={url} key={url}>
+        <Link prefetch={false} href={url} key={url}>
           {label}
           <ArrowUpRight size={16} />
-        </a>
+        </Link>
       ))}
     </section>
   );

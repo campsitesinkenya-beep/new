@@ -646,10 +646,3 @@ body:has(.desk) main {
 .management .calendar button[aria-pressed="true"]:after {
   background: white;
 }
-
-.workspace-pages {
-  justify-content: center;
-  flex-wrap: wrap;
-  margin: 16px 0 0;
-  gap: 8px;
-}
