@@ -7,6 +7,7 @@ import "leaflet/dist/leaflet.css";
 import "./style.css";
 import "./camp.css";
 import "./footer.css";
+import "./outdoors.css";
 import { Account } from "./actions";
 import { Compass, Map, BookOpen, MapPin, House } from "lucide-react";
 const base = process.env.SITE_URL || "https://www.campsitesinkenya.co.ke";

@@ -1,3 +1,5 @@
+import Essentials from "../essentials";
+import { MapView } from "../kenya-map";
 import Breadcrumbs from "../breadcrumbs";
 import { Gallery, ShareCamp, AvailabilityBar } from "../camp-media";
 import {
@@ -41,7 +43,7 @@ import {
   slugs,
   filters,
 } from "../../lib/data";
-import { Finder, MapView, Nearby, Save, Submit, Dashboard } from "../actions";
+import { Finder, Nearby, Save, Submit, Dashboard } from "../actions";
 import { MapPin, ArrowRight, Compass, Star } from "lucide-react";
 export const dynamic = "force-dynamic";
 const sections = {
@@ -478,6 +480,7 @@ async function Home() {
               <a href="/campsites">View all {data.total} →</a>
             </div>
             <Cards items={featured} />
+            <Essentials />
           </section>
           <aside>
             <Groups />
@@ -949,7 +952,14 @@ async function Directory({
       "camping_categories",
       "activities",
       "amenities",
-    ].map((t) => read(db.from(t).select("name,slug").order("name"))),
+    ].map((t) =>
+      read(
+        db
+          .from(t)
+          .select(t === "counties" ? "id,name,slug" : "name,slug")
+          .order("name"),
+      ),
+    ),
   ]);
   const url = (n) => {
     const opts = { ...f };
@@ -1029,7 +1039,7 @@ async function Directory({
           </label>
         ))}
         <button>Apply</button>
-        <a href="/campsites">Clear</a>
+        <a href={map ? "/map" : "/campsites"}>Clear</a>
       </form>
       <div className="row">
         <h2 data-results={data.total}>{data.total} stays</h2>
@@ -1048,7 +1058,9 @@ async function Directory({
           Known blocked dates are excluded. Confirm availability with the owner.
         </p>
       )}
-      {map && <MapView items={data.items} />}
+      {map && (
+        <MapView items={data.items} counties={lists[0]} county={f.county} />
+      )}
       <Cards items={map ? data.items.slice(0, 12) : data.items} p={p} />
       {!data.total && (
         <p>

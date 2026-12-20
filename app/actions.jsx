@@ -143,45 +143,6 @@ export function Save({ id }) {
     </button>
   );
 }
-export function MapView({ items }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    let map,
-      closed = false;
-    import("leaflet").then(({ default: L }) => {
-      if (closed) return;
-      map = L.map(ref.current).setView([0, 37], 6);
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution:
-          '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-      }).addTo(map);
-      const pts = [];
-      for (const c of items) {
-        if (c.lat == null || c.lng == null) continue;
-        const pt = [c.lat, c.lng],
-          a = document.createElement("a");
-        a.href = "/campsites/" + encodeURIComponent(c.slug);
-        a.textContent = c.name;
-        pts.push(pt);
-        L.circleMarker(pt, {
-          color: "#fff",
-          fillColor: "#b84716",
-          fillOpacity: 1,
-          radius: 8,
-          weight: 2,
-        })
-          .bindPopup(a)
-          .addTo(map);
-      }
-      if (pts.length) map.fitBounds(pts, { padding: [30, 30], maxZoom: 14 });
-    });
-    return () => {
-      closed = true;
-      map?.remove();
-    };
-  }, [items]);
-  return <div ref={ref} style={{ height: "55vh", marginBlock: 20 }} />;
-}
 const fields = {
   booking: [
     "check_in",
