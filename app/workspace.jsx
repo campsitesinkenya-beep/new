@@ -56,15 +56,17 @@ export default function Workspace({ data, page }) {
   const admin = role === "Admin",
     camper = role === "Camper";
   const [tab, select] = useState(
-    page === "bookings"
-      ? "Bookings"
-      : page === "listings"
-        ? "My listings"
-        : page === "host"
-          ? "List a camp"
-          : page === "saved"
-            ? "Saved camps"
-            : "Overview",
+    page === "notifications"
+      ? "Notifications"
+      : page === "bookings"
+        ? "Bookings"
+        : page === "listings"
+          ? "My listings"
+          : page === "host"
+            ? "List a camp"
+            : page === "saved"
+              ? "Saved camps"
+              : "Overview",
   );
   const [dark, theme] = useState(false),
     [compact, collapse] = useState(false),

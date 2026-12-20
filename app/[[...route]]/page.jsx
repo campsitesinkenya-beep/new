@@ -1,3 +1,4 @@
+import HostLanding from "../host-landing";
 import { DiscoveryHeader, Menu, Stories, Popular } from "../discovery";
 import { Counties, County } from "../counties";
 import Essentials from "../essentials";
@@ -472,118 +473,123 @@ async function Home() {
     if (item) featured.push(item);
   }
   return (
-    <div className="discover-grid">
-      <Menu home={home} />
-      <main className="discover-feed">
-        <section className="county-cover">
-          <img
-            src={
-              /^https:\/\//.test(home.banner_url)
-                ? home.banner_url
-                : "/sunset.webp"
-            }
-            alt=""
-            fetchPriority="high"
-          />
-          <div>
-            <h1>
-              {home.headline && home.headline !== "Find your wild in" ? (
-                <>
-                  {home.headline} <em>{home.highlight}</em>
-                </>
-              ) : (
-                <>
-                  Good days
-                  <br />
-                  start <em>outside.</em>
-                </>
-              )}
-            </h1>
-            <p>
-              {home.subheading || "Find your next camping adventure in Kenya."}
-            </p>
-            <a href="/campsites">
-              Explore campsites <ArrowRight size={16} />
+    <>
+      <div className="discover-grid">
+        <Menu home={home} />
+        <main className="discover-feed">
+          <section className="county-cover">
+            <img
+              src={
+                /^https:\/\//.test(home.banner_url)
+                  ? home.banner_url
+                  : "/sunset.webp"
+              }
+              alt=""
+              fetchPriority="high"
+            />
+            <div>
+              <h1>
+                {home.headline && home.headline !== "Find your wild in" ? (
+                  <>
+                    {home.headline} <em>{home.highlight}</em>
+                  </>
+                ) : (
+                  <>
+                    Good days
+                    <br />
+                    start <em>outside.</em>
+                  </>
+                )}
+              </h1>
+              <p>
+                {home.subheading ||
+                  "Find your next camping adventure in Kenya."}
+              </p>
+              <a href="/campsites">
+                Explore campsites <ArrowRight size={16} />
+              </a>
+            </div>
+          </section>
+          <Stories />
+          <div className="discover-title">
+            <h2>Featured camps</h2>
+            <a href="/campsites">View all {data.total} →</a>
+          </div>
+          <Cards items={featured} countyView />
+          <details className="discover-dates">
+            <summary>Search by dates and guests</summary>
+            <Finder p={{}} />
+          </details>
+          {home.show_categories !== false && (
+            <details className="discover-dates">
+              <summary>More camping styles</summary>
+              <Chips />
+            </details>
+          )}
+          {features.newsletter !== false && (
+            <>
+              <h2>Camping news by email</h2>
+              <Submit kind="newsletter" label="Subscribe" />
+            </>
+          )}
+          <p>
+            {[contact.phone, contact.address, contact.whatsapp]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        </main>
+        <aside className="discover-side">
+          <div className="discover-map">
+            <a href="/map">
+              <MapPin size={18} />
+              Explore Kenya on map
             </a>
           </div>
-        </section>
-        <Stories />
-        <div className="discover-title">
-          <h2>Featured camps</h2>
-          <a href="/campsites">View all {data.total} →</a>
-        </div>
-        <Cards items={featured} countyView />
-        <details className="discover-dates">
-          <summary>Search by dates and guests</summary>
-          <Finder p={{}} />
-        </details>
-        {home.show_categories !== false && (
-          <details className="discover-dates">
-            <summary>More camping styles</summary>
-            <Chips />
-          </details>
-        )}
-        <Essentials />
-        {features.newsletter !== false && (
-          <>
-            <h2>Camping news by email</h2>
-            <Submit kind="newsletter" label="Subscribe" />
-          </>
-        )}
-        <p>
-          {[contact.phone, contact.address, contact.whatsapp]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
-      </main>
-      <aside className="discover-side">
-        <div className="discover-map">
-          <a href="/map">
-            <MapPin size={18} />
-            Explore Kenya on map
-          </a>
-        </div>
-        <Groups />
-        {[
-          ["camps", "Popular camps", "campsites"],
-          ["destinations", "Popular destinations", "destinations"],
-        ].map(([key, title, path]) =>
-          popular[key]?.length ? (
-            <section className="panel" key={key}>
-              <h3>{title}</h3>
-              <small>By visitors over the past 30 days</small>
-              {popular[key].map((x) => (
-                <a
-                  key={x.slug}
-                  className="guide"
-                  href={"/" + path + "/" + x.slug}
-                >
-                  {x.name} →
+          <Groups />
+          {[
+            ["camps", "Popular camps", "campsites"],
+            ["destinations", "Popular destinations", "destinations"],
+          ].map(([key, title, path]) =>
+            popular[key]?.length ? (
+              <section className="panel" key={key}>
+                <h3>{title}</h3>
+                <small>By visitors over the past 30 days</small>
+                {popular[key].map((x) => (
+                  <a
+                    key={x.slug}
+                    className="guide"
+                    href={"/" + path + "/" + x.slug}
+                  >
+                    {x.name} →
+                  </a>
+                ))}
+              </section>
+            ) : null,
+          )}
+          {home.show_guides !== false && (
+            <section className="panel">
+              <h3>Travel tips & guides</h3>
+              {articles.slice(0, 3).map((x, i) => (
+                <a className="guide" key={x.slug} href={"/guides/" + x.slug}>
+                  <span className={"art pic" + (i + 1)} />
+                  {x.title}
+                  <ArrowRight size={16} />
                 </a>
               ))}
             </section>
-          ) : null,
-        )}
-        {home.show_guides !== false && (
+          )}
+          <Popular />{" "}
           <section className="panel">
-            <h3>Travel tips & guides</h3>
-            {articles.slice(0, 3).map((x, i) => (
-              <a className="guide" key={x.slug} href={"/guides/" + x.slug}>
-                <span className={"art pic" + (i + 1)} />
-                {x.title}
-                <ArrowRight size={16} />
-              </a>
-            ))}
+            <h3>Camps near you</h3>
+            <p>Find stays within 100 km of your location.</p>
+            <Nearby />
           </section>
-        )}
-        <Popular />{" "}
-        <section className="panel">
-          <h3>Camps near you</h3>
-          <p>Find stays within 100 km of your location.</p>
-          <Nearby />
-        </section>
-      </aside>
-    </div>
+        </aside>
+      </div>
+      <div className="discover-essentials">
+        <Essentials />
+      </div>
+    </>
   );
 }
 async function Detail({ slug, p }) {
@@ -1095,9 +1101,7 @@ async function Directory({
           Known blocked dates are excluded. Confirm availability with the owner.
         </p>
       )}
-      {map && (
-        <MapView items={data.items} counties={lists[0]} county={f.county} />
-      )}
+      {map && <MapView items={data.items} directory />}
       <Cards items={map ? data.items.slice(0, 12) : data.items} p={p} />
       {!data.total && (
         <p>
@@ -1383,13 +1387,23 @@ async function Content({ params, searchParams }) {
     );
   }
   if (slug) notFound();
+  if (page === "host") return <HostLanding applying={p.apply === "1"} />;
   return (
     <main className="prose">
       <h1>{labels[page]}</h1>
       {page === "reset" ? (
         <Submit kind="reset" label="Save password" />
       ) : (
-        <Dashboard page={page} />
+        <Dashboard
+          page={page}
+          tab={
+            page === "account"
+              ? ["notifications", "bookings", "listings"].find((tab) =>
+                  Object.hasOwn(p, tab),
+                )
+              : undefined
+          }
+        />
       )}
     </main>
   );

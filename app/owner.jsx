@@ -103,14 +103,26 @@ function Register({ user, camp = {}, loc, run }) {
     });
   }
   return (
-    <form onSubmit={submit}>
-      <h3>
-        {step + 1} of 4 · {pages[step][0]}
-      </h3>
+    <form className="host-register" onSubmit={submit}>
+      <ol className="host-steps" aria-label="Listing steps">
+        {pages.map(([label], index) => (
+          <li key={label} aria-current={step === index ? "step" : undefined}>
+            <span>{index + 1}</span> {label}
+          </li>
+        ))}
+      </ol>
+      <h3>{step === 3 ? "Preview your listing" : pages[step][0]}</h3>
       <p>
-        Business details are shared across your listings. Your camp phone,
-        WhatsApp number and public email appear on the listing. Your business
-        email stays private.
+        {
+          [
+            "Your business details are shared across your listings. Your business email is private.",
+            "Choose the county and constituency where campers can find you.",
+            "Your campsite phone, WhatsApp and public email appear on the listing.",
+            camp.id
+              ? "Check the details before saving."
+              : "Check the details before sending your listing for review.",
+          ][step]
+        }
       </p>
       <div className="fields">
         {step === 3
@@ -151,11 +163,27 @@ function Register({ user, camp = {}, loc, run }) {
               };
               return (
                 <label key={k}>
-                  {k.replace("_id", "").replaceAll("_", " ")}{" "}
+                  {{
+                    name: "Campsite name",
+                    public_email: "Public email",
+                    lat: "Latitude",
+                    lng: "Longitude",
+                    max_guests: "Maximum guests",
+                    whatsapp: "WhatsApp number",
+                  }[k] ||
+                    k.charAt(0).toUpperCase() +
+                      k.slice(1).replace("_id", "").replaceAll("_", " ")}{" "}
                   {props.required ? "*" : ""}
                   {k.endsWith("_id") ? (
-                    <select {...props}>
-                      <option value="">Choose…</option>
+                    <select
+                      {...props}
+                      disabled={k === "constituency_id" && !values.county_id}
+                    >
+                      <option value="">
+                        {k === "constituency_id" && !values.county_id
+                          ? "Choose a county first"
+                          : "Choose…"}
+                      </option>
                       {(k === "county_id"
                         ? loc.counties
                         : loc.seats.filter(
@@ -198,18 +226,30 @@ function Register({ user, camp = {}, loc, run }) {
               );
             })}
       </div>
-      {step > 0 && (
-        <button type="button" onClick={() => next(step - 1)}>
-          Back
-        </button>
-      )}
-      <button className="primary">
-        {step < 3
-          ? "Continue"
-          : camp.id
-            ? "Save changes"
-            : "Submit for approval"}
-      </button>
+      <div className="host-step-actions">
+        {step > 0 && (
+          <button type="button" onClick={() => next(step - 1)}>
+            Back
+          </button>
+        )}
+        {step < 3 ? (
+          <button
+            key={step}
+            type="submit"
+            className="primary"
+            onClick={(event) => {
+              event.preventDefault();
+              if (event.currentTarget.form.reportValidity()) next(step + 1);
+            }}
+          >
+            {step === 2 ? "Preview listing" : "Continue"}
+          </button>
+        ) : (
+          <button type="submit" key="save" className="primary">
+            {camp.id ? "Save changes" : "Submit for approval"}
+          </button>
+        )}
+      </div>
     </form>
   );
 }

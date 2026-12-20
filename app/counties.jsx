@@ -104,7 +104,9 @@ export async function County({ county, p, places, guides, Cards }) {
     constituency: places,
   };
   const link = (values) => {
-    const q = new URLSearchParams(values);
+    const q = new URLSearchParams(
+      Object.entries(values).filter(([, value]) => value),
+    );
     return base + (q.size ? "?" + q : "") + "#stays";
   };
   const chips = Object.entries(params)
@@ -135,6 +137,7 @@ export async function County({ county, p, places, guides, Cards }) {
         href: link(next),
       };
     });
+  const popularStyles = options.type.slice(0, 5);
   const map = "/map?" + new URLSearchParams({ ...params, county: slug });
   return (
     <main className="county-page">
@@ -165,6 +168,28 @@ export async function County({ county, p, places, guides, Cards }) {
           </h2>
           <CountySort params={params} base={base} />
           <div className="county-matches">
+            {popularStyles.length > 0 && (
+              <nav
+                className="county-style-nav"
+                aria-label="Popular camping styles"
+              >
+                <a
+                  href={link({ ...params, type: "" })}
+                  aria-current={!params.type ? "true" : undefined}
+                >
+                  All styles
+                </a>
+                {popularStyles.map(({ slug, name }) => (
+                  <a
+                    key={slug}
+                    href={link({ ...params, type: slug })}
+                    aria-current={params.type === slug ? "true" : undefined}
+                  >
+                    {name}
+                  </a>
+                ))}
+              </nav>
+            )}
             {chips.length > 0 && (
               <div className="county-chips">
                 {chips.map((x) => (

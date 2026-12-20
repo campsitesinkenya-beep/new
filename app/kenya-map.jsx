@@ -25,14 +25,13 @@ function groupPoints(map, sites) {
   }
   return groups;
 }
-export function MapView({ items, counties, county }) {
+export function MapView({ items, directory = false }) {
   const ref = useRef(null),
     reset = useRef(null);
   const [message, setMessage] = useState("Loading map…");
   useEffect(() => {
     let map,
       stopped = false;
-    const controller = new AbortController();
     const sites = items.filter(
       (c) =>
         c.lat != null &&
@@ -109,80 +108,20 @@ export function MapView({ items, counties, county }) {
             .addTo(markers);
         }
       }
+      const kenya = L.latLngBounds([
+        [-4.8, 33.8],
+        [5, 42],
+      ]);
       const initial = sites.length
         ? L.latLngBounds(sites.map((c) => [c.lat, c.lng]))
-        : L.latLngBounds([
-            [-4.8, 33.8],
-            [5, 42],
-          ]);
+        : kenya;
       const fit = (b) =>
         map.fitBounds(b, { padding: [30, 34], maxZoom: 14, animate: false });
       fit(initial);
       renderPins();
       map.on("zoomend", renderPins);
-      reset.current = () => fit(initial);
-      if (!counties) {
-        setMessage("");
-        return;
-      }
-      try {
-        const res = await fetch("/kenya-counties.geojson", {
-          signal: controller.signal,
-        });
-        if (!res.ok) throw Error();
-        const data = await res.json();
-        if (stopped) return;
-        const byId = new Map(counties.map((c) => [c.id, c]));
-        let selected;
-        const shapes = L.geoJSON(data, {
-          style: (f) => ({
-            color: "#22593a",
-            weight: 1.6,
-            fillColor:
-              byId.get(f.properties.id)?.slug === county
-                ? "#f8792a"
-                : "#75ad68",
-            fillOpacity:
-              byId.get(f.properties.id)?.slug === county ? 0.31 : 0.13,
-          }),
-          onEachFeature(feature, layer) {
-            const area = byId.get(feature.properties.id);
-            if (!area) return;
-            if (area.slug === county) selected = layer;
-            const text = document.createElement("span");
-            text.textContent = area.name + " County";
-            const pop = document.createElement("div");
-            pop.className = "pin-links";
-            pop.append(
-              link(
-                area.name + " County →",
-                "/counties/" + encodeURIComponent(area.slug),
-              ),
-            );
-            const zoom = document.createElement("button");
-            zoom.type = "button";
-            zoom.textContent = "Zoom to county";
-            zoom.onclick = () => {
-              map.closePopup();
-              fit(layer.getBounds());
-            };
-            pop.append(zoom);
-            layer.bindTooltip(text, { sticky: true }).bindPopup(pop);
-            layer.on("mouseover", () =>
-              layer.setStyle({ weight: 2.5, fillOpacity: 0.32 }),
-            );
-            layer.on("mouseout", () => shapes.resetStyle(layer));
-          },
-        }).addTo(map);
-        reset.current = () => fit(shapes.getBounds());
-        if (selected && !sites.length) fit(selected.getBounds());
-        setMessage("");
-      } catch {
-        if (!stopped)
-          setMessage(
-            "County outlines unavailable. Campsite pins are still active.",
-          );
-      }
+      reset.current = () => fit(kenya);
+      setMessage("");
     }
     mount().catch(() => {
       if (!stopped)
@@ -190,16 +129,15 @@ export function MapView({ items, counties, county }) {
     });
     return () => {
       stopped = true;
-      controller.abort();
       reset.current = null;
       map?.remove();
     };
-  }, [items, counties, county]);
+  }, [items]);
   return (
     <div className="ck-kenya">
-      {counties && (
+      {directory && (
         <div className="map-key">
-          <span>Choose a tent to see camps or tap a county to explore it.</span>
+          <span>Tap a tent to see nearby campsites.</span>
           <button type="button" onClick={() => reset.current?.()}>
             <Expand size={16} />
             All Kenya

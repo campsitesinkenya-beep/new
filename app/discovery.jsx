@@ -1,3 +1,4 @@
+import HeaderAccount from "./header-account";
 import {
   House,
   Compass,
@@ -44,9 +45,12 @@ export function DiscoveryHeader({ home = false }) {
           />
           <button>Search</button>
         </form>
-        <a className="discover-host" href="/host">
-          + List a camp
-        </a>
+        <div className="header-actions">
+          <HeaderAccount />
+          <a className="discover-host" href="/host">
+            + List your campsite
+          </a>
+        </div>
       </div>
       <nav className="discover-nav" aria-label="Quick links">
         {[
