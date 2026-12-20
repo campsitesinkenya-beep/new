@@ -2,10 +2,6 @@ body:has(.camp-page) {
   background: #fffefa;
   color: #192e25;
 }
-body:has(.camp-page) header {
-  background: white;
-  border-color: #e6e7de;
-}
 .camp-page {
   width: 91%;
   max-width: 1180px;
@@ -616,5 +612,16 @@ body:has(.camp-page) header {
   }
   .camp-mobile a:first-child {
     flex: 1.32;
+  }
+}
+
+@media (min-width: 761px) {
+  .ck-availability {
+    inset: var(--site-header-height) 0 auto;
+    z-index: 29;
+    padding-top: 0;
+  }
+  .camp-page :is(#enquire, #reviews, #location, #dates, input, textarea, select, button, summary, a) {
+    scroll-margin-top: calc(var(--site-header-height) + 98px);
   }
 }
