@@ -1,7 +1,8 @@
 "use client";
 import { useRef, useEffect, useState } from "react";
 import { artwork } from "../lib/data";
-import { Expand } from "lucide-react";
+import { Expand, MapPin, RefreshCw } from "lucide-react";
+import { hasMapLocation } from "../lib/map-location";
 function link(label, href) {
   const el = document.createElement("a");
   el.textContent = label;
@@ -25,34 +26,72 @@ function groupPoints(map, sites) {
   }
   return groups;
 }
-export function MapView({ items, directory = false }) {
-  const ref = useRef(null),
-    reset = useRef(null);
-  const [message, setMessage] = useState("Loading map…");
+export function MapView({ items, directory = false, listHref }) {
+  const ref = useRef(null);
+  const reset = useRef(null);
+  const retry = useRef(null);
+  const [status, setStatus] = useState("loading");
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
+    const container = ref.current;
     let map,
+      resize,
+      deadline,
       stopped = false;
-    const sites = items.filter(
-      (c) =>
-        c.lat != null &&
-        c.lng != null &&
-        Number.isFinite(+c.lat) &&
-        Number.isFinite(+c.lng),
-    );
+    let tileLoaded = false;
+    const sites = items.filter(hasMapLocation);
+    function startTileWait() {
+      tileLoaded = false;
+      clearTimeout(deadline);
+      deadline = setTimeout(() => {
+        if (!stopped && !tileLoaded) setStatus("tiles");
+      }, 12000);
+    }
     async function mount() {
       const L = await import("leaflet");
       if (stopped) return;
-      map = L.map(ref.current, {
+      const kenya = L.latLngBounds([
+        [-4.8, 33.8],
+        [5, 42],
+      ]);
+      map = L.map(container, {
         scrollWheelZoom: false,
-        preferCanvas: true,
+        minZoom: 4,
         maxZoom: 18,
+        maxBounds: [
+          [-18, 20],
+          [19, 54],
+        ],
+        maxBoundsViscosity: 0.75,
         zoomSnap: 0.5,
       });
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution:
-          '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        maxZoom: 18,
-      }).addTo(map);
+      const tiles = L.tileLayer(
+        "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+        {
+          attribution:
+            '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+          maxZoom: 18,
+          noWrap: true,
+          referrerPolicy: "strict-origin-when-cross-origin",
+        },
+      );
+      tiles.on("loading", startTileWait);
+      tiles.on("tileload", () => {
+        tileLoaded = true;
+        clearTimeout(deadline);
+        if (!stopped) setStatus("ready");
+      });
+      tiles.on("load", () => {
+        clearTimeout(deadline);
+        if (!tileLoaded && !stopped) setStatus("tiles");
+      });
+      tiles.addTo(map);
+      retry.current = () => {
+        setStatus("loading");
+        startTileWait();
+        tiles.redraw();
+      };
       const markers = L.layerGroup().addTo(map);
       function renderPins() {
         markers.clearLayers();
@@ -108,39 +147,75 @@ export function MapView({ items, directory = false }) {
             .addTo(markers);
         }
       }
-      const kenya = L.latLngBounds([
-        [-4.8, 33.8],
-        [5, 42],
-      ]);
       const initial = sites.length
-        ? L.latLngBounds(sites.map((c) => [c.lat, c.lng]))
+        ? L.latLngBounds(sites.map((c) => [Number(c.lat), Number(c.lng)]))
         : kenya;
-      const fit = (b) =>
-        map.fitBounds(b, { padding: [30, 34], maxZoom: 14, animate: false });
-      fit(initial);
-      renderPins();
+      const fit = (bounds) =>
+        map.fitBounds(bounds, {
+          padding: [26, 28],
+          maxZoom: 14,
+          animate: false,
+        });
+      let hasView = false;
+      function sizeMap() {
+        if (!container.clientWidth || !container.clientHeight || stopped)
+          return;
+        map.invalidateSize({
+          animate: false,
+          pan: false,
+          debounceMoveend: true,
+        });
+        if (!hasView) {
+          hasView = true;
+          fit(initial);
+          renderPins();
+        }
+      }
+      resize = new ResizeObserver(sizeMap);
+      resize.observe(container);
+      sizeMap();
       map.on("zoomend", renderPins);
-      reset.current = () => fit(kenya);
-      setMessage("");
+      reset.current = () => fit(directory ? kenya : initial);
     }
     mount().catch(() => {
-      if (!stopped)
-        setMessage("Map unavailable. Use the campsite links instead.");
+      if (!stopped) setStatus("failed");
     });
     return () => {
       stopped = true;
+      clearTimeout(deadline);
+      resize?.disconnect();
       reset.current = null;
+      retry.current = null;
       map?.remove();
     };
-  }, [items]);
+  }, [items, directory, attempt]);
+
+  const failed = status === "tiles" || status === "failed";
+  const first = items.find(hasMapLocation);
+  const osmHref =
+    first && !directory
+      ? "https://www.openstreetmap.org/?mlat=" +
+        Number(first.lat) +
+        "&mlon=" +
+        Number(first.lng) +
+        "#map=14/" +
+        Number(first.lat) +
+        "/" +
+        Number(first.lng)
+      : null;
+
   return (
     <div className="ck-kenya">
       {directory && (
         <div className="map-key">
-          <span>Tap a tent to see nearby campsites.</span>
+          <span>
+            <MapPin size={17} />{" "}
+            {first
+              ? "Tap a tent pin to see campsites."
+              : "No matching camps have map coordinates."}
+          </span>
           <button type="button" onClick={() => reset.current?.()}>
-            <Expand size={16} />
-            All Kenya
+            <Expand size={16} /> All Kenya
           </button>
         </div>
       )}
@@ -150,7 +225,30 @@ export function MapView({ items, directory = false }) {
         aria-label="Campsite map"
         className="ck-map-surface"
       />
-      {message && <small role="status">{message}</small>}
+      {status === "loading" && <small role="status">Loading map tiles…</small>}
+      {failed && (
+        <div className="ck-map-message">
+          <p role="status">
+            {status === "tiles"
+              ? "OpenStreetMap tiles are unavailable. You can still use the campsite pins."
+              : "The interactive map couldn’t load."}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              if (retry.current) retry.current();
+              else {
+                setStatus("loading");
+                setAttempt((value) => value + 1);
+              }
+            }}
+          >
+            <RefreshCw size={15} /> Retry map
+          </button>
+          {osmHref && <a href={osmHref}>Open in OpenStreetMap</a>}
+          {listHref && <a href={listHref}>See list instead</a>}
+        </div>
+      )}
     </div>
   );
 }

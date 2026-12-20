@@ -1,8 +1,12 @@
+import { CountyFilters, CountySort } from "../county-controls";
+import Destinations from "../destination-directory";
+import { List, Map as MapIcon, SearchX, X } from "lucide-react";
 import HostLanding from "../host-landing";
 import { Menu, Stories, Popular } from "../discovery";
 import { Counties, County } from "../counties";
 import Essentials from "../essentials";
 import { MapView } from "../kenya-map";
+import { hasMapLocation } from "../../lib/map-location";
 import Breadcrumbs from "../breadcrumbs";
 import { Gallery, ShareCamp, AvailabilityBar } from "../camp-media";
 import {
@@ -668,7 +672,7 @@ async function Detail({ slug, p }) {
   const gallery = images
     .filter((x, i) => images.findIndex((y) => x.url === y.url) === i)
     .slice(0, benefits?.photos || 3);
-  const located = c.lat != null && c.lng != null;
+  const located = hasMapLocation(c);
   const highlights = [
     ...new Set([...c.categories, ...c.activities].map((x) => x.name)),
   ];
@@ -992,137 +996,196 @@ async function Directory({
   fixed,
   basePath = "/campsites",
 }) {
-  const map = page === "map",
-    offset = Math.max(0, Math.min(100000, parseInt(p.offset) || 0)),
-    f = filters(p);
-  const [data, ...lists] = await Promise.all([
-    search(f, map ? 500 : 12, map ? 0 : offset),
-    ...[
-      "counties",
-      "constituencies",
-      "camping_categories",
-      "activities",
-      "amenities",
-    ].map((t) =>
-      read(
-        db
-          .from(t)
-          .select(t === "counties" ? "id,name,slug" : "name,slug")
-          .order("name"),
-      ),
+  const map = page === "map";
+  const base = map ? "/map" : basePath;
+  const offset =
+    !map &&
+    /^\d+$/.test(p.offset) &&
+    Number(p.offset) <= 100000 &&
+    Number(p.offset) % 12 === 0
+      ? Number(p.offset)
+      : 0;
+  const f = filters(p);
+  const facetTables = {
+    county: "counties",
+    constituency: "constituencies",
+    type: "camping_categories",
+    activity: "activities",
+    amenity: "amenities",
+  };
+  const [data, ...facetRows] = await Promise.all([
+    search(f, map ? 500 : 12, offset),
+    ...Object.values(facetTables).map((table) =>
+      read(db.from(table).select("name,slug").order("name")),
     ),
   ]);
-  const url = (n) => {
-    const opts = { ...f };
-    if (fixed) delete opts[fixed];
-    if (n) opts.offset = n;
-    const q = new URLSearchParams(opts).toString();
-    return q ? "?" + q : basePath;
-  };
+  const options = Object.fromEntries(
+    Object.keys(facetTables).map((key, index) => [key, facetRows[index]]),
+  );
+  function link(path, values, hash = "") {
+    const query = new URLSearchParams(values);
+    return path + (query.size ? "?" + query : "") + hash;
+  }
+  const chips = Object.keys(f)
+    .filter((key) => key !== fixed && !["sort", "lng", "radius"].includes(key))
+    .map((key) => {
+      const value = f[key];
+      const next = { ...f };
+      delete next[key];
+      if (key === "lat") {
+        delete next.lng;
+        delete next.radius;
+        if (next.sort === "nearest") delete next.sort;
+      }
+      if (key === "checkin") delete next.checkout;
+      const labels = {
+        q: "Search · " + value,
+        checkin: "From " + value,
+        checkout: "To " + value,
+        guests: value + " guests",
+        max: "Up to KSh " + value,
+        rating: value + "+ stars",
+        family: "Family friendly",
+        pets: "Pets allowed",
+        accessible: "Accessible facilities",
+        lat: "Near me",
+      };
+      return {
+        key,
+        label:
+          labels[key] ||
+          options[key]?.find((item) => item.slug === value)?.name ||
+          value,
+        href: link(base, next, "#stays"),
+      };
+    });
+  const browse = link(map ? "/campsites" : "/map", f, "#stays");
+  const mapItems = map ? data.items.filter(hasMapLocation) : [];
   return (
-    <main>
-      <h1>{title}</h1>
-      <p>{intro}</p>
-      <Finder p={p} />
-      <form className="options" action={map ? "/map" : "/campsites"}>
-        {Object.entries(f)
-          .filter(
-            ([k]) =>
-              ![
-                "county",
-                "constituency",
-                "type",
-                "activity",
-                "amenity",
-                "sort",
-                "max",
-                "family",
-                "pets",
-                "accessible",
-              ].includes(k),
-          )
-          .map(([k, v]) => (
-            <input type="hidden" key={k} name={k} value={v} />
-          ))}
-        {lists.map((list, i) => {
-          const key = ["county", "constituency", "type", "activity", "amenity"][
-            i
-          ];
-          return (
-            <select key={key} name={key} aria-label={key} defaultValue={f[key]}>
-              <option value="">
-                {
-                  [
-                    "All counties",
-                    "All constituencies",
-                    "All stays",
-                    "Activities",
-                    "Amenities",
-                  ][i]
-                }
-              </option>
-              {list.map((t) => (
-                <option key={t.slug} value={t.slug}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          );
-        })}
-        <select aria-label="Sort" name="sort" defaultValue={f.sort}>
-          <option value="">Recommended</option>
-          <option value="rating">Top rated</option>
-          <option value="price_asc">Lowest price</option>
-          <option value="newest">Newest</option>
-          {f.lat && <option value="nearest">Nearest</option>}
-        </select>
-        <input
-          name="max"
-          type="number"
-          min="0"
-          placeholder="Max KES"
-          defaultValue={f.max}
+    <main className={"county-page explore-page" + (map ? " explore-map" : "")}>
+      <section className="county-cover explore-cover">
+        <img
+          src={map ? "/kenya-horizon.webp" : "/sunset.webp"}
+          alt=""
+          fetchPriority="high"
         />
-        {["family", "pets", "accessible"].map((k) => (
-          <label key={k}>
-            <input type="checkbox" name={k} value="1" defaultChecked={!!f[k]} />{" "}
-            {k}
-          </label>
-        ))}
-        <button>Apply</button>
-        <a href={map ? "/map" : "/campsites"}>Clear</a>
-      </form>
-      <div className="row">
-        <h2 data-results={data.total}>{data.total} stays</h2>
-        <Nearby />
-        <a
-          href={
-            (map ? "/campsites" : "/map") +
-            (Object.keys(f).length ? "?" + new URLSearchParams(f) : "")
-          }
-        >
-          {map ? "List" : "Map"} view
+        <div>
+          <span>
+            <Compass size={16} /> Explore Kenya
+          </span>
+          <h1>{title}</h1>
+          {!fixed && (
+            <p>
+              {map
+                ? "Find campsites by location, from the Rift Valley to the coast."
+                : "Find a pitch, safari tent or glamping stay for your next trip."}
+            </p>
+          )}
+        </div>
+        <a href={browse}>
+          {map ? <List size={18} /> : <MapIcon size={18} />}{" "}
+          {map ? "List view" : "Map view"}
         </a>
-      </div>
-      {f.checkin && (
-        <p>
-          Known blocked dates are excluded. Confirm availability with the owner.
-        </p>
-      )}
-      {map && <MapView items={data.items} directory />}
-      <Cards items={map ? data.items.slice(0, 12) : data.items} p={p} />
-      {!data.total && (
-        <p>
-          {f.constituency
-            ? "No matching camps are assigned to this constituency yet."
-            : "Try a wider area or clear the filters."}
-        </p>
-      )}
-      <div className="row">
-        {offset > 0 && <a href={url(offset - 12)}>← Previous</a>}
-        {!map && offset + 12 < data.total && (
-          <a href={url(offset + 12)}>Next page →</a>
-        )}
+      </section>
+      {intro && <div className="explore-intro">{intro}</div>}
+      <div className="county-catalog" id="stays">
+        <CountyFilters
+          options={options}
+          params={f}
+          base={base}
+          count={chips.length}
+          nationwide
+          fixed={fixed}
+        />
+        <div className="county-total explore-count">
+          <h2 data-results={data.total}>
+            {data.total} {data.total === 1 ? "campsite" : "campsites"}
+          </h2>
+          {map && mapItems.length !== data.total && (
+            <small>{mapItems.length} shown on the map</small>
+          )}
+        </div>
+        <CountySort params={f} base={base} />
+        <div className="county-matches">
+          <div className="explore-tools">
+            <Nearby base={base} params={f} />
+            <a href={browse}>
+              {map ? <List size={17} /> : <MapIcon size={17} />}
+              {map ? "List view" : "Map view"}
+            </a>
+            <a href="/destinations">
+              <MapPin size={17} /> Destinations
+            </a>
+          </div>
+          {chips.length > 0 && (
+            <div className="county-chips">
+              {chips.map(({ key, label, href }) => (
+                <a key={key} href={href} aria-label={"Remove " + label}>
+                  {label}
+                  <X size={14} />
+                </a>
+              ))}
+              <a href={base + "#stays"}>Clear filters</a>
+            </div>
+          )}
+          {f.checkin && (
+            <p>
+              Known blocked dates are excluded. Confirm availability with the
+              host.
+            </p>
+          )}
+          {map && <MapView items={mapItems} directory listHref={browse} />}
+          {data.items.length > 0 ? (
+            <>
+              {map && (
+                <h2 className="explore-map-results">Camps in these results</h2>
+              )}
+              <Cards
+                items={map ? data.items.slice(0, 12) : data.items}
+                p={f}
+                countyView
+              />
+              {map && data.total > 12 && (
+                <a className="btn explore-more" href={browse}>
+                  All {data.total} results <ArrowRight size={17} />
+                </a>
+              )}
+            </>
+          ) : (
+            <div className="county-empty">
+              <SearchX size={32} />
+              <h2>
+                {offset
+                  ? "No more results on this page"
+                  : "No camps match these filters"}
+              </h2>
+              <a href={offset ? link(base, f, "#stays") : base + "#stays"}>
+                {offset ? "Back to first page" : "Clear filters"}
+              </a>
+            </div>
+          )}
+          {!map && (offset > 0 || offset + 12 < data.total) && (
+            <nav className="county-pagination" aria-label="Result pages">
+              {offset > 0 && (
+                <a
+                  href={link(
+                    base,
+                    offset > 12 ? { ...f, offset: offset - 12 } : f,
+                    "#stays",
+                  )}
+                >
+                  ← Previous
+                </a>
+              )}
+              <span>Page {1 + offset / 12}</span>
+              {offset + 12 < data.total && (
+                <a href={link(base, { ...f, offset: offset + 12 }, "#stays")}>
+                  Next page →
+                </a>
+              )}
+            </nav>
+          )}
+        </div>
       </div>
       {fixed && <AreaLinks path={basePath} />}
     </main>
@@ -1180,9 +1243,11 @@ async function Content({ params, searchParams }) {
       db
         .from(table)
         .select(
-          key === "constituency"
-            ? "name,slug,counties(name,slug)"
-            : "id,name,slug,intro",
+          key === "destination"
+            ? "id,name,slug,intro,kind,image_url,is_popular,counties(name)"
+            : key === "constituency"
+              ? "name,slug,counties(name,slug)"
+              : "id,name,slug,intro",
         )
         .order("name"),
     );
@@ -1245,6 +1310,10 @@ async function Content({ params, searchParams }) {
       );
     }
     if (key === "county") return <Counties rows={rows} />;
+    if (key === "destination") {
+      const counts = await read(db.rpc("facet_counts"));
+      return <Destinations rows={rows} counts={counts.destinations || {}} />;
+    }
     return (
       <main>
         <h1>{labels[page]}</h1>

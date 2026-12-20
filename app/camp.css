@@ -225,9 +225,8 @@ body:has(.camp-page) {
   margin: 18px 0;
   isolation: isolate;
 }
-.camp-map > div {
-  height: 300px !important;
-  margin: 0 !important;
+.camp-map > .ck-kenya {
+  margin: 0;
 }
 .camp-book {
   background: white;

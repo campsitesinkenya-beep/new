@@ -9,6 +9,7 @@ import "./footer.css";
 import "./outdoors.css";
 import "./counties.css";
 import "./discovery-finish.css";
+import "./explore.css";
 import SiteHeader from "./site-header";
 const base = process.env.SITE_URL || "https://www.campsitesinkenya.co.ke";
 export const metadata = {
