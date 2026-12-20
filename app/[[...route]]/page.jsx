@@ -612,6 +612,10 @@ async function Detail({ slug, p }) {
       <div className="split">
         <section className="detail">
           <Art c={c} />
+          <div className="camp-shortcuts">
+            <a className="btn" href="#dates">Choose dates</a>
+            <a className="btn" href="#enquire">Contact camp</a>
+          </div>
           <div className="cards">
             {photos
               .slice(0, benefits?.photos || 3)
@@ -716,7 +720,7 @@ async function Detail({ slug, p }) {
             <Submit kind="review" id={c.id} label="Submit review" />
           </details>
         </section>
-        <aside>
+        <aside id="enquire">
           <span className="kicker"><MapPin size={16}/>{c.town || c.county || "Kenya"}</span>
           <h2>Request a stay</h2>
           <p>

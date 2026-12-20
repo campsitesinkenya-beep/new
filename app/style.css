@@ -684,3 +684,10 @@ main,.hero {width:92%;max-width:1240px}
  .listing .split {display:flex;flex-direction:column}
  .listing .split>aside,.listing .detail {width:100%}
 }
+.camp-shortcuts {display:none}
+#enquire {scroll-margin-top:18px}
+@media(max-width:1120px){
+ .camp-shortcuts {display:flex;gap:12px;margin:15px 0 24px}
+ .camp-shortcuts .btn {flex:1;padding:10px 4px;font-size:14px;text-align:center}
+ .camp-shortcuts .btn:last-child {background:var(--paper);color:var(--ink)}
+}
