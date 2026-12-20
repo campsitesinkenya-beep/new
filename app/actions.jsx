@@ -97,6 +97,7 @@ export function Nearby({ base = "/campsites", params = {} }) {
               query.set("radius", "100");
               query.set("lat", c.latitude.toFixed(2));
               query.set("lng", c.longitude.toFixed(2));
+              set("");
               router.push(base + "?" + query + "#stays");
             },
             () => set("Location unavailable. Search by town instead."),

@@ -321,3 +321,20 @@
 .host-step-actions button:active:not(.heart) {
   transform: none;
 }
+
+@media (max-width: 360px) {
+  .discover-logo {
+    gap: 4px;
+    font-size: 15px;
+  }
+  .discover-logo img {
+    width: 25px;
+    height: 25px;
+  }
+  .discover-head .header-signin {
+    font-size: 12px;
+  }
+  .discover-head .discover-host {
+    max-width: 105px;
+  }
+}
