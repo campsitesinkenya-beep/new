@@ -358,6 +358,8 @@
   align-items: start;
 }
 .host-apply-form {
+  --line: #ded9ca;
+  --soft: #fffefa;
   min-width: 0;
   padding: clamp(16px, 3vw, 34px);
   background: #fffdf7;
