@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useSyncExternalStore, useState, useRef } from "react";
 import { ArrowRight, Check, MapPinned, X } from "lucide-react";
 const gear = [
   [
@@ -31,29 +31,47 @@ const extras = [
 ];
 const items = [...gear.map(([name]) => name), ...extras];
 const key = "ck-weekend-kit-v1";
+function subscribe(refresh) {
+  window.addEventListener("storage", refresh);
+  window.addEventListener("kit-updated", refresh);
+  return () => {
+    window.removeEventListener("storage", refresh);
+    window.removeEventListener("kit-updated", refresh);
+  };
+}
+function snapshot() {
+  try {
+    return localStorage.getItem(key) || "[]";
+  } catch {
+    return null;
+  }
+}
+function readKit(raw) {
+  try {
+    const saved = JSON.parse(raw);
+    return Array.isArray(saved) ? items.filter((x) => saved.includes(x)) : [];
+  } catch {
+    return [];
+  }
+}
 export default function Essentials() {
-  const [packed, setPacked] = useState([]),
-    [view, setView] = useState("kit"),
-    [canSave, save] = useState(true);
+  const raw = useSyncExternalStore(subscribe, snapshot, () => "[]");
+  const [temporary, setTemporary] = useState(null);
+  const packed = temporary ?? readKit(raw);
+  const canSave = temporary === null && raw !== null;
+  const [view, setView] = useState("kit");
   const dialog = useRef(null);
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(key) || "[]");
-      if (Array.isArray(saved))
-        setPacked(items.filter((x) => saved.includes(x)));
-    } catch {
-      save(false);
-    }
-  }, []);
   function toggle(item) {
     const next = packed.includes(item)
       ? packed.filter((x) => x !== item)
       : [...packed, item];
-    setPacked(next);
+
     try {
       localStorage.setItem(key, JSON.stringify(next));
+      setTemporary(null);
+      window.dispatchEvent(new Event("kit-updated"));
     } catch {
-      save(false);
+      setTemporary(next);
     }
   }
   function open(which) {

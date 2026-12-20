@@ -8,6 +8,9 @@ import "./style.css";
 import "./camp.css";
 import "./footer.css";
 import "./outdoors.css";
+import "@fontsource-variable/plus-jakarta-sans/index.css";
+import "./counties.css";
+import "./counties.css";
 import { Account } from "./actions";
 import { Compass, Map, BookOpen, MapPin, House } from "lucide-react";
 const base = process.env.SITE_URL || "https://www.campsitesinkenya.co.ke";
@@ -29,9 +32,9 @@ export const metadata = {
 export default function Layout({ children }) {
   return (
     <html lang="en">
-      <body>
+      <body id="page-top">
         <Visits />
-        <header id="page-top">
+        <header>
           <a href="/" className="brand">
             <img width="51" height="51" src="/SVG/camp-kenya.svg" alt="" />
             <span>
