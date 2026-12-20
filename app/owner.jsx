@@ -1,4 +1,5 @@
 "use client";
+import ListingFee from "./listing-fee";
 import { useState, useEffect } from "react";
 import { db, read, today } from "../lib/data";
 import { nights, monthDates } from "../lib/calendar";
@@ -212,7 +213,15 @@ function Register({ user, camp = {}, loc, run }) {
   );
 }
 export default function Owner({ user, owned, registering, search }) {
-  const [id, pick] = useState(owned[0]?.id || ""),
+  const [id, pick] = useState(
+      () =>
+        owned.find(
+          (c) =>
+            c.id === new URLSearchParams(window.location.search).get("listing"),
+        )?.id ||
+        owned[0]?.id ||
+        "",
+    ),
     [tab, go] = useState("Listing"),
     [data, set] = useState(null),
     [err, say] = useState(""),
@@ -368,6 +377,7 @@ export default function Owner({ user, owned, registering, search }) {
               )}
             </h3>
             <p>{camp.rejection_reason}</p>
+            <ListingFee key={camp.id + camp.status} camp={camp.id} />
             {camp.status === "published" && (
               <a href={"/campsites/" + camp.slug}>View public page →</a>
             )}

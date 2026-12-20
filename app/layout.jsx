@@ -85,9 +85,10 @@ export default function Layout({ children }) {
           <Contact />
           <div className="flex flex-wrap gap-3 items-center w-full justify-between py-2">
             <div>
-              <strong>Payment options</strong>
+              <strong>Listing payment options</strong>
               <small className="block">
-                Confirm accepted methods directly with your camp.
+                Available methods appear at Paystack checkout. Pay for stays
+                directly with the camp.
               </small>
             </div>
             <div
