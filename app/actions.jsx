@@ -2,6 +2,7 @@
 import { attribution } from "../lib/growth";
 import { Receipt } from "./tracking";
 import Workspace from "./workspace";
+import Owner from "./owner";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { db, read, today } from "../lib/data";
@@ -340,6 +341,7 @@ export function Dashboard({ page, tab }) {
     async function load() {
       const user = (await db.auth.getUser()).data.user;
       if (!user) return set({});
+      if (page === "host") return set({ user });
       const [profile, saved, bookings, owned, roles, notices] =
         await Promise.all([
           read(
@@ -404,10 +406,12 @@ export function Dashboard({ page, tab }) {
       });
     }
     load().catch((err) => set({ error: err.message }));
-  }, []);
-  if (!state) return <p>Loading account…</p>;
+  }, [page]);
+  if (!state) return <p role="status">Loading account…</p>;
   if (state.error) return <p>{state.error}</p>;
   if (!state.user) return <Submit kind="login" label="Sign in" />;
+  if (page === "host")
+    return <Owner user={state.user} owned={[]} registering search="" />;
   return <Workspace data={state} page={tab || page} />;
 }
 

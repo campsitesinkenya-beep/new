@@ -338,3 +338,66 @@
     max-width: 105px;
   }
 }
+
+.host-apply-heading {
+  margin: 24px 0;
+}
+.host-apply-heading h1 {
+  margin: 0 0 10px;
+  font-size: clamp(36px, 5vw, 58px);
+}
+.host-back {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.host-apply-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(245px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.host-apply-form {
+  --line: #ded9ca;
+  --soft: #fffefa;
+  min-width: 0;
+  padding: clamp(16px, 3vw, 34px);
+  background: #fffdf7;
+  border-radius: 20px;
+  border: 1px solid #e5dfd1;
+}
+.host-apply-form fieldset {
+  min-width: 0;
+}
+.host-apply-form .stack {
+  margin: 0;
+}
+.host-apply-grid .host-prep h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 21px;
+}
+.host-apply-grid .host-prep ul {
+  list-style: disc;
+  margin-bottom: 12px;
+}
+.host-apply-grid .host-prep p + h2 {
+  margin-top: 22px;
+}
+.host-preview {
+  margin: 12px 0 20px;
+  padding: 18px;
+  background: #edf3e8;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.host-preview strong {
+  display: block;
+  font-size: 24px;
+}
+@media (max-width: 760px) {
+  .host-apply-grid {
+    grid-template-columns: 1fr;
+  }
+}

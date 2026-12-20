@@ -1,3 +1,5 @@
+import Pagination from "../pagination";
+import { pageOffset, PAGE_SIZE } from "../../lib/pagination";
 import { CountyFilters, CountySort } from "../county-controls";
 import Destinations from "../destination-directory";
 import { List, Map as MapIcon, SearchX, X } from "lucide-react";
@@ -155,26 +157,38 @@ export async function generateMetadata({ params, searchParams }) {
       robots: { index: false, follow: false },
       referrer: "no-referrer",
     };
-  const info = await facts(page, slug),
-    base = origin(),
-    directory = (page === "campsites" && !slug) || (slug && sections[page]);
-  const offset =
-    directory &&
-    /^\d+$/.test(p.offset) &&
-    Number(p.offset) <= 100000 &&
-    Number(p.offset) % 12 === 0
-      ? Number(p.offset)
-      : 0;
+  const info = await facts(page, slug);
+  const base = origin();
+  const campingResults =
+    (page === "campsites" && !slug) || (slug && sections[page]);
+  const hub =
+    !slug &&
+    ["guides", "destinations", "constituencies", "camping-types"].includes(
+      page,
+    );
+  const offset = campingResults || hub ? pageOffset(p.offset) : 0;
   const filtered =
-    (directory && Object.keys(filters(p)).length > 0) ||
-    (page === "guides" && !slug && Boolean(p.q)) ||
+    (campingResults && Object.keys(filters(p)).length > 0) ||
+    (hub && Boolean(p.q || p.kind)) ||
     Boolean(p.offset && !offset && p.offset !== "0");
-  const beyond =
-    offset &&
-    (await search(slug ? { [sections[page][1]]: slug } : {}, 1, offset))
-      .total <= offset;
+  let beyond = false;
+  if (offset && !filtered) {
+    if (campingResults) {
+      beyond =
+        (await search(slug ? { [sections[page][1]]: slug } : {}, 1, offset))
+          .total <= offset;
+    } else if (page === "guides") {
+      beyond = (await guides()).length <= offset;
+    } else {
+      const { count, error } = await db
+        .from(sections[page][0])
+        .select("slug", { head: true, count: "exact" });
+      beyond = Boolean(error) || count == null || count <= offset;
+    }
+  }
   const title =
-    (info.title || info.name) + (offset ? " – Page " + (1 + offset / 12) : "");
+    (info.title || info.name) +
+    (offset ? " – Page " + (1 + offset / PAGE_SIZE) : "");
   return {
     ...(page ? { title, description: info.description } : {}),
     ...(base && page
@@ -998,13 +1012,7 @@ async function Directory({
 }) {
   const map = page === "map";
   const base = map ? "/map" : basePath;
-  const offset =
-    !map &&
-    /^\d+$/.test(p.offset) &&
-    Number(p.offset) <= 100000 &&
-    Number(p.offset) % 12 === 0
-      ? Number(p.offset)
-      : 0;
+  const offset = pageOffset(p.offset);
   const f = filters(p);
   const facetTables = {
     county: "counties",
@@ -1014,7 +1022,7 @@ async function Directory({
     amenity: "amenities",
   };
   const [data, ...facetRows] = await Promise.all([
-    search(f, map ? 500 : 12, offset),
+    search(f, map ? 500 : PAGE_SIZE, map ? 0 : offset),
     ...Object.values(facetTables).map((table) =>
       read(db.from(table).select("name,slug").order("name")),
     ),
@@ -1060,6 +1068,7 @@ async function Directory({
       };
     });
   const browse = link(map ? "/campsites" : "/map", f, "#stays");
+  const cards = map ? data.items.slice(offset, offset + PAGE_SIZE) : data.items;
   const mapItems = map ? data.items.filter(hasMapLocation) : [];
   return (
     <main className={"county-page explore-page" + (map ? " explore-map" : "")}>
@@ -1135,16 +1144,14 @@ async function Directory({
             </p>
           )}
           {map && <MapView items={mapItems} directory listHref={browse} />}
-          {data.items.length > 0 ? (
+          {cards.length > 0 ? (
             <>
               {map && (
-                <h2 className="explore-map-results">Camps in these results</h2>
+                <h2 className="explore-map-results" id="map-results">
+                  Camps in these results
+                </h2>
               )}
-              <Cards
-                items={map ? data.items.slice(0, 12) : data.items}
-                p={f}
-                countyView
-              />
+              <Cards items={cards} p={f} countyView />
               {map && data.total > 12 && (
                 <a className="btn explore-more" href={browse}>
                   All {data.total} results <ArrowRight size={17} />
@@ -1164,26 +1171,14 @@ async function Directory({
               </a>
             </div>
           )}
-          {!map && (offset > 0 || offset + 12 < data.total) && (
-            <nav className="county-pagination" aria-label="Result pages">
-              {offset > 0 && (
-                <a
-                  href={link(
-                    base,
-                    offset > 12 ? { ...f, offset: offset - 12 } : f,
-                    "#stays",
-                  )}
-                >
-                  ← Previous
-                </a>
-              )}
-              <span>Page {1 + offset / 12}</span>
-              {offset + 12 < data.total && (
-                <a href={link(base, { ...f, offset: offset + 12 }, "#stays")}>
-                  Next page →
-                </a>
-              )}
-            </nav>
+          {(cards.length > 0 || !offset) && (
+            <Pagination
+              path={base}
+              offset={offset}
+              total={map ? data.items.length : data.total}
+              params={f}
+              anchor={map ? "#map-results" : "#stays"}
+            />
           )}
         </div>
       </div>
@@ -1312,18 +1307,31 @@ async function Content({ params, searchParams }) {
     if (key === "county") return <Counties rows={rows} />;
     if (key === "destination") {
       const counts = await read(db.rpc("facet_counts"));
-      return <Destinations rows={rows} counts={counts.destinations || {}} />;
+      return (
+        <Destinations
+          rows={rows}
+          counts={counts.destinations || {}}
+          params={p}
+        />
+      );
     }
+    const offset = pageOffset(p.offset);
     return (
       <main>
-        <h1>{labels[page]}</h1>
+        <h1 id="places">{labels[page]}</h1>
         <div className="cards">
-          {rows.map((t) => (
+          {rows.slice(offset, offset + PAGE_SIZE).map((t) => (
             <a className="panel" key={t.slug} href={"/" + page + "/" + t.slug}>
               {t.name}
             </a>
           ))}
         </div>
+        <Pagination
+          path={"/" + page}
+          offset={offset}
+          total={rows.length}
+          anchor="#places"
+        />
       </main>
     );
   }
@@ -1418,15 +1426,10 @@ async function Content({ params, searchParams }) {
         </main>
       );
     }
+    const offset = pageOffset(p.offset);
+    const q = typeof p.q === "string" ? p.q.trim().slice(0, 100) : "";
     const matches = (await guides()).filter((a) =>
-      [a.title, a.excerpt]
-        .join(" ")
-        .toLowerCase()
-        .includes(
-          String(p.q || "")
-            .trim()
-            .toLowerCase(),
-        ),
+      [a.title, a.excerpt].join(" ").toLowerCase().includes(q.toLowerCase()),
     );
     return (
       <main>
@@ -1437,19 +1440,19 @@ async function Content({ params, searchParams }) {
             name="q"
             placeholder="Search camping tips"
             aria-label="Search camping tips"
-            defaultValue={p.q}
+            defaultValue={q}
           />
           <button>Search guides</button>
           <a href="/guides">Show all</a>
         </form>
-        <div className="cards">
+        <div className="cards" id="guide-results">
           {!matches.length && (
             <p>
               No guides match this search. Try another destination or select
               Show all.
             </p>
           )}
-          {matches.map((a, i) => (
+          {matches.slice(offset, offset + PAGE_SIZE).map((a, i) => (
             <a className="card" key={a.slug} href={"/guides/" + a.slug}>
               <div className={"art pic" + (i % 4)} />
               <div className="copy">
@@ -1459,6 +1462,13 @@ async function Content({ params, searchParams }) {
             </a>
           ))}
         </div>
+        <Pagination
+          path="/guides"
+          offset={offset}
+          total={matches.length}
+          params={q ? { q } : {}}
+          anchor="#guide-results"
+        />
       </main>
     );
   }
