@@ -1,10 +1,26 @@
 "use client";
+import { attribution } from "../lib/growth";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { db } from "../lib/data";
 import { safeSearch } from "../lib/directory";
 export default function Visits() {
   const path = usePathname();
+  useEffect(() => {
+    const last = new WeakMap();
+    const guard = (e) => {
+      const now = performance.now(),
+        form = e.target;
+      if (now - (last.get(form) ?? -Infinity) < 1200) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      last.set(form, now);
+    };
+    document.addEventListener("submit", guard, true);
+    return () => document.removeEventListener("submit", guard, true);
+  }, []);
   useEffect(() => {
     if (
       !path ||
@@ -20,9 +36,7 @@ export default function Visits() {
       sessionStorage.setItem("camp-visit", visitor);
       const device =
         innerWidth < 700 ? "Mobile" : innerWidth < 1100 ? "Tablet" : "Desktop";
-      const referrer = document.referrer
-        ? new URL(document.referrer).hostname
-        : null;
+      const referrer = attribution();
       const record = (event, details = {}) =>
         db
           .rpc("track_event", {
@@ -31,7 +45,7 @@ export default function Visits() {
               event,
               path,
               device,
-              referrer: referrer === location.hostname ? "Internal" : referrer,
+              referrer,
               ...details,
             },
           })

@@ -616,3 +616,10 @@ body:has(.desk) main {
 .insights .bars {
   margin-inline: 16px;
 }
+.management .calendar{padding:15px;background:#f6f6eb;border-radius:18px;color:#163e2e}
+.management .calendar button{position:relative;background:transparent;color:#163e2e;border-radius:10px}
+.management .calendar .blocked{background:#eee;color:#888;text-decoration:line-through}
+.management .calendar .available{background:#e5efdf}
+.management .calendar button.available:after{left:calc(50% - 3px)}
+.management .calendar button[aria-pressed=true]{background:#215937;color:white}
+.management .calendar button[aria-pressed=true]:after{background:white}

@@ -1,4 +1,6 @@
 "use client";
+import { Media } from "./members";
+import ListingFee from "./listing-fee";
 import { useState, useEffect } from "react";
 import { db, read, today } from "../lib/data";
 import { nights, monthDates } from "../lib/calendar";
@@ -212,7 +214,15 @@ function Register({ user, camp = {}, loc, run }) {
   );
 }
 export default function Owner({ user, owned, registering, search }) {
-  const [id, pick] = useState(owned[0]?.id || ""),
+  const [id, pick] = useState(
+      () =>
+        owned.find(
+          (c) =>
+            c.id === new URLSearchParams(window.location.search).get("listing"),
+        )?.id ||
+        owned[0]?.id ||
+        "",
+    ),
     [tab, go] = useState("Listing"),
     [data, set] = useState(null),
     [err, say] = useState(""),
@@ -368,6 +378,9 @@ export default function Owner({ user, owned, registering, search }) {
               )}
             </h3>
             <p>{camp.rejection_reason}</p>
+            <Media key={camp.id} id={camp.id} />
+            <a href="/pricing">View listing plans</a>
+            <ListingFee key={camp.id + camp.status} camp={camp.id} />
             {camp.status === "published" && (
               <a href={"/campsites/" + camp.slug}>View public page →</a>
             )}
@@ -474,7 +487,15 @@ export default function Owner({ user, owned, registering, search }) {
               </button>
               {rows.map((r) => (
                 <div className="entry" key={r.id}>
-                  {r.url && <img width="160" src={r.url} alt={r.alt} />}
+                  {r.url && (
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      width="160"
+                      src={r.url}
+                      alt={r.alt}
+                    />
+                  )}
                   <strong>{r.name || r.alt || r.label}</strong> {r.currency}{" "}
                   {r.amount} {r.audience} {r.unit}{" "}
                   <button onClick={() => edit(r)}>Edit</button>
@@ -670,7 +691,7 @@ function Calendar({ rows, id, run }) {
           }}
         />
       </div>
-      <p>Green · Available　 Orange · Blocked　 Grey · Unconfirmed</p>
+      <p>Green · Available　 Grey · Blocked　 Grey · Unconfirmed</p>
       <div className="calendar">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
           <b key={d}>{d}</b>
@@ -691,6 +712,7 @@ function Calendar({ rows, id, run }) {
                   : undefined
               }
               className={status}
+              aria-pressed={date >= first && date <= last}
               aria-label={date + " " + status}
               disabled={date < today()}
               onClick={() => {

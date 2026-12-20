@@ -1,4 +1,9 @@
 "use client";
+import { endpoint } from "../lib/public-config";
+import { Plans } from "./members";
+import Editorial from "./editorial";
+import LinkAudit from "./link-audit";
+import SearchConsole from "./search-console";
 import { useEffect, useState } from "react";
 import { db, read } from "../lib/data";
 import Insights from "./insights";
@@ -124,7 +129,13 @@ export default function Admin({ user, search }) {
   return (
     <div className="management">
       <div className="switches">
-        {Object.keys(schema).map((k) => (
+        {[
+          ...Object.keys(schema),
+          "Memberships",
+          "SEO & content",
+          "Google indexing",
+          "Internal linking",
+        ].map((k) => (
           <button
             key={k}
             aria-pressed={section === k}
@@ -140,7 +151,15 @@ export default function Admin({ user, search }) {
           Discord or Substack. Only published links appear on the homepage.
         </p>
       )}
-      {section === "Analytics" ? (
+      {section === "Memberships" ? (
+        <Plans />
+      ) : section === "SEO & content" ? (
+        <Editorial />
+      ) : section === "Internal linking" ? (
+        <LinkAudit />
+      ) : section === "Google indexing" ? (
+        <SearchConsole />
+      ) : section === "Analytics" ? (
         <Insights />
       ) : (
         <Manager key={section} section={section} user={user} search={search} />
@@ -252,7 +271,13 @@ function Manager({ section, user, search }) {
                   </p>
                 )}
                 {section === "Photos" && r.url && (
-                  <img width="110" alt={r.alt || ""} src={r.url} />
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    width="110"
+                    alt={r.alt || ""}
+                    src={r.url}
+                  />
                 )}
                 {r.campsite_id && (
                   <p>
@@ -267,10 +292,11 @@ function Manager({ section, user, search }) {
                     </p>
                     {r.review_images?.map((x) =>
                       x.url.startsWith(
-                        process.env.NEXT_PUBLIC_SUPABASE_URL +
-                          "/storage/v1/object/public/photos/",
+                        endpoint + "/storage/v1/object/public/photos/",
                       ) ? (
                         <img
+                          loading="lazy"
+                          decoding="async"
                           width="160"
                           key={x.id}
                           src={x.url}
@@ -558,6 +584,13 @@ export function Editor({
         </h3>
         <button onClick={close}>Back to list</button>
       </div>
+      {section === "Guides" && (
+        <p>
+          Use [camping in Naivasha](/destinations/naivasha) to choose a link or
+          [Naivasha]() to keep a paragraph free of automatic links. Only
+          published directory and guide targets are linked.
+        </p>
+      )}
       <form onSubmit={save}>
         <div className="fields">
           {names.map((k) => {

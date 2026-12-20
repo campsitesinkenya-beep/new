@@ -1,10 +1,9 @@
+import { origin } from "../lib/seo";
+export const dynamic = "force-dynamic";
 export default function robots() {
+  const base = origin();
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: ["/account", "/reset", "/admin", "/dashboard", "/saved"],
-    },
-    sitemap: (process.env.SITE_URL || "http://localhost:3000") + "/sitemap.xml",
+    rules: { userAgent: "*", allow: "/" },
+    sitemap: base ? base + "/sitemap.xml" : undefined,
   };
 }

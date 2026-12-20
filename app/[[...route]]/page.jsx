@@ -1,3 +1,14 @@
+import { endpoint } from "../../lib/public-config";
+import StayCalendar from "../stay-calendar";
+import { CampLinks, AreaLinks, GuideText } from "../linked";
+import { cache } from "react";
+import {
+  groups,
+  origin,
+  available,
+  canonicalPath,
+  jsonLd,
+} from "../../lib/seo";
 import Groups from "../groups";
 import { mailLink } from "../../lib/directory";
 import { Claim } from "../actions";
@@ -14,7 +25,7 @@ import {
   filters,
 } from "../../lib/data";
 import { Finder, MapView, Nearby, Save, Submit, Dashboard } from "../actions";
-import { MapPin, ArrowRight, Flame } from "lucide-react";
+import { MapPin, ArrowRight, Compass, Star } from "lucide-react";
 export const dynamic = "force-dynamic";
 const sections = {
   "camping-types": ["camping_categories", "type"],
@@ -36,69 +47,254 @@ const labels = {
   counties: "Counties",
   constituencies: "Constituencies",
 };
-export async function generateMetadata({ params }) {
-  const [page, slug] = (await params).route || [];
-  if (page === "track")
+const facts = cache(async (page, slug) => {
+  const path = page
+    ? "/" + page + (slug ? "/" + encodeURIComponent(slug) : "")
+    : "/";
+  const basic = {
+    path,
+    name: labels[page] || "Camp Kenya",
+    description: {
+      campsites:
+        "Compare Kenyan campsites by location, price, facilities and dates. Contact each camp directly.",
+      guides:
+        "Plan a camping trip in Kenya with practical guides to costs, packing, safety and destinations.",
+      counties:
+        "Browse Kenya’s counties to find campsites and explore nearby constituencies.",
+      constituencies:
+        "Find a constituency in Kenya and check its campsite listings or browse the wider county.",
+      destinations:
+        "Explore Kenyan camping destinations and compare nearby campsites.",
+      "camping-types":
+        "Compare camping styles in Kenya, from lakeside stays to safari tents and glamping.",
+    }[page],
+  };
+  if (!slug) return basic;
+  const section = sections[page],
+    guide = page === "guides",
+    camp = page === "campsites";
+  if (!section && !guide && !camp) return basic;
+  let query = db
+    .from(guide ? "articles" : camp ? "campsites" : section[0])
+    .select(
+      guide
+        ? "title,excerpt,seo_title,seo_description,author_name,published_at,updated_at"
+        : camp
+          ? "name,summary,seo_title,seo_description,counties(name,slug),constituencies(name,slug)"
+          : page === "counties"
+            ? "name,seo_title,seo_description"
+            : "name",
+    )
+    .eq("slug", slug);
+  if (guide || camp) query = query.eq("status", "published");
+  const [item, counts] = await Promise.all([
+    read(query.maybeSingle()),
+    section ? read(db.rpc("facet_counts")) : null,
+  ]);
+  if (!item) notFound();
+  const name = item.title || item.name;
+  const title =
+    item.seo_title ||
+    (section
+      ? page === "camping-types"
+        ? name + " in Kenya"
+        : "Camping in " +
+          name +
+          (page === "constituencies" ? " Constituency" : "")
+      : name);
+  return {
+    path,
+    name,
+    title,
+    item,
+    empty: section && !available(counts, page, slug),
+    description:
+      item.seo_description ||
+      item.excerpt ||
+      item.summary ||
+      title + ". Compare stays, check facilities and contact camps directly.",
+  };
+});
+export async function generateMetadata({ params, searchParams }) {
+  const [page, slug, extra] = (await params).route || [],
+    p = await searchParams;
+  if (extra || (page && !groups.slice(1).includes(page)))
     return {
-      title: "Track your stay",
+      title: labels[page] || "Camp Kenya",
       robots: { index: false, follow: false },
       referrer: "no-referrer",
     };
-  if (page === "trips")
-    return {
-      title: "Shared camping trip",
-      robots: { index: false, follow: false },
-      referrer: "no-referrer",
-    };
-  if (slug && page === "constituencies") {
-    const { data } = await db
-      .from("constituencies")
-      .select("name,counties(name)")
-      .eq("slug", slug)
-      .maybeSingle();
-    if (data) {
-      const { total } = await search({ constituency: slug }, 1);
-      return {
-        title: "Camping in " + data.name + " Constituency",
-        description:
-          "Explore campsites and outdoor stays in " +
-          data.name +
-          " Constituency, " +
-          data.counties.name +
-          " County.",
-        robots: total ? undefined : { index: false, follow: true },
-      };
-    }
-  }
-  if (slug && ["campsites", "guides", "counties"].includes(page)) {
-    const { data } = await db
-      .from(page === "guides" ? "articles" : page)
-      .select("seo_title,seo_description")
-      .eq("slug", slug)
-      .maybeSingle();
-    if (data)
-      return {
-        title: data.seo_title || slug.replaceAll("-", " "),
-        description: data.seo_description || undefined,
-      };
-  }
-  return page
-    ? {
-        title: slug
-          ? slug.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase())
-          : labels[page],
-        robots: ["account", "host", "saved", "reset", "map"].includes(page)
-          ? { index: false }
+  const info = await facts(page, slug),
+    base = origin(),
+    directory = (page === "campsites" && !slug) || (slug && sections[page]);
+  const offset =
+    directory &&
+    /^\d+$/.test(p.offset) &&
+    Number(p.offset) <= 100000 &&
+    Number(p.offset) % 12 === 0
+      ? Number(p.offset)
+      : 0;
+  const filtered =
+    (directory && Object.keys(filters(p)).length > 0) ||
+    (page === "guides" && !slug && Boolean(p.q)) ||
+    Boolean(p.offset && !offset && p.offset !== "0");
+  const beyond =
+    offset &&
+    (await search(slug ? { [sections[page][1]]: slug } : {}, 1, offset))
+      .total <= offset;
+  const title =
+    (info.title || info.name) + (offset ? " – Page " + (1 + offset / 12) : "");
+  return {
+    ...(page ? { title, description: info.description } : {}),
+    ...(base && page
+      ? {
+          openGraph: {
+            title,
+            description: info.description,
+            url: base + canonicalPath(info.path, offset),
+            images: ["/sunset.webp"],
+          },
+          twitter: {
+            card: "summary_large_image",
+            title,
+            description: info.description,
+            images: ["/sunset.webp"],
+          },
+        }
+      : {}),
+    robots: {
+      index: Boolean(base && !filtered && !info.empty && !beyond),
+      follow: true,
+    },
+    ...(base && !beyond && !info.empty && !filtered
+      ? { alternates: { canonical: base + canonicalPath(info.path, offset) } }
+      : {}),
+  };
+}
+async function Trail({ page, slug }) {
+  const { path, name, item, description, empty } = await facts(page, slug),
+    base = origin();
+  const links = [
+    ["Home", "/"],
+    ...(page ? [[labels[page], "/" + page]] : []),
+    ...(item?.counties
+      ? [[item.counties.name + " County", "/counties/" + item.counties.slug]]
+      : []),
+    ...(item?.constituencies
+      ? [
+          [
+            item.constituencies.name + " Constituency",
+            "/constituencies/" + item.constituencies.slug,
+          ],
+        ]
+      : []),
+    ...(slug ? [[name, path]] : []),
+  ];
+  const graph = [];
+  if (base && !empty) {
+    const url = base + path;
+    if (page)
+      graph.push({
+        "@type": "BreadcrumbList",
+        itemListElement: links.map(([label, href], i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: label,
+          item: base + href,
+        })),
+      });
+    if (!page)
+      graph.push(
+        {
+          "@type": "WebSite",
+          url,
+          name: "Camp Kenya",
+          publisher: { "@id": base + "/#organization" },
+        },
+        {
+          "@id": base + "/#organization",
+          "@type": "Organization",
+          name: "Camp Kenya",
+          url,
+          founder: {
+            "@type": "Person",
+            name: "Blaire Gedi",
+            sameAs: "https://x.com/BlaireGedi",
+          },
+        },
+      );
+    else if (page === "guides" && slug)
+      graph.push({
+        "@type": "Article",
+        headline: name,
+        url,
+        description,
+        datePublished: item.published_at,
+        dateModified: item.updated_at,
+        author: item.author_name
+          ? {
+              "@type": item.author_name.includes("Camp Kenya")
+                ? "Organization"
+                : "Person",
+              name: item.author_name,
+            }
           : undefined,
-      }
-    : {};
+        publisher: {
+          "@type": "Organization",
+          name: "Camp Kenya",
+          url: base + "/",
+        },
+      });
+    else if (page === "campsites" && slug)
+      graph.push({ "@type": "Campground", name, url, description });
+    else graph.push({ "@type": "CollectionPage", name, url, description });
+  }
+  return (
+    <>
+      {page && (
+        <div
+          role="navigation"
+          aria-label="Breadcrumb"
+          className="flex flex-wrap gap-2 px-[3%] pt-4 text-sm text-green-950"
+        >
+          {links.map(([label, href], i) => (
+            <span key={href}>
+              {i > 0 && " / "}
+              {i === links.length - 1 ? (
+                <span aria-current="page">{label}</span>
+              ) : (
+                <a className="underline" href={href}>
+                  {label}
+                </a>
+              )}
+            </span>
+          ))}
+        </div>
+      )}
+      {graph.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: jsonLd({
+              "@context": "https://schema.org",
+              "@graph": graph,
+            }),
+          }}
+        />
+      )}
+    </>
+  );
 }
 function Art({ c }) {
   return c.image?.url ? (
-    <div
-      className="art"
-      style={{ backgroundImage: 'url("' + encodeURI(c.image.url) + '")' }}
-    >
+    <div className="art">
+      <img
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover"
+        src={c.image.url}
+        alt={c.image.alt || (c.image.area ? "Area near " + c.name : c.name)}
+      />
       {c.image.area && <small>Area photo</small>}
     </div>
   ) : (
@@ -108,25 +304,17 @@ function Art({ c }) {
   );
 }
 function Cards({ items, p = {} }) {
+  const dates = new URLSearchParams(
+    Object.entries(p).filter(
+      ([k, v]) => ["guests", "checkin", "checkout"].includes(k) && v,
+    ),
+  ).toString();
   return (
     <div className="cards">
       {items.map((c) => (
         <article className="card" key={c.id}>
           <Save id={c.id} />
-          <a
-            href={
-              "/campsites/" +
-              c.slug +
-              "?" +
-              new URLSearchParams(
-                Object.fromEntries(
-                  Object.entries(p).filter(([k]) =>
-                    ["guests", "checkin", "checkout"].includes(k),
-                  ),
-                ),
-              )
-            }
-          >
+          <a href={"/campsites/" + c.slug + (dates ? "?" + dates : "")}>
             <Art c={c} />
             <b className="tag">
               {c.categories.find((t) =>
@@ -152,12 +340,12 @@ function Cards({ items, p = {} }) {
               <div className="row">
                 <span>
                   {c.google_rating
-                    ? "⭐ " + c.google_rating + " Google"
+                    ? <><Star size={16} fill="#ffc14c" /> {c.google_rating} Google</>
                     : c.price_from
                       ? "From KES " + c.price_from
                       : "Ask for rates"}
                 </span>
-                <span className="btn orange">View camp</span>
+                <span className="btn orange">View camp <ArrowRight size={15} /></span>
               </div>
             </div>
           </a>
@@ -196,11 +384,37 @@ function Chips() {
     </div>
   );
 }
+const topics = [
+  [
+    "camping-in-naivasha",
+    "camping-in-maasai-mara",
+    "best-camping-sites-in-kenya",
+    "best-time-to-go-camping-in-kenya",
+  ],
+  [
+    "camping-safety-tips",
+    "national-park-camping-permits",
+    "camping-checklist-kenya",
+    "beginners-guide-to-camping-in-kenya",
+  ],
+  [
+    "family-camping-in-kenya",
+    "camping-checklist-kenya",
+    "camping-sites-with-tents-provided",
+    "best-glamping-destinations-in-kenya",
+  ],
+  [
+    "how-much-does-camping-cost-in-kenya",
+    "affordable-camping-sites-near-nairobi",
+    "beginners-guide-to-camping-in-kenya",
+    "best-camping-sites-in-kenya",
+  ],
+];
 const guides = () =>
   read(
     db
       .from("articles")
-      .select("title,slug,excerpt")
+      .select("title,slug,excerpt,listing_filter")
       .eq("status", "published")
       .order("published_at", { ascending: false }),
   );
@@ -225,20 +439,9 @@ async function Home() {
   }
   return (
     <>
-      <section
-        className="hero"
-        style={
-          /^https:\/\//.test(home.banner_url)
-            ? {
-                backgroundImage:
-                  'linear-gradient(90deg,#25130875,transparent 65%),url("' +
-                  encodeURI(home.banner_url) +
-                  '")',
-              }
-            : undefined
-        }
-      >
+      <section className="hero">
         <div>
+          <span className="kicker"><Compass size={17}/> Camping in Kenya</span>
           <h1>
             {home.headline || "Find your wild in"}{" "}
             <em>{home.highlight || "Kenya"}</em>
@@ -248,6 +451,7 @@ async function Home() {
               "Discover campsites, glamping stays and outdoor escapes near you."}
           </p>
         </div>
+        <img className="landscape" fetchPriority="high" alt="" src={/^https:\/\//.test(home.banner_url) ? home.banner_url : "/sunset.webp"} />
       </section>
       <main className="home">
         <Finder p={{}} />
@@ -256,8 +460,8 @@ async function Home() {
           <section>
             <div className="row">
               <h2>
-                <Flame color="#d7571c" fill="#ffb64d" />
-                Explore Kenya’s camps
+                
+                Explore campsites
               </h2>
               <a href="/campsites">View all {data.total} →</a>
             </div>
@@ -322,7 +526,7 @@ async function Home() {
           </>
         )}
         <p>
-          {[contact.email, contact.phone, contact.address, contact.whatsapp]
+          {[contact.phone, contact.address, contact.whatsapp]
             .filter(Boolean)
             .join(" · ")}
         </p>
@@ -340,50 +544,61 @@ async function Detail({ slug, p }) {
       .maybeSingle(),
   );
   if (!c) notFound();
-  const [units, prices, photos, info, reviews] = await Promise.all([
-    read(
-      db
-        .from("accommodation_types")
-        .select("*")
-        .eq("campsite_id", c.id)
-        .order("sort"),
-    ),
-    read(
-      db
-        .from("campsite_prices")
-        .select("*")
-        .eq("campsite_id", c.id)
-        .order("sort"),
-    ),
-    read(
-      db
-        .from("campsite_images")
-        .select("*")
-        .eq("campsite_id", c.id)
-        .order("sort"),
-    ),
-    read(
-      db
-        .from("campsites")
-        .select(
-          "description,address,phone,public_email,website,whatsapp,rules,directions,cancellation_policy",
-        )
-        .eq("id", c.id)
-        .single(),
-    ),
-    read(
-      db
-        .from("reviews")
-        .select("rating,body,review_responses(body),review_images(id,url)")
-        .eq("campsite_id", c.id)
-        .eq("status", "approved"),
-    ),
-  ]);
+  const [benefits, videos, units, prices, photos, info, reviews] =
+    await Promise.all([
+      read(db.rpc("ck_benefits", { camp: c.id })),
+      read(
+        db
+          .from("ck_videos")
+          .select("video_id")
+          .eq("campsite_id", c.id)
+          .order("video_id"),
+      ),
+      read(
+        db
+          .from("accommodation_types")
+          .select("*")
+          .eq("campsite_id", c.id)
+          .order("sort"),
+      ),
+      read(
+        db
+          .from("campsite_prices")
+          .select("*")
+          .eq("campsite_id", c.id)
+          .order("sort"),
+      ),
+      read(
+        db
+          .from("campsite_images")
+          .select("*")
+          .eq("campsite_id", c.id)
+          .order("sort"),
+      ),
+      read(
+        db
+          .from("campsites")
+          .select(
+            "description,address,phone,public_email,website,whatsapp,rules,directions,cancellation_policy",
+          )
+          .eq("id", c.id)
+          .single(),
+      ),
+      read(
+        db
+          .from("reviews")
+          .select("rating,body,review_responses(body),review_images(id,url)")
+          .eq("campsite_id", c.id)
+          .eq("status", "approved"),
+      ),
+    ]);
   const wa = whatsappNumber(info.whatsapp, info.phone);
   return (
-    <main>
-      <a href="/campsites">← Explore campsites</a>
+    <main className="listing">
       {c.verified && <span className="verified">✓ Verified owner</span>}
+      {benefits?.slot && (
+        <span className="verified">Founding member #{benefits.slot}</span>
+      )}
       <h1 data-campsite={c.id}>{c.name}</h1>
       {c.county_slug && (
         <a href={"/counties/" + c.county_slug}>{c.county} County</a>
@@ -397,12 +612,22 @@ async function Detail({ slug, p }) {
       <div className="split">
         <section className="detail">
           <Art c={c} />
+          <div className="camp-shortcuts">
+            <a className="btn" href="#dates">Choose dates</a>
+            <a className="btn" href="#enquire">Contact camp</a>
+          </div>
           <div className="cards">
             {photos
+              .slice(0, benefits?.photos || 3)
               .filter((x) => x.url !== c.image?.url)
               .map((x) => (
                 <figure key={x.id}>
-                  <img src={x.url} alt={x.alt || c.name} />
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src={x.url}
+                    alt={x.alt || c.name}
+                  />
                   <figcaption>
                     {x.is_area_photo ? "Area photo · " : ""}
                     {x.credit}
@@ -410,6 +635,16 @@ async function Detail({ slug, p }) {
                 </figure>
               ))}
           </div>
+          {videos.slice(0, benefits?.videos || 0).map((v, i) => (
+            <iframe
+              className="w-full aspect-video rounded-xl my-4"
+              key={v.video_id}
+              loading="lazy"
+              allowFullScreen
+              title={c.name + " video " + (i + 1)}
+              src={"https://www.youtube-nocookie.com/embed/" + v.video_id}
+            />
+          ))}
           {units.map((u) => (
             <div className="panel" key={u.id}>
               <h3>{u.name}</h3>
@@ -425,16 +660,12 @@ async function Detail({ slug, p }) {
               {x.audience.replace("_", " ")} · {x.guest} {x.notes}
             </p>
           ))}
-          <h2>
-            {c.county} · {c.town || c.destination?.name}
-          </h2>
+          <h2>About this camp</h2>
           <p>{info.description || c.summary}</p>
           <p>{info.address}</p>
-          <p>
-            {[...c.categories, ...c.amenities, ...c.activities]
-              .map((x) => x.name)
-              .join(" • ")}
-          </p>
+          <ul className="camp-tags">
+            {[...new Set([...c.categories, ...c.amenities, ...c.activities].map(x => x.name))].map(name => <li key={name}>{name}</li>)}
+          </ul>
           <p>
             {c.price_from
               ? "From KES " + c.price_from + " / " + c.price_unit
@@ -443,7 +674,67 @@ async function Detail({ slug, p }) {
           <p>
             {info.rules} {info.cancellation_policy}
           </p>
-          <div className="flex flex-wrap gap-3">
+          {c.lat != null && (
+            <>
+              <MapView items={[c]} />
+              <a
+                href={
+                  "https://www.google.com/maps/dir/?api=1&destination=" +
+                  c.lat +
+                  "," +
+                  c.lng
+                }
+              >
+                Get directions →
+              </a>
+            </>
+          )}
+          <p>{info.directions}</p>
+          <h2>Reviews</h2>
+          {!reviews.length && <p>Be the first to review this camp.</p>}
+          {reviews.map((r, i) => (
+            <p key={i}>
+              {r.rating}/5 · {r.body}
+              {r.review_images?.map((x) =>
+                x.url.startsWith(
+                  endpoint + "/storage/v1/object/public/photos/",
+                ) ? (
+                  <img
+                    key={x.id}
+                    src={x.url}
+                    width="200"
+                    loading="lazy"
+                    alt={"Camper photo at " + c.name}
+                  />
+                ) : null,
+              )}
+              {r.review_responses?.body && (
+                <span className="block">
+                  Host reply · {r.review_responses.body}
+                </span>
+              )}
+            </p>
+          ))}
+          <details>
+            <summary>Write a review</summary>
+            <Submit kind="review" id={c.id} label="Submit review" />
+          </details>
+        </section>
+        <aside id="enquire">
+          <span className="kicker"><MapPin size={16}/>{c.town || c.county || "Kenya"}</span>
+          <h2>Request a stay</h2>
+          <p>
+            Requests need confirmation. Save your tracking link after
+            submitting. No payment is taken.
+          </p>
+          <details>
+            <summary>Ask a question</summary>
+            <Submit kind="inquiry" id={c.id} label="Send inquiry" />
+          </details>
+          <a className="btn" href="#dates">
+            Choose dates <ArrowRight size={18}/>
+          </a>
+          <div className="contact-buttons">
             {mailLink(info.public_email) && (
               <a
                 className="btn"
@@ -470,6 +761,7 @@ async function Detail({ slug, p }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
+                <img src="/brands/whatsapp.svg" width="20" height="20" alt="" />{" "}
                 WhatsApp +{wa}
               </a>
             )}
@@ -479,76 +771,27 @@ async function Detail({ slug, p }) {
               </a>
             )}
           </div>
-          {c.lat != null && (
-            <>
-              <MapView items={[c]} />
-              <a
-                href={
-                  "https://www.google.com/maps/dir/?api=1&destination=" +
-                  c.lat +
-                  "," +
-                  c.lng
-                }
-              >
-                Get directions →
-              </a>
-            </>
-          )}
-          <p>{info.directions}</p>
-          <h2>Reviews</h2>
-          {reviews.map((r, i) => (
-            <p key={i}>
-              {r.rating}/5 · {r.body}
-              {r.review_images?.map((x) =>
-                x.url.startsWith(
-                  process.env.NEXT_PUBLIC_SUPABASE_URL +
-                    "/storage/v1/object/public/photos/",
-                ) ? (
-                  <img
-                    key={x.id}
-                    src={x.url}
-                    width="200"
-                    loading="lazy"
-                    alt={"Camper photo at " + c.name}
-                  />
-                ) : null,
-              )}
-              {r.review_responses?.body && (
-                <span className="block">
-                  Host reply · {r.review_responses.body}
-                </span>
-              )}
-            </p>
-          ))}
-          <details>
-            <summary>Write a review</summary>
-            <Submit kind="review" id={c.id} label="Submit review" />
-          </details>
-        </section>
-        <aside>
           {!c.owner_id && <Claim id={c.id} />}
-          <h2>Request a stay</h2>
-          <p>
-            Requests need confirmation. Save your tracking link after
-            submitting. No payment is taken.
-          </p>
-          <details>
-            <summary>Ask a question</summary>
-            <Submit kind="inquiry" id={c.id} label="Send inquiry" />
-          </details>
-          <Submit
-            units={units}
-            kind="booking"
-            id={c.id}
-            p={p}
-            label="Send booking request"
-          />
         </aside>
       </div>
+      <StayCalendar
+        camp={{ id: c.id, name: c.name, county: c.county, image: c.image }}
+        units={units}
+        prices={prices}
+        p={p}
+      />
+      <CampLinks camp={c} />
     </main>
   );
 }
-async function Directory({ page, p, title, intro }) {
+async function Directory({
+  page,
+  p,
+  title,
+  intro,
+  fixed,
+  basePath = "/campsites",
+}) {
   const map = page === "map",
     offset = Math.max(0, Math.min(100000, parseInt(p.offset) || 0)),
     f = filters(p);
@@ -562,7 +805,13 @@ async function Directory({ page, p, title, intro }) {
       "amenities",
     ].map((t) => read(db.from(t).select("name,slug").order("name"))),
   ]);
-  const url = (n) => "?" + new URLSearchParams({ ...f, offset: n });
+  const url = (n) => {
+    const opts = { ...f };
+    if (fixed) delete opts[fixed];
+    if (n) opts.offset = n;
+    const q = new URLSearchParams(opts).toString();
+    return q ? "?" + q : basePath;
+  };
   return (
     <main>
       <h1>{title}</h1>
@@ -639,7 +888,12 @@ async function Directory({ page, p, title, intro }) {
       <div className="row">
         <h2 data-results={data.total}>{data.total} stays</h2>
         <Nearby />
-        <a href={(map ? "/campsites" : "/map") + url(0)}>
+        <a
+          href={
+            (map ? "/campsites" : "/map") +
+            (Object.keys(f).length ? "?" + new URLSearchParams(f) : "")
+          }
+        >
           {map ? "List" : "Map"} view
         </a>
       </div>
@@ -663,10 +917,21 @@ async function Directory({ page, p, title, intro }) {
           <a href={url(offset + 12)}>Next page →</a>
         )}
       </div>
+      {fixed && <AreaLinks path={basePath} />}
     </main>
   );
 }
-export default async function Page({ params, searchParams }) {
+export default async function Page(props) {
+  const [page, slug, extra] = (await props.params).route || [];
+  if (extra || (page && !groups.slice(1).includes(page))) return Content(props);
+  return (
+    <>
+      <Trail page={page} slug={slug} />
+      {await Content(props)}
+    </>
+  );
+}
+async function Content({ params, searchParams }) {
   const [page, slug, extra] = (await params).route || [],
     p = await searchParams;
   if (!page) return <Home />;
@@ -717,6 +982,9 @@ export default async function Page({ params, searchParams }) {
     if (slug) {
       const t = rows.find((x) => x.slug === slug);
       if (!t) notFound();
+      const localGuides = (await guides()).filter((g) =>
+        g.listing_filter?.[key]?.split?.(",").includes(slug),
+      );
       const children =
         key === "county"
           ? await read(
@@ -737,25 +1005,35 @@ export default async function Page({ params, searchParams }) {
                 : "Camping in " + t.name
           }
           intro={
-            key === "county" ? (
-              <>
-                {t.intro}
-                <span className="flex gap-3 flex-wrap my-4">
-                  {children.map((x) => (
-                    <a key={x.slug} href={"/constituencies/" + x.slug}>
-                      {x.name}
-                    </a>
-                  ))}
-                </span>
-              </>
-            ) : key === "constituency" ? (
-              <a href={"/counties/" + t.counties.slug}>
-                Browse all stays in {t.counties.name} County →
-              </a>
-            ) : (
-              t.intro
-            )
+            <>
+              {" "}
+              {key === "county" ? (
+                <>
+                  {t.intro}
+                  <span className="flex gap-3 flex-wrap my-4">
+                    {children.map((x) => (
+                      <a key={x.slug} href={"/constituencies/" + x.slug}>
+                        {x.name}
+                      </a>
+                    ))}
+                  </span>
+                </>
+              ) : key === "constituency" ? (
+                <a href={"/counties/" + t.counties.slug}>
+                  Browse all stays in {t.counties.name} County →
+                </a>
+              ) : (
+                t.intro
+              )}{" "}
+              {localGuides.map((g) => (
+                <a key={g.slug} className="guide" href={"/guides/" + g.slug}>
+                  {g.title}
+                </a>
+              ))}
+            </>
           }
+          fixed={key}
+          basePath={"/" + page + "/" + slug}
           p={{ ...p, [key]: slug }}
         />
       );
@@ -778,16 +1056,63 @@ export default async function Page({ params, searchParams }) {
       const a = await read(
         db
           .from("articles")
-          .select("title,body,excerpt,author_name,updated_at,listing_filter")
+          .select(
+            "title,body,excerpt,author_name,updated_at,listing_filter,image_url,image_alt",
+          )
           .eq("status", "published")
           .eq("slug", slug)
           .maybeSingle(),
       );
       if (!a) notFound();
+      const related = (await guides())
+        .filter(
+          (g) =>
+            g.slug !== slug &&
+            topics.some(
+              (group) => group.includes(slug) && group.includes(g.slug),
+            ),
+        )
+        .slice(0, 3);
+      const query = filters(a.listing_filter || {});
+      if (query.sort === "recommended") delete query.sort;
+      const dest =
+        query.destination && Object.keys(query).length === 1
+          ? await read(
+              db
+                .from("destinations")
+                .select("name,slug")
+                .eq("slug", query.destination)
+                .maybeSingle(),
+            )
+          : null;
+      const params = new URLSearchParams(query).toString();
+      const label = dest
+        ? "Campsites in " + dest.name
+        : {
+            "affordable-camping-sites-near-nairobi":
+              "Campsites within 100 km of Nairobi",
+            "family-camping-in-kenya": "Family camps, cabins and farm stays",
+            "national-park-camping-permits":
+              "National park and public campsites",
+            "best-glamping-destinations-in-kenya":
+              "Glamping and luxury camps in Kenya",
+            "beginners-guide-to-camping-in-kenya": "Campsites with toilets",
+            "how-much-does-camping-cost-in-kenya":
+              "Compare campsite prices in Kenya",
+            "camping-sites-with-tents-provided":
+              "Explore tented camps in Kenya",
+          }[slug] || "Browse campsites across Kenya";
       return (
         <main className="prose">
-          <a href="/guides">← All camping guides</a>
           <h1>{a.title}</h1>
+          {a.image_url && (
+            <img
+              loading="lazy"
+              decoding="async"
+              src={a.image_url}
+              alt={a.image_alt || ""}
+            />
+          )}
           <p>{a.excerpt}</p>
           <small>
             {a.author_name} ·{" "}
@@ -797,33 +1122,23 @@ export default async function Page({ params, searchParams }) {
               timeZone: "Africa/Nairobi",
             })}
           </small>
-          {a.body
-            .split("\n")
-            .map((l, i) =>
-              l.startsWith("#") ? (
-                <h2 key={i}>{l.replace(/^#+ /, "")}</h2>
-              ) : (
-                <p key={i}>{l}</p>
-              ),
-            )}
+          <GuideText article={a} slug={slug} />
           <a
             className="btn"
             href={
-              "/campsites?" +
-              new URLSearchParams(filters(a.listing_filter || {}))
+              dest
+                ? "/destinations/" + dest.slug
+                : "/campsites" + (params ? "?" + params : "")
             }
           >
-            Explore campsites →
+            {label} →
           </a>
-          <h2>More travel tips</h2>
-          {(await guides())
-            .filter((g) => g.slug !== slug)
-            .slice(0, 3)
-            .map((g) => (
-              <a className="guide" href={"/guides/" + g.slug} key={g.slug}>
-                {g.title} →
-              </a>
-            ))}
+          {related.length > 0 && <h2>Related camping guides</h2>}
+          {related.map((g) => (
+            <a className="guide" href={"/guides/" + g.slug} key={g.slug}>
+              {g.title} →
+            </a>
+          ))}
         </main>
       );
     }

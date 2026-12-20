@@ -1,4 +1,5 @@
 "use client";
+import { attribution } from "../lib/growth";
 import { Receipt } from "./tracking";
 import Workspace from "./workspace";
 import { useRouter } from "next/navigation";
@@ -200,16 +201,28 @@ const fields = {
   reset: ["password"],
   newsletter: ["email"],
 };
-export function Submit({ kind, id, p = {}, label, units = [] }) {
+export function Submit({
+  kind,
+  id,
+  p = {},
+  label,
+  units = [],
+  fixed,
+  onIssued,
+}) {
+  const locked = useRef(false),
+    submission = useRef(null);
   const [receipt, issued] = useState(null);
   const router = useRouter();
   const [msg, set] = useState(""),
     [busy, wait] = useState(false);
   async function submit(e) {
     e.preventDefault();
+    if (locked.current) return;
+    locked.current = true;
     const form = e.currentTarget,
-      v = Object.fromEntries(new FormData(form)),
-      mode = e.nativeEvent.submitter.value;
+      v = { ...Object.fromEntries(new FormData(form)), ...fixed },
+      mode = e.nativeEvent.submitter?.value;
     wait(true);
     set("");
     try {
@@ -248,9 +261,13 @@ export function Submit({ kind, id, p = {}, label, units = [] }) {
         if (v.check_out <= v.check_in)
           throw Error("Choose a later check-out date.");
         const result = await read(
-          db.rpc("submit_stay", { p: { ...v, campsite_id: id } }),
+          db.rpc("ck_request_once", {
+            request_id: (submission.current ??= crypto.randomUUID()),
+            p: { ...v, campsite_id: id, source: attribution() },
+          }),
         );
         issued(result);
+        onIssued?.();
         return;
       }
       const user_id = (await db.auth.getUser()).data.user?.id;
@@ -278,6 +295,7 @@ export function Submit({ kind, id, p = {}, label, units = [] }) {
           : err.message,
       );
     } finally {
+      locked.current = false;
       wait(false);
     }
   }
@@ -297,44 +315,48 @@ export function Submit({ kind, id, p = {}, label, units = [] }) {
           </select>
         </label>
       )}
-      {fields[kind].map((k) => (
-        <label key={k}>
-          {k.replaceAll("_", " ")}
-          {["body", "summary", "special_requests", "evidence"].includes(k) ? (
-            <textarea
-              name={k}
-              required={k !== "special_requests"}
-              minLength={kind === "review" ? 20 : 5}
-            />
-          ) : (
-            <input
-              name={k}
-              required={!["children"].includes(k)}
-              type={
-                k.includes("email")
-                  ? "email"
-                  : k === "password"
-                    ? "password"
-                    : k.startsWith("check_")
-                      ? "date"
-                      : ["adults", "children", "rating"].includes(k)
-                        ? "number"
-                        : "text"
-              }
-              min={k.startsWith("check_") ? today() : k === "children" ? 0 : 1}
-              max={k === "rating" ? 5 : undefined}
-              defaultValue={
-                {
-                  adults: p.guests || 2,
-                  children: 0,
-                  check_in: p.checkin,
-                  check_out: p.checkout,
-                }[k]
-              }
-            />
-          )}
-        </label>
-      ))}
+      {fields[kind]
+        .filter((k) => !fixed || !(k in fixed))
+        .map((k) => (
+          <label key={k}>
+            {k.replaceAll("_", " ")}
+            {["body", "summary", "special_requests", "evidence"].includes(k) ? (
+              <textarea
+                name={k}
+                required={k !== "special_requests"}
+                minLength={kind === "review" ? 20 : 5}
+              />
+            ) : (
+              <input
+                name={k}
+                required={!["children"].includes(k)}
+                type={
+                  k.includes("email")
+                    ? "email"
+                    : k === "password"
+                      ? "password"
+                      : k.startsWith("check_")
+                        ? "date"
+                        : ["adults", "children", "rating"].includes(k)
+                          ? "number"
+                          : "text"
+                }
+                min={
+                  k.startsWith("check_") ? today() : k === "children" ? 0 : 1
+                }
+                max={k === "rating" ? 5 : undefined}
+                defaultValue={
+                  {
+                    adults: p.guests || 2,
+                    children: 0,
+                    check_in: p.checkin,
+                    check_out: p.checkout,
+                  }[k]
+                }
+              />
+            )}
+          </label>
+        ))}
       <button disabled={busy}>{label}</button>
       {kind === "login" && (
         <>
