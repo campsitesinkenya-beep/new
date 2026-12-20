@@ -247,18 +247,6 @@ export default function StayCalendar({ camp, units, prices, p }) {
         )}
       </div>
       <aside className="stay-box stay-summary">
-        {camp.image?.url ? (
-          <img
-            loading="lazy"
-            decoding="async"
-            src={camp.image.url}
-            alt={camp.image.alt || camp.name}
-          />
-        ) : (
-          <div className="art pic0">
-            <small>Illustration</small>
-          </div>
-        )}
         <h2>{camp.name}</h2>
         <p>
           {camp.county} · {n} nights

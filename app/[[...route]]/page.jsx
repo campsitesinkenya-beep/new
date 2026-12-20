@@ -1,3 +1,22 @@
+import Essentials from "../essentials";
+import { MapView } from "../kenya-map";
+import Breadcrumbs from "../breadcrumbs";
+import { Gallery, ShareCamp, AvailabilityBar } from "../camp-media";
+import {
+  Kayak,
+  Waves,
+  WavesLadder,
+  Mountain,
+  Trees,
+  Tent,
+  Check,
+  Navigation,
+  CalendarDays,
+  MessageCircle,
+  Phone,
+  Mail,
+  Globe,
+} from "lucide-react";
 import { endpoint } from "../../lib/public-config";
 import StayCalendar from "../stay-calendar";
 import { CampLinks, AreaLinks, GuideText } from "../linked";
@@ -24,7 +43,7 @@ import {
   slugs,
   filters,
 } from "../../lib/data";
-import { Finder, MapView, Nearby, Save, Submit, Dashboard } from "../actions";
+import { Finder, Nearby, Save, Submit, Dashboard } from "../actions";
 import { MapPin, ArrowRight, Compass, Star } from "lucide-react";
 export const dynamic = "force-dynamic";
 const sections = {
@@ -251,26 +270,7 @@ async function Trail({ page, slug }) {
   }
   return (
     <>
-      {page && (
-        <div
-          role="navigation"
-          aria-label="Breadcrumb"
-          className="flex flex-wrap gap-2 px-[3%] pt-4 text-sm text-green-950"
-        >
-          {links.map(([label, href], i) => (
-            <span key={href}>
-              {i > 0 && " / "}
-              {i === links.length - 1 ? (
-                <span aria-current="page">{label}</span>
-              ) : (
-                <a className="underline" href={href}>
-                  {label}
-                </a>
-              )}
-            </span>
-          ))}
-        </div>
-      )}
+      {page && <Breadcrumbs links={links} />}
       {graph.length > 0 && (
         <script
           type="application/ld+json"
@@ -339,13 +339,19 @@ function Cards({ items, p = {} }) {
               </p>
               <div className="row">
                 <span>
-                  {c.google_rating
-                    ? <><Star size={16} fill="#ffc14c" /> {c.google_rating} Google</>
-                    : c.price_from
-                      ? "From KES " + c.price_from
-                      : "Ask for rates"}
+                  {c.google_rating ? (
+                    <>
+                      <Star size={16} fill="#ffc14c" /> {c.google_rating} Google
+                    </>
+                  ) : c.price_from ? (
+                    "From KES " + c.price_from
+                  ) : (
+                    "Ask for rates"
+                  )}
                 </span>
-                <span className="btn orange">View camp <ArrowRight size={15} /></span>
+                <span className="btn orange">
+                  View camp <ArrowRight size={15} />
+                </span>
               </div>
             </div>
           </a>
@@ -441,7 +447,9 @@ async function Home() {
     <>
       <section className="hero">
         <div>
-          <span className="kicker"><Compass size={17}/> Camping in Kenya</span>
+          <span className="kicker">
+            <Compass size={17} /> Camping in Kenya
+          </span>
           <h1>
             {home.headline || "Find your wild in"}{" "}
             <em>{home.highlight || "Kenya"}</em>
@@ -451,7 +459,16 @@ async function Home() {
               "Discover campsites, glamping stays and outdoor escapes near you."}
           </p>
         </div>
-        <img className="landscape" fetchPriority="high" alt="" src={/^https:\/\//.test(home.banner_url) ? home.banner_url : "/sunset.webp"} />
+        <img
+          className="landscape"
+          fetchPriority="high"
+          alt=""
+          src={
+            /^https:\/\//.test(home.banner_url)
+              ? home.banner_url
+              : "/sunset.webp"
+          }
+        />
       </section>
       <main className="home">
         <Finder p={{}} />
@@ -459,13 +476,11 @@ async function Home() {
         <div className="split">
           <section>
             <div className="row">
-              <h2>
-                
-                Explore campsites
-              </h2>
+              <h2>Explore campsites</h2>
               <a href="/campsites">View all {data.total} →</a>
             </div>
             <Cards items={featured} />
+            <Essentials />
           </section>
           <aside>
             <Groups />
@@ -593,185 +608,313 @@ async function Detail({ slug, p }) {
       ),
     ]);
   const wa = whatsappNumber(info.whatsapp, info.phone);
+  const isJangwani = slug === "jangwani-camp-sagana";
+  const images = photos
+    .filter((x) => x.url)
+    .map((x) => ({
+      url: x.url,
+      alt: x.alt,
+      credit: x.credit,
+      area: x.is_area_photo,
+    }));
+  if (c.image?.url && images[0]?.url !== c.image.url) images.unshift(c.image);
+  const gallery = images
+    .filter((x, i) => images.findIndex((y) => x.url === y.url) === i)
+    .slice(0, benefits?.photos || 3);
+  const located = c.lat != null && c.lng != null;
+  const highlights = [
+    ...new Set([...c.categories, ...c.activities].map((x) => x.name)),
+  ];
+  const description = info.description || c.summary;
+  const editorial =
+    isJangwani &&
+    !c.owner_id &&
+    description?.includes(
+      "This page was put together from public business information",
+    );
   return (
-    <main className="listing">
-      {c.verified && <span className="verified">✓ Verified owner</span>}
-      {benefits?.slot && (
-        <span className="verified">Founding member #{benefits.slot}</span>
+    <main className="camp-page">
+      <AvailabilityBar name={c.name} />
+      <div className="camp-title">
+        <div>
+          <h1 data-campsite={c.id}>{c.name}</h1>
+          <div className="camp-meta">
+            {c.google_rating > 0 && (
+              <span>
+                <Star size={16} fill="#ffb339" color="#bb6507" />{" "}
+                <b>{c.google_rating}</b> on Google
+              </span>
+            )}
+            {c.county_slug && (
+              <a href={"/counties/" + c.county_slug}>
+                <MapPin size={17} />
+                {c.county} County
+              </a>
+            )}
+            {c.constituency_slug && (
+              <a href={"/constituencies/" + c.constituency_slug}>
+                {c.constituency}
+              </a>
+            )}
+            {located && <a href="#location">Show map</a>}
+            {c.verified && <span className="verified">✓ Verified owner</span>}
+            {benefits?.slot && (
+              <span className="verified">Founding member #{benefits.slot}</span>
+            )}
+          </div>
+        </div>
+        <div className="camp-tools">
+          <ShareCamp />
+          <Save id={c.id} />
+        </div>
+      </div>
+      {gallery.length ? (
+        <Gallery photos={gallery} name={c.name} />
+      ) : (
+        <figure
+          className="camp-poster"
+          data-landscape={isJangwani ? "sagana" : artwork(c)}
+        >
+          <img
+            src={isJangwani ? "/sagana.webp" : "/camp-" + artwork(c) + ".webp"}
+            fetchPriority="high"
+            alt={
+              isJangwani
+                ? "Illustration of a tent and kayakers near waterfalls on the Sagana River"
+                : "Camping illustration"
+            }
+          />
+          <small>Artist’s illustration</small>
+        </figure>
       )}
-      <h1 data-campsite={c.id}>{c.name}</h1>
-      {c.county_slug && (
-        <a href={"/counties/" + c.county_slug}>{c.county} County</a>
-      )}{" "}
-      {c.constituency_slug && (
-        <a href={"/constituencies/" + c.constituency_slug}>
-          {" "}
-          / {c.constituency}
+      <div className="camp-mobile">
+        <a className="btn" href="#dates">
+          Check availability
         </a>
-      )}
-      <div className="split">
-        <section className="detail">
-          <Art c={c} />
-          <div className="camp-shortcuts">
-            <a className="btn" href="#dates">Choose dates</a>
-            <a className="btn" href="#enquire">Contact camp</a>
-          </div>
-          <div className="cards">
-            {photos
-              .slice(0, benefits?.photos || 3)
-              .filter((x) => x.url !== c.image?.url)
-              .map((x) => (
-                <figure key={x.id}>
-                  <img
-                    loading="lazy"
-                    decoding="async"
-                    src={x.url}
-                    alt={x.alt || c.name}
-                  />
-                  <figcaption>
-                    {x.is_area_photo ? "Area photo · " : ""}
-                    {x.credit}
-                  </figcaption>
-                </figure>
+        <a className="btn" href="#enquire">
+          Contact camp
+        </a>
+      </div>
+      <div className="camp-columns">
+        <article className="camp-story">
+          {highlights.length > 0 && (
+            <ul className="camp-facts">
+              {highlights.map((label) => {
+                const Icon = /kayak|canoe/i.test(label)
+                  ? Kayak
+                  : /river|lake|beach/i.test(label)
+                    ? Waves
+                    : /water|swim/i.test(label)
+                      ? WavesLadder
+                      : /hike|mountain/i.test(label)
+                        ? Mountain
+                        : /forest/i.test(label)
+                          ? Trees
+                          : Tent;
+                return (
+                  <li key={label}>
+                    <Icon size={23} />
+                    {label}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+          <section>
+            <h2>About this camp</h2>
+            {editorial ? (
+              <>
+                <p>
+                  Pitch your tent beside the Sagana River in Murang’a County.
+                  Four waterfalls face the camp, and the river draws paddlers
+                  for kayaking and white-water rafting.
+                </p>
+                <p>
+                  For a quieter afternoon, ask the team about a nature walk or
+                  archery. Check which activities are included in your stay and
+                  whether you need to bring your own tent.
+                </p>
+                <small>
+                  Based on the{" "}
+                  <a href="https://jangwani.co.ke/web/service/camping/">
+                    camp’s website
+                  </a>
+                  . The owner has yet to confirm this listing.
+                </small>
+              </>
+            ) : (
+              <p>{description}</p>
+            )}
+            {c.amenities.length > 0 && (
+              <>
+                <h3>Facilities</h3>
+                <ul className="camp-facilities">
+                  {c.amenities.map((x) => (
+                    <li key={x.name}>
+                      <Check size={18} />
+                      {x.name}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {videos.slice(0, benefits?.videos || 0).map((v) => (
+              <iframe
+                key={v.video_id}
+                title={c.name + " video"}
+                className="w-full aspect-video rounded-xl my-4"
+                loading="lazy"
+                allowFullScreen
+                src={"https://www.youtube-nocookie.com/embed/" + v.video_id}
+              />
+            ))}
+          </section>
+          {(units.length > 0 || prices.length > 0) && (
+            <section>
+              <h2>Stay options & rates</h2>
+              {units.map((u) => (
+                <div key={u.id}>
+                  <h3>{u.name}</h3>
+                  <p>{u.description}</p>
+                  {u.capacity && <p>Up to {u.capacity} guests per unit</p>}
+                  {u.tent_provided && <p>Tent provided</p>}
+                </div>
               ))}
-          </div>
-          {videos.slice(0, benefits?.videos || 0).map((v, i) => (
-            <iframe
-              className="w-full aspect-video rounded-xl my-4"
-              key={v.video_id}
-              loading="lazy"
-              allowFullScreen
-              title={c.name + " video " + (i + 1)}
-              src={"https://www.youtube-nocookie.com/embed/" + v.video_id}
-            />
-          ))}
-          {units.map((u) => (
-            <div className="panel" key={u.id}>
-              <h3>{u.name}</h3>
-              <p>{u.description}</p>
-              {u.capacity && <p>Up to {u.capacity} guests per unit</p>}
-              {u.tent_provided && <p>Tent provided</p>}
-            </div>
-          ))}
-          {prices.map((x) => (
-            <p key={x.id}>
-              {units.find((u) => u.id === x.accommodation_type_id)?.name}{" "}
-              {x.label} · {x.currency} {x.amount} per {x.unit} ·{" "}
-              {x.audience.replace("_", " ")} · {x.guest} {x.notes}
-            </p>
-          ))}
-          <h2>About this camp</h2>
-          <p>{info.description || c.summary}</p>
-          <p>{info.address}</p>
-          <ul className="camp-tags">
-            {[...new Set([...c.categories, ...c.amenities, ...c.activities].map(x => x.name))].map(name => <li key={name}>{name}</li>)}
-          </ul>
+              {prices.map((x) => (
+                <p key={x.id}>
+                  {units.find((u) => u.id === x.accommodation_type_id)?.name}{" "}
+                  {x.label} ·{" "}
+                  <b>
+                    {x.currency} {x.amount}
+                  </b>{" "}
+                  per {x.unit} · {x.audience.replace("_", " ")} · {x.guest}{" "}
+                  {x.notes}
+                </p>
+              ))}
+            </section>
+          )}
+          {(info.rules || info.cancellation_policy) && (
+            <section>
+              <h2>Before you go</h2>
+              <p>{info.rules}</p>
+              <p>{info.cancellation_policy}</p>
+            </section>
+          )}
+          {(located || info.address || info.directions) && (
+            <section id="location">
+              <h2>Getting there</h2>
+              <p>{info.address}</p>
+              <p>{info.directions}</p>
+              {located && (
+                <>
+                  <div className="camp-map">
+                    <MapView items={[c]} />
+                  </div>
+                  <a
+                    className="camp-directions"
+                    href={
+                      "https://www.google.com/maps/dir/?api=1&destination=" +
+                      c.lat +
+                      "," +
+                      c.lng
+                    }
+                  >
+                    <Navigation size={17} /> Get directions
+                  </a>
+                </>
+              )}
+            </section>
+          )}
+          <section id="reviews">
+            <h2>
+              Camper reviews {reviews.length > 0 && "(" + reviews.length + ")"}
+            </h2>
+            {!reviews.length && <p>Stayed here? Share the first review.</p>}
+            {reviews.map((r, i) => (
+              <p key={i}>
+                {r.rating}/5 · {r.body}
+                {r.review_images?.map((x) =>
+                  x.url.startsWith(
+                    endpoint + "/storage/v1/object/public/photos/",
+                  ) ? (
+                    <img
+                      key={x.id}
+                      src={x.url}
+                      width="200"
+                      loading="lazy"
+                      alt={"Camper photo at " + c.name}
+                    />
+                  ) : null,
+                )}
+                {r.review_responses?.body && (
+                  <span className="block">
+                    Host reply · {r.review_responses.body}
+                  </span>
+                )}
+              </p>
+            ))}
+            <details>
+              <summary>Write a review</summary>
+              <Submit kind="review" id={c.id} label="Submit review" />
+            </details>
+          </section>
+        </article>
+        <aside id="enquire" className="camp-book">
+          <h2>
+            {c.price_from
+              ? "From KSh " + Number(c.price_from).toLocaleString("en-KE")
+              : "Plan your stay"}
+          </h2>
           <p>
             {c.price_from
-              ? "From KES " + c.price_from + " / " + c.price_unit
-              : "Contact the camp for current rates."}
+              ? c.price_unit && "Per " + c.price_unit
+              : "Ask the camp for current rates."}
           </p>
-          <p>
-            {info.rules} {info.cancellation_policy}
-          </p>
-          {c.lat != null && (
-            <>
-              <MapView items={[c]} />
-              <a
-                href={
-                  "https://www.google.com/maps/dir/?api=1&destination=" +
-                  c.lat +
-                  "," +
-                  c.lng
-                }
-              >
-                Get directions →
-              </a>
-            </>
-          )}
-          <p>{info.directions}</p>
-          <h2>Reviews</h2>
-          {!reviews.length && <p>Be the first to review this camp.</p>}
-          {reviews.map((r, i) => (
-            <p key={i}>
-              {r.rating}/5 · {r.body}
-              {r.review_images?.map((x) =>
-                x.url.startsWith(
-                  endpoint + "/storage/v1/object/public/photos/",
-                ) ? (
-                  <img
-                    key={x.id}
-                    src={x.url}
-                    width="200"
-                    loading="lazy"
-                    alt={"Camper photo at " + c.name}
-                  />
-                ) : null,
-              )}
-              {r.review_responses?.body && (
-                <span className="block">
-                  Host reply · {r.review_responses.body}
-                </span>
-              )}
-            </p>
-          ))}
-          <details>
-            <summary>Write a review</summary>
-            <Submit kind="review" id={c.id} label="Submit review" />
-          </details>
-        </section>
-        <aside id="enquire">
-          <span className="kicker"><MapPin size={16}/>{c.town || c.county || "Kenya"}</span>
-          <h2>Request a stay</h2>
-          <p>
-            Requests need confirmation. Save your tracking link after
-            submitting. No payment is taken.
-          </p>
-          <details>
-            <summary>Ask a question</summary>
-            <Submit kind="inquiry" id={c.id} label="Send inquiry" />
-          </details>
-          <a className="btn" href="#dates">
-            Choose dates <ArrowRight size={18}/>
+          <a className="btn camp-choose" href="#dates">
+            <CalendarDays size={19} />
+            Check availability
+            <ArrowRight size={18} />
           </a>
-          <div className="contact-buttons">
-            {mailLink(info.public_email) && (
-              <a
-                className="btn"
-                data-event="email_click"
-                href={mailLink(info.public_email)}
-              >
-                Email campsite
-              </a>
-            )}
-            {info.phone && (
-              <a
-                className="btn"
-                data-event="phone_click"
-                href={"tel:" + info.phone}
-              >
-                Call {info.phone}
-              </a>
-            )}
+          <small>No payment now. The camp confirms your stay.</small>
+          <div className="camp-contact">
             {wa && (
               <a
-                className="btn"
                 data-event="whatsapp_click"
                 href={"https://wa.me/" + wa}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <img src="/brands/whatsapp.svg" width="20" height="20" alt="" />{" "}
-                WhatsApp +{wa}
+                <MessageCircle size={18} />
+                WhatsApp
+              </a>
+            )}
+            {info.phone && (
+              <a
+                data-event="phone_click"
+                title={info.phone}
+                href={"tel:" + info.phone}
+              >
+                <Phone size={17} />
+                Call camp
+              </a>
+            )}
+            {mailLink(info.public_email) && (
+              <a data-event="email_click" href={mailLink(info.public_email)}>
+                <Mail size={18} />
+                Email
               </a>
             )}
             {/^https?:\/\//i.test(info.website) && (
-              <a className="btn" data-event="website_click" href={info.website}>
+              <a data-event="website_click" href={info.website}>
+                <Globe size={17} />
                 Website
               </a>
             )}
           </div>
-          {!c.owner_id && <Claim id={c.id} />}
+          <details>
+            <summary>Ask a question</summary>
+            <Submit kind="inquiry" id={c.id} label="Send inquiry" />
+          </details>
         </aside>
       </div>
       <StayCalendar
@@ -780,6 +923,12 @@ async function Detail({ slug, p }) {
         prices={prices}
         p={p}
       />
+      {!c.owner_id && (
+        <div className="camp-claim">
+          <b>Manage this campsite?</b>
+          <Claim id={c.id} />
+        </div>
+      )}
       <CampLinks camp={c} />
     </main>
   );
@@ -803,7 +952,14 @@ async function Directory({
       "camping_categories",
       "activities",
       "amenities",
-    ].map((t) => read(db.from(t).select("name,slug").order("name"))),
+    ].map((t) =>
+      read(
+        db
+          .from(t)
+          .select(t === "counties" ? "id,name,slug" : "name,slug")
+          .order("name"),
+      ),
+    ),
   ]);
   const url = (n) => {
     const opts = { ...f };
@@ -883,7 +1039,7 @@ async function Directory({
           </label>
         ))}
         <button>Apply</button>
-        <a href="/campsites">Clear</a>
+        <a href={map ? "/map" : "/campsites"}>Clear</a>
       </form>
       <div className="row">
         <h2 data-results={data.total}>{data.total} stays</h2>
@@ -902,7 +1058,9 @@ async function Directory({
           Known blocked dates are excluded. Confirm availability with the owner.
         </p>
       )}
-      {map && <MapView items={data.items} />}
+      {map && (
+        <MapView items={data.items} counties={lists[0]} county={f.county} />
+      )}
       <Cards items={map ? data.items.slice(0, 12) : data.items} p={p} />
       {!data.total && (
         <p>

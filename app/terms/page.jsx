@@ -1,3 +1,4 @@
+import Breadcrumbs from "../breadcrumbs";
 export const metadata = {
   title: "Terms of use",
   description:
@@ -6,6 +7,7 @@ export const metadata = {
 export default function Terms() {
   return (
     <main className="prose">
+      <Breadcrumbs title="Terms of use" path="/terms" />
       <h1>Terms of use</h1>
       <p>Camp Kenya · 20 December 2026</p>
       <h2>Booking requests</h2>
