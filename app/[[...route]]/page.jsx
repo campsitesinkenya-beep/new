@@ -25,7 +25,7 @@ import {
   filters,
 } from "../../lib/data";
 import { Finder, MapView, Nearby, Save, Submit, Dashboard } from "../actions";
-import { MapPin, ArrowRight, Flame } from "lucide-react";
+import { MapPin, ArrowRight, Compass, Star } from "lucide-react";
 export const dynamic = "force-dynamic";
 const sections = {
   "camping-types": ["camping_categories", "type"],
@@ -340,12 +340,12 @@ function Cards({ items, p = {} }) {
               <div className="row">
                 <span>
                   {c.google_rating
-                    ? "⭐ " + c.google_rating + " Google"
+                    ? <><Star size={16} fill="#ffc14c" /> {c.google_rating} Google</>
                     : c.price_from
                       ? "From KES " + c.price_from
                       : "Ask for rates"}
                 </span>
-                <span className="btn orange">View camp</span>
+                <span className="btn orange">View camp <ArrowRight size={15} /></span>
               </div>
             </div>
           </a>
@@ -439,20 +439,9 @@ async function Home() {
   }
   return (
     <>
-      <section
-        className="hero"
-        style={
-          /^https:\/\//.test(home.banner_url)
-            ? {
-                backgroundImage:
-                  'linear-gradient(90deg,#25130875,transparent 65%),url("' +
-                  encodeURI(home.banner_url) +
-                  '")',
-              }
-            : undefined
-        }
-      >
+      <section className="hero">
         <div>
+          <span className="kicker"><Compass size={17}/> Camping in Kenya</span>
           <h1>
             {home.headline || "Find your wild in"}{" "}
             <em>{home.highlight || "Kenya"}</em>
@@ -462,6 +451,7 @@ async function Home() {
               "Discover campsites, glamping stays and outdoor escapes near you."}
           </p>
         </div>
+        <img className="landscape" fetchPriority="high" alt="" src={/^https:\/\//.test(home.banner_url) ? home.banner_url : "/sunset.webp"} />
       </section>
       <main className="home">
         <Finder p={{}} />
@@ -470,8 +460,8 @@ async function Home() {
           <section>
             <div className="row">
               <h2>
-                <Flame color="#d7571c" fill="#ffb64d" />
-                Explore Kenya’s camps
+                
+                Explore campsites
               </h2>
               <a href="/campsites">View all {data.total} →</a>
             </div>
@@ -604,7 +594,7 @@ async function Detail({ slug, p }) {
     ]);
   const wa = whatsappNumber(info.whatsapp, info.phone);
   return (
-    <main>
+    <main className="listing">
       {c.verified && <span className="verified">✓ Verified owner</span>}
       {benefits?.slot && (
         <span className="verified">Founding member #{benefits.slot}</span>
@@ -666,16 +656,12 @@ async function Detail({ slug, p }) {
               {x.audience.replace("_", " ")} · {x.guest} {x.notes}
             </p>
           ))}
-          <h2>
-            {c.county} · {c.town || c.destination?.name}
-          </h2>
+          <h2>About this camp</h2>
           <p>{info.description || c.summary}</p>
           <p>{info.address}</p>
-          <p>
-            {[...c.categories, ...c.amenities, ...c.activities]
-              .map((x) => x.name)
-              .join(" • ")}
-          </p>
+          <ul className="camp-tags">
+            {[...new Set([...c.categories, ...c.amenities, ...c.activities].map(x => x.name))].map(name => <li key={name}>{name}</li>)}
+          </ul>
           <p>
             {c.price_from
               ? "From KES " + c.price_from + " / " + c.price_unit
@@ -684,7 +670,67 @@ async function Detail({ slug, p }) {
           <p>
             {info.rules} {info.cancellation_policy}
           </p>
-          <div className="flex flex-wrap gap-3">
+          {c.lat != null && (
+            <>
+              <MapView items={[c]} />
+              <a
+                href={
+                  "https://www.google.com/maps/dir/?api=1&destination=" +
+                  c.lat +
+                  "," +
+                  c.lng
+                }
+              >
+                Get directions →
+              </a>
+            </>
+          )}
+          <p>{info.directions}</p>
+          <h2>Reviews</h2>
+          {!reviews.length && <p>Be the first to review this camp.</p>}
+          {reviews.map((r, i) => (
+            <p key={i}>
+              {r.rating}/5 · {r.body}
+              {r.review_images?.map((x) =>
+                x.url.startsWith(
+                  endpoint + "/storage/v1/object/public/photos/",
+                ) ? (
+                  <img
+                    key={x.id}
+                    src={x.url}
+                    width="200"
+                    loading="lazy"
+                    alt={"Camper photo at " + c.name}
+                  />
+                ) : null,
+              )}
+              {r.review_responses?.body && (
+                <span className="block">
+                  Host reply · {r.review_responses.body}
+                </span>
+              )}
+            </p>
+          ))}
+          <details>
+            <summary>Write a review</summary>
+            <Submit kind="review" id={c.id} label="Submit review" />
+          </details>
+        </section>
+        <aside>
+          <span className="kicker"><MapPin size={16}/>{c.town || c.county || "Kenya"}</span>
+          <h2>Request a stay</h2>
+          <p>
+            Requests need confirmation. Save your tracking link after
+            submitting. No payment is taken.
+          </p>
+          <details>
+            <summary>Ask a question</summary>
+            <Submit kind="inquiry" id={c.id} label="Send inquiry" />
+          </details>
+          <a className="btn" href="#dates">
+            Choose dates <ArrowRight size={18}/>
+          </a>
+          <div className="contact-buttons">
             {mailLink(info.public_email) && (
               <a
                 className="btn"
@@ -721,65 +767,7 @@ async function Detail({ slug, p }) {
               </a>
             )}
           </div>
-          {c.lat != null && (
-            <>
-              <MapView items={[c]} />
-              <a
-                href={
-                  "https://www.google.com/maps/dir/?api=1&destination=" +
-                  c.lat +
-                  "," +
-                  c.lng
-                }
-              >
-                Get directions →
-              </a>
-            </>
-          )}
-          <p>{info.directions}</p>
-          <h2>Reviews</h2>
-          {reviews.map((r, i) => (
-            <p key={i}>
-              {r.rating}/5 · {r.body}
-              {r.review_images?.map((x) =>
-                x.url.startsWith(
-                  endpoint + "/storage/v1/object/public/photos/",
-                ) ? (
-                  <img
-                    key={x.id}
-                    src={x.url}
-                    width="200"
-                    loading="lazy"
-                    alt={"Camper photo at " + c.name}
-                  />
-                ) : null,
-              )}
-              {r.review_responses?.body && (
-                <span className="block">
-                  Host reply · {r.review_responses.body}
-                </span>
-              )}
-            </p>
-          ))}
-          <details>
-            <summary>Write a review</summary>
-            <Submit kind="review" id={c.id} label="Submit review" />
-          </details>
-        </section>
-        <aside>
           {!c.owner_id && <Claim id={c.id} />}
-          <h2>Request a stay</h2>
-          <p>
-            Requests need confirmation. Save your tracking link after
-            submitting. No payment is taken.
-          </p>
-          <details>
-            <summary>Ask a question</summary>
-            <Submit kind="inquiry" id={c.id} label="Send inquiry" />
-          </details>
-          <a className="btn" href="#dates">
-            Choose dates
-          </a>
         </aside>
       </div>
       <StayCalendar

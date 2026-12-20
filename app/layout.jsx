@@ -30,7 +30,7 @@ async function Contact() {
 }
 import Visits from "./visits";
 import "@fontsource-variable/inter/index.css";
-import "@fontsource-variable/plus-jakarta-sans/index.css";
+import "@fontsource-variable/bricolage-grotesque/index.css";
 import "leaflet/dist/leaflet.css";
 import "./style.css";
 import { Account } from "./actions";
@@ -59,7 +59,7 @@ export default function Layout({ children }) {
         <header>
           <a href="/" className="brand">
             <img width="51" height="51" src="/SVG/camp-kenya.svg" alt="" />
-            Camp Kenya
+            <span>Camp <strong style={{color:"var(--orange)"}}>Kenya</strong></span>
           </a>
           <nav>
             {[

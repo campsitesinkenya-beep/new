@@ -581,3 +581,106 @@ svg.lucide {stroke-width:2.65}
 .stay-calendar aside.stay-summary{display:block}
 .stay-summary .btn{margin-block:16px}
 .ck-tiers .stay-box>p{margin-block:14px}
+
+/* Camp Kenya public directory */
+:root {
+  --ink:#1c1924;
+  --paper:#fffdf7;
+  --edge:#cec5b5;
+  --display:"Bricolage Grotesque Variable",sans-serif;
+}
+body {
+  background: radial-gradient(#dcd5c6 0.85px,transparent 1px) center/22px 22px,#f5f0e6;
+  color:var(--ink);
+}
+h1,h2,h3,.brand,header,button,.btn,.chips,.finder,.kicker {
+  font-family:var(--display);
+}
+h1,h2,h3,.brand {font-weight:800;letter-spacing:-.045em}
+h1 {line-height:1.05}
+header {background:#f9f5ed;border-bottom:1px solid var(--edge);padding:12px max(4%,(100% - 1240px)/2)}
+header nav a {border-radius:9px}
+header a {color:var(--ink)}
+header nav svg {color:var(--forest)}
+header nav a:hover svg {color:inherit}
+main,.hero {width:92%;max-width:1240px}
+.btn,button:not(.heart,.stay-calendar button,[aria-pressed],.leaflet-control button) {
+  border:1.5px solid var(--ink);
+  box-shadow:0 3px 0 var(--ink);
+  border-radius:10px;
+  transition:transform .15s,box-shadow .15s;
+}
+.btn:active,button:active:not(.heart) {transform:translateY(2px);box-shadow:none}
+:focus-visible {outline:3px solid #da691e;outline-offset:3px}
+.hero {
+  margin:38px auto 24px;height:auto;background:none;padding:0;
+  display:grid;grid-template-columns:42fr 58fr;gap:4%;
+}
+.landscape {width:100%;height:clamp(275px,24vw,342px);object-fit:cover;object-position:68% center;border:1.5px solid var(--ink);border-radius:22px;box-shadow:0 4px var(--ink)}
+.kicker {display:flex;gap:7px;align-items:center;font-size:13px;font-weight:750;color:var(--forest);letter-spacing:.08em;text-transform:uppercase}
+.hero h1 {font:800 clamp(48px,5.65vw,82px)/.98 var(--display);letter-spacing:-.065em;text-shadow:none;color:var(--ink);margin:14px 0 20px;text-wrap:balance}
+.hero em {font-style:normal;color:var(--forest);background:linear-gradient(transparent 78%,#ffb76a 78% 90%,transparent 90%)}
+.hero p {background:none;color:#48463e;font-size:clamp(16px,1.3vw,19px);font-weight:450;max-width:430px;padding:0;margin:0}
+.home {margin-top:0}
+.finder {border:1px solid var(--ink);border-radius:16px;box-shadow:0 4px var(--ink);background:var(--paper);width:100%;justify-content:space-between;padding:18px;margin:26px auto}
+.finder label {flex:1;min-width:0;gap:8px;font-size:15px;padding:0 8px}
+.finder label:first-child {flex:1.4}
+.finder label:last-of-type {flex:.7;border:0}
+.finder span,.finder input {min-width:0}
+.finder svg {flex-shrink:0}
+.chips {display:grid;grid-template-columns:repeat(8,1fr);gap:12px;overflow:visible;padding:0;margin-bottom:22px}
+.chips a {background:var(--paper);box-shadow:0 4px var(--edge);border:1px solid var(--edge);border-radius:14px;flex-direction:column;align-items:start;white-space:normal;padding:15px 12px;font-size:15px;color:var(--ink);line-height:1.2}
+.chips img {background:#e2efdf;border-radius:9px;padding:6px;width:39px;height:39px}
+.chips a:hover,.card:hover {background:#f6fbe9;box-shadow:0 4px var(--ink);border-color:var(--ink)}
+.home>.split {display:block}
+.home>.split>aside {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));margin-top:30px}
+.home h2 {font-size:clamp(26px,3vw,40px)}
+.cards {gap:22px}
+.card,.panel,.listing .detail,.listing .split>aside {border:1px solid var(--edge);background:var(--paper);border-radius:17px;box-shadow:0 3px #ded6c6}
+.card>a,.copy {display:flex;flex-direction:column}
+.card>a {height:100%}
+.card .art {aspect-ratio:1.78;overflow:hidden}
+.copy {flex:1;padding:18px 19px 20px;color:var(--ink);font-size:14px}
+.copy h3 {font-size:22px;margin-bottom:6px}
+.copy p {margin:3px 0;font-weight:400;color:#56534a}
+.copy .row {margin:auto 0 0;border-top:1px solid #e3dacb;padding-top:14px}
+.copy p:last-of-type {padding-bottom:15px}
+.copy .row span {display:inline-flex;align-items:center;gap:6px}
+.copy .btn {padding:8px 12px;font-size:14px}
+.tag,.heart {background:var(--paper);border:1px solid var(--edge);border-radius:10px}
+.listing .split {margin:24px auto 32px;align-items:start}
+.listing .detail,.listing .split>aside {padding:24px;min-width:0}
+.listing .detail {font-size:16px;line-height:1.7}
+.listing .detail>.art {border-radius:12px;overflow:hidden;aspect-ratio:2}
+.detail figure img {border-radius:10px;aspect-ratio:1.5;object-fit:cover;width:100%}
+.detail .cards:not(:empty) {margin-top:16px}
+.listing .split>aside {gap:13px}
+.listing aside :is(h2,p,details) {margin:0;padding:0}
+.listing aside .btn {width:100%;overflow-wrap:anywhere}
+.contact-buttons {display:grid;gap:12px;margin:12px 0 6px}
+.contact-buttons .btn {background:white;color:var(--forest)}
+.contact-buttons .btn:hover {background:#e4f1db}
+.camp-tags {display:flex;flex-wrap:wrap;gap:7px;margin:20px 0}
+.camp-tags li {color:var(--forest);background:#e4efdb;border-radius:8px;padding:5px 11px;font-size:14px}
+@media(max-width:1050px){
+ .chips {grid-template-columns:repeat(4,1fr)}
+ .finder {display:grid;grid-template-columns:repeat(4,1fr)}
+ .finder button {grid-column:1/-1;width:100%}
+}
+@media(max-width:700px){
+ header {padding:9px 3%}
+ .hero {display:flex;flex-direction:column;gap:19px;margin:25px auto 18px}
+ .hero h1 {font-size:clamp(40px,11vw,58px);margin:9px 0 13px}
+ .hero p {font-size:15px}
+ .landscape {height:48vw;border-radius:15px}
+ .finder {grid-template-columns:repeat(2,minmax(0,1fr));margin:20px auto;padding:13px;gap:13px 6px}
+ .finder label {font-size:14px;padding:0}
+ .finder input {font-size:16px}
+ .chips {gap:10px 6px}
+ .chips a {padding:9px 3px;align-items:center;text-align:center;font-size:12px;height:100%}
+ .chips img {width:33px;height:33px}
+ .home h2 {font-size:23px}
+ .listing .detail,.listing .split>aside {padding:15px}
+ .listing .split {display:flex;flex-direction:column}
+ .listing .split>aside,.listing .detail {width:100%}
+}
