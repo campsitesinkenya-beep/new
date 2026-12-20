@@ -1,3 +1,11 @@
+import { cache } from "react";
+import {
+  groups,
+  origin,
+  available,
+  canonicalPath,
+  jsonLd,
+} from "../../lib/seo";
 import Groups from "../groups";
 import { mailLink } from "../../lib/directory";
 import { Claim } from "../actions";
@@ -36,62 +44,216 @@ const labels = {
   counties: "Counties",
   constituencies: "Constituencies",
 };
-export async function generateMetadata({ params }) {
-  const [page, slug] = (await params).route || [];
-  if (page === "track")
+const facts = cache(async (page, slug) => {
+  const path = page
+    ? "/" + page + (slug ? "/" + encodeURIComponent(slug) : "")
+    : "/";
+  const basic = {
+    path,
+    name: labels[page] || "Camp Kenya",
+    description: {
+      campsites:
+        "Compare Kenyan campsites by location, price, facilities and dates. Contact each camp directly.",
+      guides:
+        "Plan a camping trip in Kenya with practical guides to costs, packing, safety and destinations.",
+      counties:
+        "Browse Kenya’s counties to find campsites and explore nearby constituencies.",
+      constituencies:
+        "Find a constituency in Kenya and check its campsite listings or browse the wider county.",
+      destinations:
+        "Explore Kenyan camping destinations and compare nearby campsites.",
+      "camping-types":
+        "Compare camping styles in Kenya, from lakeside stays to safari tents and glamping.",
+    }[page],
+  };
+  if (!slug) return basic;
+  const section = sections[page],
+    guide = page === "guides",
+    camp = page === "campsites";
+  if (!section && !guide && !camp) return basic;
+  let query = db
+    .from(guide ? "articles" : camp ? "campsites" : section[0])
+    .select(
+      guide
+        ? "title,excerpt,seo_title,seo_description,author_name,published_at,updated_at"
+        : camp
+          ? "name,summary,seo_title,seo_description"
+          : page === "counties"
+            ? "name,seo_title,seo_description"
+            : "name",
+    )
+    .eq("slug", slug);
+  if (guide || camp) query = query.eq("status", "published");
+  const [item, counts] = await Promise.all([
+    read(query.maybeSingle()),
+    section ? read(db.rpc("facet_counts")) : null,
+  ]);
+  if (!item) notFound();
+  const name = item.title || item.name;
+  const title =
+    item.seo_title ||
+    (section
+      ? page === "camping-types"
+        ? name + " in Kenya"
+        : "Camping in " +
+          name +
+          (page === "constituencies" ? " Constituency" : "")
+      : name);
+  return {
+    path,
+    name,
+    title,
+    item,
+    empty: section && !available(counts, page, slug),
+    description:
+      item.seo_description ||
+      item.excerpt ||
+      item.summary ||
+      title + ". Compare stays, check facilities and contact camps directly.",
+  };
+});
+export async function generateMetadata({ params, searchParams }) {
+  const [page, slug, extra] = (await params).route || [],
+    p = await searchParams;
+  if (extra || (page && !groups.slice(1).includes(page)))
     return {
-      title: "Track your stay",
+      title: labels[page] || "Camp Kenya",
       robots: { index: false, follow: false },
       referrer: "no-referrer",
     };
-  if (page === "trips")
-    return {
-      title: "Shared camping trip",
-      robots: { index: false, follow: false },
-      referrer: "no-referrer",
-    };
-  if (slug && page === "constituencies") {
-    const { data } = await db
-      .from("constituencies")
-      .select("name,counties(name)")
-      .eq("slug", slug)
-      .maybeSingle();
-    if (data) {
-      const { total } = await search({ constituency: slug }, 1);
-      return {
-        title: "Camping in " + data.name + " Constituency",
-        description:
-          "Explore campsites and outdoor stays in " +
-          data.name +
-          " Constituency, " +
-          data.counties.name +
-          " County.",
-        robots: total ? undefined : { index: false, follow: true },
-      };
-    }
-  }
-  if (slug && ["campsites", "guides", "counties"].includes(page)) {
-    const { data } = await db
-      .from(page === "guides" ? "articles" : page)
-      .select("seo_title,seo_description")
-      .eq("slug", slug)
-      .maybeSingle();
-    if (data)
-      return {
-        title: data.seo_title || slug.replaceAll("-", " "),
-        description: data.seo_description || undefined,
-      };
-  }
-  return page
-    ? {
-        title: slug
-          ? slug.replaceAll("-", " ").replace(/\b\w/g, (c) => c.toUpperCase())
-          : labels[page],
-        robots: ["account", "host", "saved", "reset", "map"].includes(page)
-          ? { index: false }
+  const info = await facts(page, slug),
+    base = origin(),
+    directory = (page === "campsites" && !slug) || (slug && sections[page]);
+  const offset =
+    directory &&
+    /^\d+$/.test(p.offset) &&
+    Number(p.offset) <= 100000 &&
+    Number(p.offset) % 12 === 0
+      ? Number(p.offset)
+      : 0;
+  const filtered =
+    (directory && Object.keys(filters(p)).length > 0) ||
+    (page === "guides" && !slug && Boolean(p.q)) ||
+    Boolean(p.offset && !offset && p.offset !== "0");
+  const beyond =
+    offset &&
+    (await search(slug ? { [sections[page][1]]: slug } : {}, 1, offset))
+      .total <= offset;
+  const title =
+    (info.title || info.name) + (offset ? " – Page " + (1 + offset / 12) : "");
+  return {
+    ...(page ? { title, description: info.description } : {}),
+    robots: {
+      index: Boolean(base && !filtered && !info.empty && !beyond),
+      follow: true,
+    },
+    ...(base && !beyond && !info.empty && !filtered
+      ? { alternates: { canonical: base + canonicalPath(info.path, offset) } }
+      : {}),
+  };
+}
+async function Trail({ page, slug }) {
+  const { path, name, item, description, empty } = await facts(page, slug),
+    base = origin();
+  const links = [
+    ["Home", "/"],
+    ...(page ? [[labels[page], "/" + page]] : []),
+    ...(slug ? [[name, path]] : []),
+  ];
+  const graph = [];
+  if (base && !empty) {
+    const url = base + path;
+    if (page)
+      graph.push({
+        "@type": "BreadcrumbList",
+        itemListElement: links.map(([label, href], i) => ({
+          "@type": "ListItem",
+          position: i + 1,
+          name: label,
+          item: base + href,
+        })),
+      });
+    if (!page)
+      graph.push(
+        {
+          "@type": "WebSite",
+          url,
+          name: "Camp Kenya",
+          publisher: { "@id": base + "/#organization" },
+        },
+        {
+          "@id": base + "/#organization",
+          "@type": "Organization",
+          name: "Camp Kenya",
+          url,
+          founder: {
+            "@type": "Person",
+            name: "Blaire Gedi",
+            sameAs: "https://x.com/BlaireGedi",
+          },
+        },
+      );
+    else if (page === "guides" && slug)
+      graph.push({
+        "@type": "Article",
+        headline: name,
+        url,
+        description,
+        datePublished: item.published_at,
+        dateModified: item.updated_at,
+        author: item.author_name
+          ? {
+              "@type": item.author_name.includes("Camp Kenya")
+                ? "Organization"
+                : "Person",
+              name: item.author_name,
+            }
           : undefined,
-      }
-    : {};
+        publisher: {
+          "@type": "Organization",
+          name: "Camp Kenya",
+          url: base + "/",
+        },
+      });
+    else if (page === "campsites" && slug)
+      graph.push({ "@type": "Campground", name, url, description });
+    else graph.push({ "@type": "CollectionPage", name, url, description });
+  }
+  return (
+    <>
+      {page && (
+        <div
+          role="navigation"
+          aria-label="Breadcrumb"
+          className="flex flex-wrap gap-2 px-[3%] pt-4 text-sm text-green-950"
+        >
+          {links.map(([label, href], i) => (
+            <span key={href}>
+              {i > 0 && " / "}
+              {i === links.length - 1 ? (
+                <span aria-current="page">{label}</span>
+              ) : (
+                <a className="underline" href={href}>
+                  {label}
+                </a>
+              )}
+            </span>
+          ))}
+        </div>
+      )}
+      {graph.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: jsonLd({
+              "@context": "https://schema.org",
+              "@graph": graph,
+            }),
+          }}
+        />
+      )}
+    </>
+  );
 }
 function Art({ c }) {
   return c.image?.url ? (
@@ -108,25 +270,17 @@ function Art({ c }) {
   );
 }
 function Cards({ items, p = {} }) {
+  const dates = new URLSearchParams(
+    Object.entries(p).filter(
+      ([k, v]) => ["guests", "checkin", "checkout"].includes(k) && v,
+    ),
+  ).toString();
   return (
     <div className="cards">
       {items.map((c) => (
         <article className="card" key={c.id}>
           <Save id={c.id} />
-          <a
-            href={
-              "/campsites/" +
-              c.slug +
-              "?" +
-              new URLSearchParams(
-                Object.fromEntries(
-                  Object.entries(p).filter(([k]) =>
-                    ["guests", "checkin", "checkout"].includes(k),
-                  ),
-                ),
-              )
-            }
-          >
+          <a href={"/campsites/" + c.slug + (dates ? "?" + dates : "")}>
             <Art c={c} />
             <b className="tag">
               {c.categories.find((t) =>
@@ -408,7 +562,6 @@ async function Detail({ slug, p }) {
   const wa = whatsappNumber(info.whatsapp, info.phone);
   return (
     <main>
-      <a href="/campsites">← Explore campsites</a>
       {c.verified && <span className="verified">✓ Verified owner</span>}
       <h1 data-campsite={c.id}>{c.name}</h1>
       {c.county_slug && (
@@ -574,7 +727,14 @@ async function Detail({ slug, p }) {
     </main>
   );
 }
-async function Directory({ page, p, title, intro }) {
+async function Directory({
+  page,
+  p,
+  title,
+  intro,
+  fixed,
+  basePath = "/campsites",
+}) {
   const map = page === "map",
     offset = Math.max(0, Math.min(100000, parseInt(p.offset) || 0)),
     f = filters(p);
@@ -588,7 +748,13 @@ async function Directory({ page, p, title, intro }) {
       "amenities",
     ].map((t) => read(db.from(t).select("name,slug").order("name"))),
   ]);
-  const url = (n) => "?" + new URLSearchParams({ ...f, offset: n });
+  const url = (n) => {
+    const opts = { ...f };
+    if (fixed) delete opts[fixed];
+    if (n) opts.offset = n;
+    const q = new URLSearchParams(opts).toString();
+    return q ? "?" + q : basePath;
+  };
   return (
     <main>
       <h1>{title}</h1>
@@ -665,7 +831,12 @@ async function Directory({ page, p, title, intro }) {
       <div className="row">
         <h2 data-results={data.total}>{data.total} stays</h2>
         <Nearby />
-        <a href={(map ? "/campsites" : "/map") + url(0)}>
+        <a
+          href={
+            (map ? "/campsites" : "/map") +
+            (Object.keys(f).length ? "?" + new URLSearchParams(f) : "")
+          }
+        >
           {map ? "List" : "Map"} view
         </a>
       </div>
@@ -692,7 +863,17 @@ async function Directory({ page, p, title, intro }) {
     </main>
   );
 }
-export default async function Page({ params, searchParams }) {
+export default async function Page(props) {
+  const [page, slug, extra] = (await props.params).route || [];
+  if (extra || (page && !groups.slice(1).includes(page))) return Content(props);
+  return (
+    <>
+      <Trail page={page} slug={slug} />
+      {await Content(props)}
+    </>
+  );
+}
+async function Content({ params, searchParams }) {
   const [page, slug, extra] = (await params).route || [],
     p = await searchParams;
   if (!page) return <Home />;
@@ -793,6 +974,8 @@ export default async function Page({ params, searchParams }) {
               ))}
             </>
           }
+          fixed={key}
+          basePath={"/" + page + "/" + slug}
           p={{ ...p, [key]: slug }}
         />
       );
@@ -861,7 +1044,6 @@ export default async function Page({ params, searchParams }) {
           }[slug] || "Browse campsites across Kenya";
       return (
         <main className="prose">
-          <a href="/guides">← All camping guides</a>
           <h1>{a.title}</h1>
           <p>{a.excerpt}</p>
           <small>

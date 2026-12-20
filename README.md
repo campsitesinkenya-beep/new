@@ -51,3 +51,11 @@ Manage site → Analytics offers 7, 30 and 90 day reports. Traffic excludes opte
 Founder [Blaire Gedi](https://x.com/BlaireGedi). The public platform email is campsitesinkenya@gmail.com. Edit the contact setting in Supabase through the admin dashboard. Keep campsite enquiries directed to each operator.
 
 Follow [Google Search Central](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) for descriptive HTML links. Apply Koray Tuğberk Gübür’s topical map framework around finding campsites in Kenya. County, constituency, destination, camping type and campsite pages form the directory. Planning guides support decisions about cost, gear, safety and location. Connect each guide to the relevant directory page and related questions. Check links in both directions when publishing. Avoid empty location pages in the sitemap and keep wards out of navigation.
+
+## Google indexing on HCode
+
+Use `SITE_URL=https://www.campsitesinkenya.co.ke` in production. Set both Supabase public variables from .env.example before building. Leave SITE_URL unset in previews to emit noindex and disable sitemap delivery. Keep staging access restricted. Configure HTTPS and permanent redirects from the bare domain and HTTP to the www HTTPS origin, preserving paths and query strings.
+
+The sitemap index at /sitemap.xml links to XML groups for pages, published campsites, published guides, counties, destinations and camping types. Constituencies join automatically once they have published stays. Filtered searches, private tools and empty listings stay out of the index. Each results page has a crawlable next link and its own canonical URL.
+
+After deployment verify /robots.txt, /sitemap.xml and every child XML file on the public host. Check the homepage, a guide, a campsite and a location in Google Search Console URL Inspection and Rich Results Test. Verify domain ownership, submit the sitemap index once, then monitor indexing and duplicate canonical reports. Recheck the production URL after DNS or hosting changes.
