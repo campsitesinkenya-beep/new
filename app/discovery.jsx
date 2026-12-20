@@ -1,4 +1,3 @@
-import HeaderAccount from "./header-account";
 import {
   House,
   Compass,
@@ -11,7 +10,6 @@ import {
   TreePalm,
   Mountain,
   ArrowUpRight,
-  Heart,
 } from "lucide-react";
 const links = [
   ["Home", "/", House],
@@ -28,55 +26,6 @@ const styles = [
   ["Beach camps", "beach-camping", TreePalm],
   ["Mountains", "mountain-camping", Mountain],
 ];
-export function DiscoveryHeader({ home = false }) {
-  return (
-    <>
-      <div className="discover-head">
-        <a className="discover-logo" href="/">
-          <img width="42" height="42" src="/SVG/camp-kenya.svg" alt="" />
-          Camp Kenya
-        </a>
-        <form action="/campsites" role="search">
-          <input
-            type="search"
-            name="q"
-            aria-label="Search camps across Kenya"
-            placeholder="Search camps or destinations…"
-          />
-          <button>Search</button>
-        </form>
-        <div className="header-actions">
-          <HeaderAccount />
-          <a className="discover-host" href="/host">
-            + List your campsite
-          </a>
-        </div>
-      </div>
-      <nav className="discover-nav" aria-label="Quick links">
-        {[
-          links[0],
-          links[1],
-          links[2],
-          ["Saved", "/saved", Heart],
-          links[6],
-        ].map(([label, url, Icon]) => (
-          <a
-            href={url}
-            key={url}
-            aria-current={home && url === "/" ? "page" : undefined}
-          >
-            <Icon size={21} />
-            {label === "Camp map"
-              ? "Map"
-              : label === "My account"
-                ? "Account"
-                : label}
-          </a>
-        ))}
-      </nav>
-    </>
-  );
-}
 export function Menu({ home }) {
   return (
     <aside className="discover-menu">

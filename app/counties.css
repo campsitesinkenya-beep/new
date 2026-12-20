@@ -1,8 +1,7 @@
-body:has(.discover-head) {
+body:has(.discover-grid, .county-page) {
   background: #f4f6f3;
   color: #182d24;
 }
-body:has(.discover-head) > header,
 .discover-nav,
 .county-page .county-open {
   display: none;
@@ -719,10 +718,10 @@ body:has(.county-drawer[open]) {
     color: #185b40;
     font-size: 11px;
   }
-  .discover-nav a:hover {
+  .discover-nav a:is(:hover, [aria-current="page"]) {
     background: #e7f3ea;
   }
-  body:has(.discover-head) {
+  body {
     padding-bottom: calc(72px + env(safe-area-inset-bottom));
   }
   .county-form {
@@ -927,5 +926,14 @@ body:has(.county-drawer[open]) {
   }
   body:has(.county-page) .ck-trail li:last-child:nth-child(3) > svg {
     display: block;
+  }
+}
+
+@media (min-width: 761px) {
+  :root {
+    --site-header-height: 84px;
+  }
+  .discover-head {
+    height: var(--site-header-height);
   }
 }

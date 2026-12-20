@@ -11,8 +11,7 @@ import "./outdoors.css";
 import "@fontsource-variable/plus-jakarta-sans/index.css";
 import "./counties.css";
 import "./discovery-finish.css";
-import HeaderAccount from "./header-account";
-import { Compass, Map, BookOpen, MapPin, House } from "lucide-react";
+import SiteHeader from "./site-header";
 const base = process.env.SITE_URL || "https://www.campsitesinkenya.co.ke";
 export const metadata = {
   metadataBase: new URL(base),
@@ -34,34 +33,7 @@ export default function Layout({ children }) {
     <html lang="en">
       <body id="page-top">
         <Visits />
-        <header>
-          <a href="/" className="brand">
-            <img width="51" height="51" src="/SVG/camp-kenya.svg" alt="" />
-            <span>
-              Camp <strong style={{ color: "var(--orange)" }}>Kenya</strong>
-            </span>
-          </a>
-          <nav>
-            {[
-              ["Home", "/", House],
-              ["Explore", "/campsites", Compass],
-              ["Map", "/map", Map],
-              ["Guides", "/guides", BookOpen],
-              ["Destinations", "/destinations", MapPin],
-            ].map(([label, url, Icon]) => (
-              <a key={url} href={url}>
-                <Icon size={18} />
-                {label}
-              </a>
-            ))}
-          </nav>
-          <div className="header-actions">
-            <HeaderAccount />
-            <a className="btn orange" href="/host">
-              + List your campsite
-            </a>
-          </div>
-        </header>
+        <SiteHeader />
         {children}
         <SiteFooter />
       </body>

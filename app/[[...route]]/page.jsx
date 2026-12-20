@@ -1,5 +1,5 @@
 import HostLanding from "../host-landing";
-import { DiscoveryHeader, Menu, Stories, Popular } from "../discovery";
+import { Menu, Stories, Popular } from "../discovery";
 import { Counties, County } from "../counties";
 import Essentials from "../essentials";
 import { MapView } from "../kenya-map";
@@ -1125,7 +1125,6 @@ export default async function Page(props) {
   if (extra || (page && !groups.slice(1).includes(page))) return Content(props);
   return (
     <>
-      {(!page || page === "counties") && <DiscoveryHeader home={!page} />}
       <Trail page={page} slug={slug} />
       {await Content(props)}
     </>
