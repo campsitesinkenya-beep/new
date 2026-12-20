@@ -1,3 +1,4 @@
+import { endpoint } from "../../../lib/public-config";
 import { createClient } from "@supabase/supabase-js";
 import { origin } from "../../../lib/seo";
 import { listingRef, matchesPayment, paystack } from "../../../lib/paystack";
@@ -19,7 +20,7 @@ export function config() {
     mode,
     site,
     amount: 49900,
-    db: createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, secret, {
+    db: createClient(endpoint, secret, {
       auth: { persistSession: false, autoRefreshToken: false },
     }),
   };

@@ -1,3 +1,4 @@
+import { endpoint } from "../../lib/public-config";
 import StayCalendar from "../stay-calendar";
 import { CampLinks, AreaLinks, GuideText } from "../linked";
 import { cache } from "react";
@@ -719,8 +720,7 @@ async function Detail({ slug, p }) {
               {r.rating}/5 · {r.body}
               {r.review_images?.map((x) =>
                 x.url.startsWith(
-                  process.env.NEXT_PUBLIC_SUPABASE_URL +
-                    "/storage/v1/object/public/photos/",
+                  endpoint + "/storage/v1/object/public/photos/",
                 ) ? (
                   <img
                     key={x.id}

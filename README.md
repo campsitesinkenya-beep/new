@@ -10,7 +10,7 @@ For an empty Supabase project, link with the Supabase CLI and review `supabase d
 
 ## Checks and deployment
 
-Run `npm test`, `npm run lint`, `npm run build`, then `npm start`. Use HOSTAFRICA HCode for Next.js hosting and Supabase for the database. Connect the approved GitHub branch to a Node.js web service, set the three environment variables above before building, and test on staging first. Use npm ci and npm run build, then npm start with the assigned PORT. This app requires server rendering. Verify email links, role isolation, moderation and booking status changes with test accounts on staging before production. Confirm photo rights and review location, pricing and policy text. Online checkout is limited to listing fees. Booking requests require owner confirmation. Outbox delivery is not configured.
+Run `npm test`, `npm run lint`, `npm run build`, then `npm start`. Use HOSTAFRICA HCode for Next.js hosting and Supabase for the database. Connect the approved GitHub branch to a Node.js web service, set SITE_URL for production and any project overrides before building, and test on staging first. Use npm ci and npm run build, then npm start with the assigned PORT. This app requires server rendering. Verify email links, role isolation, moderation and booking status changes with test accounts on staging before production. Confirm photo rights and review location, pricing and policy text. Online checkout is limited to listing fees. Booking requests require owner confirmation. Outbox delivery is not configured.
 
 ## Data review
 
@@ -54,7 +54,7 @@ Follow [Google Search Central](https://developers.google.com/search/docs/crawlin
 
 ## Google indexing on HCode
 
-Use `SITE_URL=https://www.campsitesinkenya.co.ke` in production. Set both Supabase public variables from .env.example before building. Leave SITE_URL unset in previews to emit noindex and disable sitemap delivery. Keep staging access restricted. Configure HTTPS and permanent redirects from the bare domain and HTTP to the www HTTPS origin, preserving paths and query strings.
+Use `SITE_URL=https://www.campsitesinkenya.co.ke` in production. The verified Camp Kenya browser URL and publishable key are defaults in lib/public-config.js. To use another Supabase project set both NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY before building. Never put a server secret in either variable. Leave SITE_URL unset in previews to emit noindex and disable sitemap delivery. Keep staging access restricted. Configure HTTPS and permanent redirects from the bare domain and HTTP to the www HTTPS origin, preserving paths and query strings.
 
 The sitemap index at /sitemap.xml links to XML groups for pages, published campsites, published guides, counties, destinations and camping types. Constituencies join automatically once they have published stays. Filtered searches, private tools and empty listings stay out of the index. Each results page has a crawlable next link and its own canonical URL.
 

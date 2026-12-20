@@ -1,4 +1,5 @@
 "use client";
+import { endpoint } from "../lib/public-config";
 import { Plans } from "./members";
 import Editorial from "./editorial";
 import LinkAudit from "./link-audit";
@@ -285,8 +286,7 @@ function Manager({ section, user, search }) {
                     </p>
                     {r.review_images?.map((x) =>
                       x.url.startsWith(
-                        process.env.NEXT_PUBLIC_SUPABASE_URL +
-                          "/storage/v1/object/public/photos/",
+                        endpoint + "/storage/v1/object/public/photos/",
                       ) ? (
                         <img
                           width="160"
