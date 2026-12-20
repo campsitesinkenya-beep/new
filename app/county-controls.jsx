@@ -81,7 +81,7 @@ export function CountyList({ rows }) {
     </>
   );
 }
-function FilterForm({ base, params, options, close }) {
+function FilterForm({ base, params, options, close, nationwide, fixed }) {
   const [start, setStart] = useState(params.checkin || "");
   const [end, setEnd] = useState(params.checkout || "");
   const [busy, setBusy] = useState(false);
@@ -123,14 +123,16 @@ function FilterForm({ base, params, options, close }) {
         )}
       </div>
       <div className="county-fields">
-        {["sort", "destination", "lat", "lng", "radius"].map(
-          (k) =>
-            params[k] && (
-              <input type="hidden" name={k} value={params[k]} key={k} />
-            ),
-        )}
+        {["sort", "destination", "lat", "lng", "radius", fixed]
+          .filter((key, index, keys) => key && keys.indexOf(key) === index)
+          .map(
+            (k) =>
+              params[k] && (
+                <input type="hidden" name={k} value={params[k]} key={k} />
+              ),
+          )}
         <label>
-          Search this county
+          {nationwide ? "Search campsites" : "Search this county"}
           <input
             name="q"
             type="search"
@@ -138,52 +140,78 @@ function FilterForm({ base, params, options, close }) {
             defaultValue={params.q}
           />
         </label>
-        <fieldset>
-          <legend>
-            <Tent size={17} />
-            Camping style
-          </legend>
-          {options.type.slice(0, 4).map((t) => (
-            <label className="county-choice" key={t.slug}>
-              <input
-                type="radio"
-                value={t.slug}
-                name="type"
-                defaultChecked={params.type === t.slug}
-              />
-              {t.name}
-              <small>{t.count}</small>
-            </label>
-          ))}
-          {options.type.length > 4 && (
-            <details
-              open={options.type.slice(4).some((t) => t.slug === params.type)}
-            >
-              <summary>More styles</summary>
-              {options.type.slice(4).map((t) => (
-                <label className="county-choice" key={t.slug}>
-                  <input
-                    type="radio"
-                    value={t.slug}
-                    name="type"
-                    defaultChecked={params.type === t.slug}
-                  />
-                  {t.name}
-                  <small>{t.count}</small>
+        {nationwide ? (
+          <div className="directory-selects">
+            {["county", "type"]
+              .filter((key) => key !== fixed)
+              .map((key) => (
+                <label key={key}>
+                  {key === "county" ? "County" : "Camping style"}
+                  <select
+                    name={key}
+                    aria-label={key === "county" ? "County" : "Camping style"}
+                    defaultValue={params[key] || ""}
+                  >
+                    <option value="">
+                      {key === "county" ? "All counties" : "All styles"}
+                    </option>
+                    {options[key].map(({ slug, name }) => (
+                      <option key={slug} value={slug}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
                 </label>
               ))}
-            </details>
-          )}
-          <label className="county-choice">
-            <input
-              type="radio"
-              value=""
-              name="type"
-              defaultChecked={!params.type}
-            />
-            Any style
-          </label>
-        </fieldset>
+          </div>
+        ) : (
+          <fieldset>
+            <legend>
+              <Tent size={17} />
+              Camping style
+            </legend>
+            {options.type.slice(0, 4).map((t) => (
+              <label className="county-choice" key={t.slug}>
+                <input
+                  type="radio"
+                  value={t.slug}
+                  name="type"
+                  defaultChecked={params.type === t.slug}
+                />
+                {t.name}
+                <small>{t.count}</small>
+              </label>
+            ))}
+            {options.type.length > 4 && (
+              <details
+                open={options.type.slice(4).some((t) => t.slug === params.type)}
+              >
+                <summary>More styles</summary>
+                {options.type.slice(4).map((t) => (
+                  <label className="county-choice" key={t.slug}>
+                    <input
+                      type="radio"
+                      value={t.slug}
+                      name="type"
+                      defaultChecked={params.type === t.slug}
+                    />
+                    {t.name}
+                    <small>{t.count}</small>
+                  </label>
+                ))}
+              </details>
+            )}
+            <label className="county-choice">
+              <input
+                type="radio"
+                value=""
+                name="type"
+                defaultChecked={!params.type}
+              />
+              Any style
+            </label>
+          </fieldset>
+        )}
         <fieldset>
           <legend>
             <CalendarDays size={17} />
@@ -233,6 +261,7 @@ function FilterForm({ base, params, options, close }) {
         </fieldset>
         {["constituency", "activity", "amenity"].map(
           (key) =>
+            key !== fixed &&
             options[key].length > 0 && (
               <label key={key}>
                 {

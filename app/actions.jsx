@@ -5,7 +5,14 @@ import Workspace from "./workspace";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { db, read, today } from "../lib/data";
-import { Heart, MapPin, Search, CalendarDays, Users } from "lucide-react";
+import {
+  Heart,
+  MapPin,
+  Search,
+  CalendarDays,
+  Users,
+  LocateFixed,
+} from "lucide-react";
 export function Finder({ p }) {
   const [date, set] = useState(p.checkin || "");
   return (
@@ -74,7 +81,7 @@ export function Finder({ p }) {
     </form>
   );
 }
-export function Nearby() {
+export function Nearby({ base = "/campsites", params = {} }) {
   const router = useRouter();
   const [msg, set] = useState("");
   return (
@@ -84,21 +91,23 @@ export function Nearby() {
           if (!navigator.geolocation) return set("Location unavailable");
           set("Locating…");
           navigator.geolocation.getCurrentPosition(
-            ({ coords: c }) =>
-              router.push(
-                "/campsites?sort=nearest&radius=100&lat=" +
-                  c.latitude.toFixed(2) +
-                  "&lng=" +
-                  c.longitude.toFixed(2),
-              ),
+            ({ coords: c }) => {
+              const query = new URLSearchParams(params);
+              query.set("sort", "nearest");
+              query.set("radius", "100");
+              query.set("lat", c.latitude.toFixed(2));
+              query.set("lng", c.longitude.toFixed(2));
+              set("");
+              router.push(base + "?" + query + "#stays");
+            },
             () => set("Location unavailable. Search by town instead."),
             { timeout: 9000 },
           );
         }}
       >
-        Near me
+        <LocateFixed size={17} aria-hidden="true" /> Near me
       </button>
-      {msg}
+      {msg && <small role="status">{msg}</small>}
     </>
   );
 }
