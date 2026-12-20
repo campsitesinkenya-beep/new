@@ -533,3 +533,10 @@ footer {
   min-width: min(100%, 320px);
   padding: 12px;
 }
+svg.lucide {stroke-width:2.65}
+.ck-pay{width:min(100%,480px);aspect-ratio:539/60;background:white url('/brands/payments.webp') 52.56% 59.47% / 114.47% auto no-repeat;border-radius:7px}
+.ck-scroll{overflow:auto;max-height:32rem;margin:1rem 0}
+.ck-scroll table{border-collapse:collapse;min-width:100%;text-align:left;font-size:.9rem}
+.ck-scroll :is(td,th){padding:.65rem .8rem;border-bottom:1px solid #d6e1d8;white-space:nowrap}
+.ck-scroll th{background:#154a32;color:white;position:sticky;top:0}
+.management details>summary{cursor:pointer;padding:.65rem 0;font-weight:650}

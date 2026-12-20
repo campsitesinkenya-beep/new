@@ -269,10 +269,12 @@ async function Trail({ page, slug }) {
 }
 function Art({ c }) {
   return c.image?.url ? (
-    <div
-      className="art"
-      style={{ backgroundImage: 'url("' + encodeURI(c.image.url) + '")' }}
-    >
+    <div className="art">
+      <img
+        className="absolute inset-0 w-full h-full object-cover"
+        src={c.image.url}
+        alt={c.image.alt || (c.image.area ? "Area near " + c.name : c.name)}
+      />
       {c.image.area && <small>Area photo</small>}
     </div>
   ) : (
@@ -661,6 +663,7 @@ async function Detail({ slug, p }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
+                <img src="/brands/whatsapp.svg" width="20" height="20" alt="" />{" "}
                 WhatsApp +{wa}
               </a>
             )}
@@ -1012,7 +1015,9 @@ async function Content({ params, searchParams }) {
       const a = await read(
         db
           .from("articles")
-          .select("title,body,excerpt,author_name,updated_at,listing_filter")
+          .select(
+            "title,body,excerpt,author_name,updated_at,listing_filter,image_url,image_alt",
+          )
           .eq("status", "published")
           .eq("slug", slug)
           .maybeSingle(),
@@ -1059,6 +1064,7 @@ async function Content({ params, searchParams }) {
       return (
         <main className="prose">
           <h1>{a.title}</h1>
+          {a.image_url && <img src={a.image_url} alt={a.image_alt || ""} />}
           <p>{a.excerpt}</p>
           <small>
             {a.author_name} ·{" "}

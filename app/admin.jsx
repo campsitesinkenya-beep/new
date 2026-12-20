@@ -1,4 +1,5 @@
 "use client";
+import Editorial from "./editorial";
 import LinkAudit from "./link-audit";
 import SearchConsole from "./search-console";
 import { useEffect, useState } from "react";
@@ -126,17 +127,20 @@ export default function Admin({ user, search }) {
   return (
     <div className="management">
       <div className="switches">
-        {[...Object.keys(schema), "Google indexing", "Internal linking"].map(
-          (k) => (
-            <button
-              key={k}
-              aria-pressed={section === k}
-              onClick={() => choose(k)}
-            >
-              {k}
-            </button>
-          ),
-        )}
+        {[
+          ...Object.keys(schema),
+          "SEO & content",
+          "Google indexing",
+          "Internal linking",
+        ].map((k) => (
+          <button
+            key={k}
+            aria-pressed={section === k}
+            onClick={() => choose(k)}
+          >
+            {k}
+          </button>
+        ))}
       </div>
       {section === "Group links" && (
         <p>
@@ -144,7 +148,9 @@ export default function Admin({ user, search }) {
           Discord or Substack. Only published links appear on the homepage.
         </p>
       )}
-      {section === "Internal linking" ? (
+      {section === "SEO & content" ? (
+        <Editorial />
+      ) : section === "Internal linking" ? (
         <LinkAudit />
       ) : section === "Google indexing" ? (
         <SearchConsole />

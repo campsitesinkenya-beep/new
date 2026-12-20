@@ -24,6 +24,12 @@ export default async function Groups() {
           data-event="group_click"
           rel="noopener noreferrer"
         >
+          <img
+            width="24"
+            height="24"
+            src={"/brands/" + channel(x.url).toLowerCase() + ".svg"}
+            alt=""
+          />
           <span>
             {x.label}
             <small className="block">{channel(x.url)}</small>

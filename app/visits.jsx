@@ -1,4 +1,5 @@
 "use client";
+import { attribution } from "../lib/growth";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { db } from "../lib/data";
@@ -20,9 +21,7 @@ export default function Visits() {
       sessionStorage.setItem("camp-visit", visitor);
       const device =
         innerWidth < 700 ? "Mobile" : innerWidth < 1100 ? "Tablet" : "Desktop";
-      const referrer = document.referrer
-        ? new URL(document.referrer).hostname
-        : null;
+      const referrer = attribution();
       const record = (event, details = {}) =>
         db
           .rpc("track_event", {
@@ -31,7 +30,7 @@ export default function Visits() {
               event,
               path,
               device,
-              referrer: referrer === location.hostname ? "Internal" : referrer,
+              referrer,
               ...details,
             },
           })

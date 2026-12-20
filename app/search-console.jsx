@@ -31,7 +31,15 @@ export default function SearchConsole() {
   }
   return (
     <fieldset className="panel" disabled={busy}>
-      <h2>Google Search Console</h2>
+      <h2 className="flex items-center gap-2">
+        <img
+          src="/brands/google-search-console.svg"
+          width="32"
+          height="30"
+          alt=""
+        />
+        Google Search Console
+      </h2>
       <p>
         Submit the{" "}
         <a className="underline" href="/sitemap.xml">
@@ -43,6 +51,10 @@ export default function SearchConsole() {
         <button onClick={() => run("submit")}>Submit sitemap</button>
         <button onClick={() => run("status")}>Check sitemap status</button>
       </div>
+      <button className="btn" onClick={() => run("performance")}>
+        <img src="/brands/google.svg" width="20" height="20" alt="" />
+        Search performance · 28 days
+      </button>
       <h3>Inspect a public URL</h3>
       <p>
         See Google’s last recorded status. This does not request a new crawl.
@@ -64,17 +76,69 @@ export default function SearchConsole() {
         <button className="btn">Inspect URL</button>
       </form>
       <div role="status">
-        {busy
-          ? "Checking…"
-          : result &&
-            Object.entries(result).map(([key, value]) => (
-              <p className="break-all" key={key}>
-                <strong>
-                  {key === "error" ? "Setup or request error" : key}
-                </strong>{" "}
-                · {String(value)}
-              </p>
-            ))}
+        {busy ? (
+          "Checking…"
+        ) : result?.performance ? (
+          <section>
+            <h3>Search queries and landing pages</h3>
+            <p>
+              Top {result.performance.length} query and page pairs for 28 days
+              ending three days ago. Multiple results for one query are
+              candidates for review.
+            </p>
+            <details>
+              <summary>
+                Possible keyword cannibalisation · {result.overlap.length}{" "}
+                queries
+              </summary>
+              {result.overlap.map((x) => (
+                <p key={x.query}>
+                  {x.query} · {x.pages.join(" · ")}
+                </p>
+              ))}
+            </details>
+            <div className="ck-scroll">
+              <table>
+                <thead>
+                  <tr>
+                    {[
+                      "Query",
+                      "Page",
+                      "Clicks",
+                      "Impressions",
+                      "CTR",
+                      "Position",
+                    ].map((k) => (
+                      <th key={k}>{k}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {result.performance.map((x, i) => (
+                    <tr key={i}>
+                      <td>{x.keys[0]}</td>
+                      <td>{x.keys[1]}</td>
+                      <td>{x.clicks}</td>
+                      <td>{x.impressions}</td>
+                      <td>{(100 * x.ctr).toFixed(1)}%</td>
+                      <td>{x.position.toFixed(1)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ) : (
+          result &&
+          Object.entries(result).map(([key, value]) => (
+            <p className="break-all" key={key}>
+              <strong>
+                {key === "error" ? "Setup or request error" : key}
+              </strong>{" "}
+              · {String(value)}
+            </p>
+          ))
+        )}
       </div>
     </fieldset>
   );

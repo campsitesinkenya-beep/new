@@ -1,4 +1,5 @@
 "use client";
+import Revenue from "./revenue";
 import { useEffect, useState } from "react";
 import { db, read, today } from "../lib/data";
 export default function Insights() {
@@ -34,6 +35,7 @@ export default function Insights() {
           ))}
         </div>
       </div>
+      <Revenue days={days} />
       {report?.days !== days ? (
         <p>Loading activity…</p>
       ) : report.error ? (

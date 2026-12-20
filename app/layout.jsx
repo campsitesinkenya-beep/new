@@ -12,7 +12,11 @@ async function Contact() {
     <div className="flex flex-wrap justify-between gap-3 w-full border-t border-green-900/20 py-3">
       <span>
         Founded by{" "}
-        <a className="underline" href="https://x.com/BlaireGedi">
+        <a
+          className="underline inline-flex items-center gap-1"
+          href="https://x.com/BlaireGedi"
+        >
+          <img src="/brands/x.svg" alt="" width="15" height="15" />
           Blaire Gedi
         </a>
       </span>
@@ -79,6 +83,19 @@ export default function Layout({ children }) {
           <a href="/account">My account</a>
           <a href="/host">Host a camp</a>
           <Contact />
+          <div className="flex flex-wrap gap-3 items-center w-full justify-between py-2">
+            <div>
+              <strong>Payment options</strong>
+              <small className="block">
+                Confirm accepted methods directly with your camp.
+              </small>
+            </div>
+            <div
+              className="ck-pay"
+              role="img"
+              aria-label="Visa, Mastercard, American Express and M-PESA"
+            ></div>
+          </div>
         </footer>
       </body>
     </html>

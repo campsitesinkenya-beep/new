@@ -1,4 +1,5 @@
 "use client";
+import { attribution } from "../lib/growth";
 import { Receipt } from "./tracking";
 import Workspace from "./workspace";
 import { useRouter } from "next/navigation";
@@ -248,7 +249,9 @@ export function Submit({ kind, id, p = {}, label, units = [] }) {
         if (v.check_out <= v.check_in)
           throw Error("Choose a later check-out date.");
         const result = await read(
-          db.rpc("submit_stay", { p: { ...v, campsite_id: id } }),
+          db.rpc("ck_submit", {
+            p: { ...v, campsite_id: id, source: attribution() },
+          }),
         );
         issued(result);
         return;
