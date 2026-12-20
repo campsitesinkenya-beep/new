@@ -57,3 +57,49 @@ test("provider errors fail closed", async () => {
     ),
   );
 });
+test("verified processed refunds use the stable Paystack refund ID", async () => {
+  const { refundDetails } = await import("../lib/paystack.js");
+  const ref = "CKL-12345678-1111-2222-3333-123456789abc";
+  const data = {
+    domain: "live",
+    currency: "KES",
+    transaction_reference: ref,
+    amount: "200",
+  };
+  const send = async (url) =>
+    Response.json({
+      status: true,
+      data: url.includes("verify/")
+        ? { reference: ref, id: 42, domain: "live", currency: "KES" }
+        : [
+            {
+              transaction: 42,
+              domain: "live",
+              id: 88,
+              status: "processed",
+              currency: "KES",
+              amount: 200,
+            },
+            {
+              transaction: 42,
+              domain: "live",
+              id: 89,
+              status: "failed",
+              currency: "KES",
+              amount: 200,
+            },
+          ],
+    });
+  assert.deepEqual(await refundDetails(data, "fake", "live", send), [
+    { ref, refund_id: "88", minor: 200 },
+  ]);
+  assert.deepEqual(await refundDetails(data, "fake", "test", send), []);
+});
+test("only the signature-checked webhook initiates settlement", async () => {
+  const { readFileSync } = await import("node:fs");
+  for (const p of ["callback/route.js", "route.js"])
+    assert.doesNotMatch(
+      readFileSync("app/api/paystack/" + p, "utf8"),
+      /settle\(|ck_settle_listing/,
+    );
+});

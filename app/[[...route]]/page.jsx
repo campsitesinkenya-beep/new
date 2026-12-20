@@ -146,6 +146,22 @@ export async function generateMetadata({ params, searchParams }) {
     (info.title || info.name) + (offset ? " – Page " + (1 + offset / 12) : "");
   return {
     ...(page ? { title, description: info.description } : {}),
+    ...(base && page
+      ? {
+          openGraph: {
+            title,
+            description: info.description,
+            url: base + canonicalPath(info.path, offset),
+            images: ["/sunset.webp"],
+          },
+          twitter: {
+            card: "summary_large_image",
+            title,
+            description: info.description,
+            images: ["/sunset.webp"],
+          },
+        }
+      : {}),
     robots: {
       index: Boolean(base && !filtered && !info.empty && !beyond),
       follow: true,
@@ -273,6 +289,8 @@ function Art({ c }) {
   return c.image?.url ? (
     <div className="art">
       <img
+        loading="lazy"
+        decoding="async"
         className="absolute inset-0 w-full h-full object-cover"
         src={c.image.url}
         alt={c.image.alt || (c.image.area ? "Area near " + c.name : c.name)}
@@ -610,7 +628,12 @@ async function Detail({ slug, p }) {
               .filter((x) => x.url !== c.image?.url)
               .map((x) => (
                 <figure key={x.id}>
-                  <img src={x.url} alt={x.alt || c.name} />
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    src={x.url}
+                    alt={x.alt || c.name}
+                  />
                   <figcaption>
                     {x.is_area_photo ? "Area photo · " : ""}
                     {x.credit}
@@ -1090,7 +1113,14 @@ async function Content({ params, searchParams }) {
       return (
         <main className="prose">
           <h1>{a.title}</h1>
-          {a.image_url && <img src={a.image_url} alt={a.image_alt || ""} />}
+          {a.image_url && (
+            <img
+              loading="lazy"
+              decoding="async"
+              src={a.image_url}
+              alt={a.image_alt || ""}
+            />
+          )}
           <p>{a.excerpt}</p>
           <small>
             {a.author_name} ·{" "}

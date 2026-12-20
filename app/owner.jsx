@@ -487,7 +487,15 @@ export default function Owner({ user, owned, registering, search }) {
               </button>
               {rows.map((r) => (
                 <div className="entry" key={r.id}>
-                  {r.url && <img width="160" src={r.url} alt={r.alt} />}
+                  {r.url && (
+                    <img
+                      loading="lazy"
+                      decoding="async"
+                      width="160"
+                      src={r.url}
+                      alt={r.alt}
+                    />
+                  )}
                   <strong>{r.name || r.alt || r.label}</strong> {r.currency}{" "}
                   {r.amount} {r.audience} {r.unit}{" "}
                   <button onClick={() => edit(r)}>Edit</button>

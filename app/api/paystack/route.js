@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { config, settle } from "./server";
+import { config } from "./server";
 import { paystack } from "../../../lib/paystack";
 function reply(data, status = 200) {
   return Response.json(data, {
@@ -45,14 +45,16 @@ export async function POST(req) {
       .maybeSingle();
     if (error) throw error;
     const info = { mode, amount: row?.amount_minor || amount };
+    if (row?.reversed_at)
+      return reply({
+        error: "Refund recorded. Listing access has reverted to Free.",
+      });
     if (row?.paid_at) return reply({ ...info, paid: true });
     if (row && row.payer !== user.id)
       return reply(
         { error: "Contact Camp Kenya about this listing fee." },
         409,
       );
-    if (row && action === "check" && (await settle(ctx, row.reference)))
-      return reply({ ...info, paid: true });
     if (!amount || !["pending", "published"].includes(owner.data.status))
       return reply({ disabled: true });
     if (action !== "start") return reply({ ...info, pending: !!row });
@@ -72,21 +74,19 @@ export async function POST(req) {
       checkout.origin !== "https://checkout.paystack.com"
     )
       throw Error("Unexpected checkout");
-    const inserted = await db
-      .from("ck_listing_payments")
-      .insert({
-        reference,
-        campsite_id: camp,
-        payer: user.id,
-        mode,
-        amount_minor: amount,
-        checkout: checkout.href,
-        source:
-          typeof source === "string" &&
-          /^[a-z0-9][a-z0-9._:-]{0,119}$/.test(source)
-            ? source
-            : null,
-      });
+    const inserted = await db.from("ck_listing_payments").insert({
+      reference,
+      campsite_id: camp,
+      payer: user.id,
+      mode,
+      amount_minor: amount,
+      checkout: checkout.href,
+      source:
+        typeof source === "string" &&
+        /^[a-z0-9][a-z0-9._:-]{0,119}$/.test(source)
+          ? source
+          : null,
+    });
     if (inserted.error) throw inserted.error;
     return reply({ checkout: checkout.href });
   } catch {

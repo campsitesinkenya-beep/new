@@ -4,7 +4,7 @@ JavaScript, JSX, Next.js App Router, Tailwind, Supabase and Leaflet. Requires No
 
 ## Run locally
 
-Run `npm ci`, copy .env.example to .env.local and set the project URL and publishable key. Only a public key belongs in NEXT_PUBLIC variables. Set SITE_URL to your origin without a trailing slash. Run `npm run dev`. Allow your local and deployed origins including /reset in Supabase Auth redirect settings.
+Run `npm ci`, copy .env.example to .env.local and set the project URL and publishable key. Keep keys in server variables. Set SITE_URL to your origin without a trailing slash. Run `npm run dev`. Allow your local and deployed origins including /reset in Supabase Auth redirect settings.
 
 For an empty Supabase project, link with the Supabase CLI and review `supabase db push --dry-run` before applying migrations in timestamp order with `supabase db push`. Reference and listing seeds are separate. Never replay seeds on the existing populated project. The public directory reads published rows through search_campsites and campsite_cards. The browser uses row level security and the signed-in user's credentials. No service key is needed.
 
@@ -54,7 +54,7 @@ Follow [Google Search Central](https://developers.google.com/search/docs/crawlin
 
 ## Google indexing on HCode
 
-Use `SITE_URL=https://www.campsitesinkenya.co.ke` in production. The verified Camp Kenya browser URL and publishable key are defaults in lib/public-config.js. To use another Supabase project set both NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY before building. Never put a server secret in either variable. Leave SITE_URL unset in previews to emit noindex and disable sitemap delivery. Keep staging access restricted. Configure HTTPS and permanent redirects from the bare domain and HTTP to the www HTTPS origin, preserving paths and query strings.
+Use `SITE_URL=https://www.campsitesinkenya.co.ke` in production. Set NEXT_PUBLIC_SUPABASE_URL and the runtime SUPABASE_PUBLISHABLE_KEY. The browser sends requests via the same-origin gateway. Never put a server secret in either variable. Leave SITE_URL unset in previews to emit noindex and disable sitemap delivery. Keep staging access restricted. Configure HTTPS and permanent redirects from the bare domain and HTTP to the www HTTPS origin, preserving paths and query strings.
 
 The sitemap index at /sitemap.xml links to XML groups for pages, published campsites, published guides, counties, destinations and camping types. Constituencies join automatically once they have published stays. Filtered searches, private tools and empty listings stay out of the index. Each results page has a crawlable next link and its own canonical URL.
 
@@ -82,7 +82,7 @@ In Admin → Manage site → Internal linking, start a scan on the deployed prod
 
 Apply supabase/migrations/20261220040000_growth.sql once before deploying the corresponding app. Keep existing migrations. The ck_submit function wraps the original receipt flow and stores an optional source in a private table. Use Analytics under Manage site for the ledger and source report. Only active admins can manage revenue. Use opaque entry and partner codes, never email addresses or phone numbers in tracking links.
 
-A visit keeps its first utm_source, ref code, external hostname or direct label in session storage. Referral labels are user-provided marketing signals, unsuitable for authorising commissions. Privacy opt-outs skip attribution. Past bookings without a recorded source stay unattributed. Sessions are browser sessions, not unique people. The report counts requests created during the selected Nairobi dates, including cancellations. It separately sums receipts minus refunds by transaction date. Record only amounts received by Camp Kenya. Supply the booking reference to inherit its first source, or enter a fallback such as ref:partner. Listing payments verified in live mode automatically create receipts. Keep other transactions and refunds manual.
+A visit keeps its first utm_source, ref code, external hostname or direct label in session storage. Referral labels are user-provided marketing signals, unsuitable for authorising commissions. Privacy opt-outs skip attribution. Past bookings without a recorded source stay unattributed. Sessions are browser sessions, not unique people. The report counts requests created during the selected Nairobi dates, including cancellations. It separately sums receipts minus refunds by transaction date. Record only amounts received by Camp Kenya. Supply the booking reference to inherit its first source, or enter a fallback such as ref:partner. Listing payments verified in live mode automatically create receipts. Avoid duplicating verified refunds.
 
 Record monthly and annual plans separately from cash receipts. One active plan contributes its monthly price or one twelfth of its annual price to MRR. End dates are exclusive. ARR is 12 times the unrounded MRR. End an old plan on its replacement's start date. The ledger editor shows the latest 100 entries. Aggregates use the whole ledger.
 
@@ -98,7 +98,7 @@ Apply 20261220050000_listing_payments.sql once after the growth migration. In th
 
 Use the production webhook https://www.campsitesinkenya.co.ke/api/paystack/webhook and callback https://www.campsitesinkenya.co.ke/api/paystack/callback on Paystack. Use the corresponding staging origin for staging tests. Verify a test checkout under My listings → Listing on a pending or published listing. Confirm that the fee appears as paid only for that listing in test mode, inspect webhook delivery, and verify the revenue ledger is unchanged. Use live mode only after confirming the fee, domain and live webhook configuration. Live mode requires the exact production origin. Apply environment changes by redeploying.
 
-The fee is optional and one-time per campsite per mode. The amount is locked when checkout starts. Existing pending transactions resume at the original checkout. Contact support to reconcile an expired checkout before replacing a pending record. PAYSTACK_MODE=off disables the whole integration. Only a verified live KES payment creates a receipt. There is no recurring billing, auto-publication, booking charge, payout or automated refund. Reconcile refunds manually in the ledger. Existing campsite approval rules remain in effect.
+The fee is optional and one-time per campsite per mode. The amount is locked when checkout starts. Existing pending transactions resume at the original checkout. Contact support to reconcile an expired checkout before replacing a pending record. PAYSTACK_MODE=off disables the whole integration. Only a verified live KES payment creates a receipt. There is no recurring billing, auto-publication, booking charge, payout or refund initiation. Subscribe to refund.processed and charge.success. Verified refunds including partial refunds revoke Lifetime. Reconcile historical transactions separately. Existing campsite approval rules remain in effect.
 
 ## Lifetime and founding memberships
 

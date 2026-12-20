@@ -1,0 +1,18 @@
+name: Camp Kenya availability
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '3,13,23,33,43,53 * * * *'
+permissions: {}
+jobs:
+  availability:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check public site and database
+        run: |
+          set -euo pipefail
+          site=https://www.campsitesinkenya.co.ke
+          curl -fsS --retry 2 --max-time 15 "$site/api/health" | grep '"ok":true'
+          curl -fsS --retry 2 --max-time 15 "$site/" -o homepage
+          grep -q 'Camp Kenya' homepage

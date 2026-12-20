@@ -284,6 +284,58 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
           >
             Download my data
           </button>
+          <details>
+            <summary>Delete my account</summary>
+            <p>
+              Export your data first. This permanently deletes your account and
+              personal uploads. Shared listings, necessary financial records and
+              anonymised reservations may remain. To arrange a listing transfer,
+              contact campsitesinkenya@gmail.com first.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  prompt("Type DELETE to permanently remove your account") !==
+                  "DELETE"
+                )
+                  return;
+                run(async () => {
+                  const roles = await read(
+                    db.from("user_roles").select("role").eq("user_id", user.id),
+                  );
+                  if (roles.some((r) => r.role === "super_admin"))
+                    throw Error(
+                      "Transfer super admin responsibilities before deleting your account.",
+                    );
+                  for (const bucket of ["documents", "photos"]) {
+                    const store = db.storage.from(bucket);
+                    for (;;) {
+                      const files = await read(
+                        store.list(user.id, { limit: 100 }),
+                      );
+                      if (!files.length) break;
+                      const removed = await read(
+                        store.remove(files.map((f) => user.id + "/" + f.name)),
+                      );
+                      if (!removed?.length)
+                        throw Error(
+                          "Could not remove uploads. Please contact support.",
+                        );
+                    }
+                  }
+                  await read(
+                    db.rpc("delete_my_account", { confirm: "DELETE" }),
+                  );
+                  await db.auth.signOut({ scope: "local" });
+                  sessionStorage.clear();
+                  location.replace("/");
+                }, "Account deleted.");
+              }}
+            >
+              Permanently delete account
+            </button>
+          </details>
         </>
       ) : (
         <>
@@ -332,6 +384,8 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
                     )}
                     {r.review_images?.map((x) => (
                       <img
+                        loading="lazy"
+                        decoding="async"
                         key={x.id}
                         width="140"
                         src={x.url}

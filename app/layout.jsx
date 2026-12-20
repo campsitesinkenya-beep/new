@@ -35,7 +35,15 @@ import "leaflet/dist/leaflet.css";
 import "./style.css";
 import { Account } from "./actions";
 import { Compass, Map, BookOpen, MapPin, House } from "lucide-react";
+const base = process.env.SITE_URL || "https://www.campsitesinkenya.co.ke";
 export const metadata = {
+  metadataBase: new URL(base),
+  openGraph: {
+    siteName: "Camp Kenya",
+    type: "website",
+    images: [{ url: "/sunset.webp", alt: "Camp Kenya outdoor escapes" }],
+  },
+  twitter: { card: "summary_large_image", images: ["/sunset.webp"] },
   title: {
     default: "Camp Kenya | Find your wild in Kenya",
     template: "%s | Camp Kenya",
@@ -83,6 +91,8 @@ export default function Layout({ children }) {
           <a href="/account">My account</a>
           <a href="/pricing">Listing prices</a>
           <a href="/host">Host a camp</a>
+          <a href="/privacy">Privacy policy</a>
+          <a href="/terms">Terms of use</a>
           <Contact />
           <div className="flex flex-wrap gap-3 items-center w-full justify-between py-2">
             <div>

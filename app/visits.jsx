@@ -7,6 +7,21 @@ import { safeSearch } from "../lib/directory";
 export default function Visits() {
   const path = usePathname();
   useEffect(() => {
+    const last = new WeakMap();
+    const guard = (e) => {
+      const now = performance.now(),
+        form = e.target;
+      if (now - (last.get(form) ?? -Infinity) < 1200) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      last.set(form, now);
+    };
+    document.addEventListener("submit", guard, true);
+    return () => document.removeEventListener("submit", guard, true);
+  }, []);
+  useEffect(() => {
     if (
       !path ||
       navigator.doNotTrack === "1" ||

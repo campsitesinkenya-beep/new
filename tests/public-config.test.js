@@ -1,16 +1,27 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { publicConfig } from "../lib/public-config.js";
-test("Camp Kenya builds without HCode public variables", () => {
-  const config = publicConfig();
-  assert.equal(config.endpoint, "https://bqzcgqqerhovffyjyarc.supabase.co");
-  assert.match(config.publicKey, /^sb_publishable_/);
-  assert.deepEqual(publicConfig(" ", ""), config);
+import { serverKey, backendPath } from "../lib/public-config.js";
+test("server accepts only a publishable key", () => {
+  assert.throws(() => serverKey({}));
+  assert.throws(() =>
+    serverKey({ SUPABASE_PUBLISHABLE_KEY: "sb_secret_example" }),
+  );
+  assert.equal(
+    serverKey({ SUPABASE_PUBLISHABLE_KEY: "sb_publishable_example" }),
+    "sb_publishable_example",
+  );
 });
-test("a different project requires its own key", () => {
-  assert.throws(() => publicConfig("https://other.supabase.co"));
-  assert.deepEqual(publicConfig("https://other.supabase.co/", "test"), {
-    endpoint: "https://other.supabase.co",
-    publicKey: "test",
-  });
+test("browser gateway only forwards supported resources", () => {
+  for (const p of [
+    "/auth/v1/token",
+    "/rest/v1/rpc/ck_calendar",
+    "/storage/v1/object/photos/abc/test.webp",
+  ])
+    assert.ok(backendPath(p));
+  for (const p of [
+    "/auth/v1/admin/users",
+    "//example.com",
+    "/storage/v1/object/photos/../test",
+  ])
+    assert.ok(!backendPath(p));
 });

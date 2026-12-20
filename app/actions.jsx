@@ -210,15 +210,19 @@ export function Submit({
   fixed,
   onIssued,
 }) {
+  const locked = useRef(false),
+    submission = useRef(null);
   const [receipt, issued] = useState(null);
   const router = useRouter();
   const [msg, set] = useState(""),
     [busy, wait] = useState(false);
   async function submit(e) {
     e.preventDefault();
+    if (locked.current) return;
+    locked.current = true;
     const form = e.currentTarget,
       v = { ...Object.fromEntries(new FormData(form)), ...fixed },
-      mode = e.nativeEvent.submitter.value;
+      mode = e.nativeEvent.submitter?.value;
     wait(true);
     set("");
     try {
@@ -257,7 +261,8 @@ export function Submit({
         if (v.check_out <= v.check_in)
           throw Error("Choose a later check-out date.");
         const result = await read(
-          db.rpc("ck_submit", {
+          db.rpc("ck_request_once", {
+            request_id: (submission.current ??= crypto.randomUUID()),
             p: { ...v, campsite_id: id, source: attribution() },
           }),
         );
@@ -290,6 +295,7 @@ export function Submit({
           : err.message,
       );
     } finally {
+      locked.current = false;
       wait(false);
     }
   }

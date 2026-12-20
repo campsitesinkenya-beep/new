@@ -271,7 +271,13 @@ function Manager({ section, user, search }) {
                   </p>
                 )}
                 {section === "Photos" && r.url && (
-                  <img width="110" alt={r.alt || ""} src={r.url} />
+                  <img
+                    loading="lazy"
+                    decoding="async"
+                    width="110"
+                    alt={r.alt || ""}
+                    src={r.url}
+                  />
                 )}
                 {r.campsite_id && (
                   <p>
@@ -289,6 +295,8 @@ function Manager({ section, user, search }) {
                         endpoint + "/storage/v1/object/public/photos/",
                       ) ? (
                         <img
+                          loading="lazy"
+                          decoding="async"
                           width="160"
                           key={x.id}
                           src={x.url}

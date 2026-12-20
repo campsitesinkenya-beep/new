@@ -1,4 +1,4 @@
-import { endpoint, publicKey } from "../../../lib/public-config";
+import { endpoint, serverKey } from "../../../lib/public-config";
 import { createClient } from "@supabase/supabase-js";
 import { origin } from "../../../lib/seo";
 import {
@@ -20,7 +20,7 @@ export async function POST(req) {
   if (!/^Bearer [^\s]+$/.test(authorization))
     return reply({ error: "Sign in as an administrator." }, 401);
   try {
-    const db = createClient(endpoint, publicKey, {
+    const db = createClient(endpoint, serverKey(process.env), {
       global: { headers: { Authorization: authorization } },
       auth: { persistSession: false, autoRefreshToken: false },
     });

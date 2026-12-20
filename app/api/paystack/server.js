@@ -36,7 +36,7 @@ export async function settle(ctx, ref) {
     .maybeSingle();
   if (error) throw error;
   if (!row) return false;
-  if (row.paid_at) return true;
+  if (row.reversed_at || row.paid_at) return true;
   const payment = await paystack(key, "verify/" + ref);
   if (!matchesPayment(row, payment)) return false;
   const result = await db.rpc("ck_settle_listing", {
