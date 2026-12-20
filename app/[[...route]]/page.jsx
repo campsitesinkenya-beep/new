@@ -1,3 +1,4 @@
+import { CampLinks, AreaLinks, GuideText } from "../linked";
 import { cache } from "react";
 import {
   groups,
@@ -77,7 +78,7 @@ const facts = cache(async (page, slug) => {
       guide
         ? "title,excerpt,seo_title,seo_description,author_name,published_at,updated_at"
         : camp
-          ? "name,summary,seo_title,seo_description"
+          ? "name,summary,seo_title,seo_description,counties(name,slug),constituencies(name,slug)"
           : page === "counties"
             ? "name,seo_title,seo_description"
             : "name",
@@ -158,6 +159,17 @@ async function Trail({ page, slug }) {
   const links = [
     ["Home", "/"],
     ...(page ? [[labels[page], "/" + page]] : []),
+    ...(item?.counties
+      ? [[item.counties.name + " County", "/counties/" + item.counties.slug]]
+      : []),
+    ...(item?.constituencies
+      ? [
+          [
+            item.constituencies.name + " Constituency",
+            "/constituencies/" + item.constituencies.slug,
+          ],
+        ]
+      : []),
     ...(slug ? [[name, path]] : []),
   ];
   const graph = [];
@@ -724,6 +736,7 @@ async function Detail({ slug, p }) {
           />
         </aside>
       </div>
+      <CampLinks camp={c} />
     </main>
   );
 }
@@ -860,6 +873,7 @@ async function Directory({
           <a href={url(offset + 12)}>Next page →</a>
         )}
       </div>
+      {fixed && <AreaLinks path={basePath} />}
     </main>
   );
 }
@@ -1054,15 +1068,7 @@ async function Content({ params, searchParams }) {
               timeZone: "Africa/Nairobi",
             })}
           </small>
-          {a.body
-            .split("\n")
-            .map((l, i) =>
-              l.startsWith("#") ? (
-                <h2 key={i}>{l.replace(/^#+ /, "")}</h2>
-              ) : (
-                <p key={i}>{l}</p>
-              ),
-            )}
+          <GuideText article={a} slug={slug} />
           <a
             className="btn"
             href={
