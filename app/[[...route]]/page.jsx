@@ -1,3 +1,5 @@
+import { DiscoveryHeader, Menu, Stories, Popular } from "../discovery";
+import { Counties, County } from "../counties";
 import Essentials from "../essentials";
 import { MapView } from "../kenya-map";
 import Breadcrumbs from "../breadcrumbs";
@@ -293,8 +295,13 @@ function Art({ c }) {
         decoding="async"
         className="absolute inset-0 w-full h-full object-cover"
         src={c.image.url}
-        alt={c.image.alt || (c.image.area ? "Area near " + c.name : c.name)}
+        alt={
+          c.image.illustration
+            ? ""
+            : c.image.alt || (c.image.area ? "Area near " + c.name : c.name)
+        }
       />
+      {c.image.illustration && <small>Illustration</small>}
       {c.image.area && <small>Area photo</small>}
     </div>
   ) : (
@@ -303,7 +310,8 @@ function Art({ c }) {
     </div>
   );
 }
-function Cards({ items, p = {} }) {
+function Cards({ items, p = {}, countyView = false }) {
+  const scenes = [0, 0, 0, 0];
   const dates = new URLSearchParams(
     Object.entries(p).filter(
       ([k, v]) => ["guests", "checkin", "checkout"].includes(k) && v,
@@ -311,52 +319,72 @@ function Cards({ items, p = {} }) {
   ).toString();
   return (
     <div className="cards">
-      {items.map((c) => (
-        <article className="card" key={c.id}>
-          <Save id={c.id} />
-          <a href={"/campsites/" + c.slug + (dates ? "?" + dates : "")}>
-            <Art c={c} />
-            <b className="tag">
-              {c.categories.find((t) =>
-                /lake|beach|forest|mountain|river/.test(t.slug),
-              )?.name ||
-                c.categories[0]?.name ||
-                "Camping"}
-            </b>
-            <div className="copy">
-              <h3>{c.name}</h3>
-              {c.verified && <span className="verified">✓ Verified owner</span>}
-              <p>
-                <MapPin size={15} />{" "}
-                {[c.town, c.county].filter(Boolean).join(", ")}{" "}
-                {c.distance_km != null && " · " + c.distance_km + " km"}
-              </p>
-              <p>
-                {c.activities
-                  .slice(0, 2)
-                  .map((x) => x.name)
-                  .join(" · ") || c.destination?.name}
-              </p>
-              <div className="row">
-                <span>
-                  {c.google_rating ? (
-                    <>
-                      <Star size={16} fill="#ffc14c" /> {c.google_rating} Google
-                    </>
-                  ) : c.price_from ? (
-                    "From KES " + c.price_from
-                  ) : (
-                    "Ask for rates"
-                  )}
-                </span>
-                <span className="btn orange">
-                  View camp <ArrowRight size={15} />
-                </span>
+      {items.map((c) => {
+        const style = artwork(c);
+        const variant = countyView && !c.image?.url ? scenes[style]++ % 3 : 2;
+        const display =
+          variant === 2
+            ? c
+            : {
+                ...c,
+                image: {
+                  url:
+                    (variant === 0 ? "/county-view-" : "/camp-") +
+                    style +
+                    ".webp",
+                  illustration: true,
+                },
+              };
+        return (
+          <article className="card" key={c.id}>
+            <Save id={c.id} />
+            <a href={"/campsites/" + c.slug + (dates ? "?" + dates : "")}>
+              <Art c={display} />
+              <b className="tag">
+                {c.categories.find((t) =>
+                  /lake|beach|forest|mountain|river/.test(t.slug),
+                )?.name ||
+                  c.categories[0]?.name ||
+                  "Camping"}
+              </b>
+              <div className="copy">
+                <h3>{c.name}</h3>
+                {c.verified && (
+                  <span className="verified">✓ Verified owner</span>
+                )}
+                <p>
+                  <MapPin size={15} />{" "}
+                  {[c.town, c.county].filter(Boolean).join(", ")}{" "}
+                  {c.distance_km != null && " · " + c.distance_km + " km"}
+                </p>
+                <p>
+                  {c.activities
+                    .slice(0, 2)
+                    .map((x) => x.name)
+                    .join(" · ") || c.destination?.name}
+                </p>
+                <div className="row">
+                  <span>
+                    {c.google_rating ? (
+                      <>
+                        <Star size={16} fill="#ffc14c" /> {c.google_rating}{" "}
+                        Google
+                      </>
+                    ) : c.price_from ? (
+                      "From KES " + c.price_from
+                    ) : (
+                      "Ask for rates"
+                    )}
+                  </span>
+                  <span className="btn orange">
+                    View camp <ArrowRight size={15} />
+                  </span>
+                </div>
               </div>
-            </div>
-          </a>
-        </article>
-      ))}
+            </a>
+          </article>
+        );
+      })}
     </div>
   );
 }
@@ -444,96 +472,58 @@ async function Home() {
     if (item) featured.push(item);
   }
   return (
-    <>
-      <section className="hero">
-        <div>
-          <span className="kicker">
-            <Compass size={17} /> Camping in Kenya
-          </span>
-          <h1>
-            {home.headline || "Find your wild in"}{" "}
-            <em>{home.highlight || "Kenya"}</em>
-          </h1>
-          <p>
-            {home.subheading ||
-              "Discover campsites, glamping stays and outdoor escapes near you."}
-          </p>
+    <div className="discover-grid">
+      <Menu home={home} />
+      <main className="discover-feed">
+        <section className="county-cover">
+          <img
+            src={
+              /^https:\/\//.test(home.banner_url)
+                ? home.banner_url
+                : "/sunset.webp"
+            }
+            alt=""
+            fetchPriority="high"
+          />
+          <div>
+            <h1>
+              {home.headline && home.headline !== "Find your wild in" ? (
+                <>
+                  {home.headline} <em>{home.highlight}</em>
+                </>
+              ) : (
+                <>
+                  Good days
+                  <br />
+                  start <em>outside.</em>
+                </>
+              )}
+            </h1>
+            <p>
+              {home.subheading || "Find your next camping adventure in Kenya."}
+            </p>
+            <a href="/campsites">
+              Explore campsites <ArrowRight size={16} />
+            </a>
+          </div>
+        </section>
+        <Stories />
+        <div className="discover-title">
+          <h2>Featured camps</h2>
+          <a href="/campsites">View all {data.total} →</a>
         </div>
-        <img
-          className="landscape"
-          fetchPriority="high"
-          alt=""
-          src={
-            /^https:\/\//.test(home.banner_url)
-              ? home.banner_url
-              : "/sunset.webp"
-          }
-        />
-      </section>
-      <main className="home">
-        <Finder p={{}} />
-        {home.show_categories !== false && <Chips />}
-        <div className="split">
-          <section>
-            <div className="row">
-              <h2>Explore campsites</h2>
-              <a href="/campsites">View all {data.total} →</a>
-            </div>
-            <Cards items={featured} />
-            <Essentials />
-          </section>
-          <aside>
-            <Groups />
-            {[
-              ["camps", "Popular camps", "campsites"],
-              ["destinations", "Popular destinations", "destinations"],
-            ].map(([key, title, path]) =>
-              popular[key]?.length ? (
-                <section className="panel" key={key}>
-                  <h3>{title}</h3>
-                  <small>By visitors over the past 30 days</small>
-                  {popular[key].map((x) => (
-                    <a
-                      key={x.slug}
-                      className="guide"
-                      href={"/" + path + "/" + x.slug}
-                    >
-                      {x.name} →
-                    </a>
-                  ))}
-                </section>
-              ) : null,
-            )}
-            {home.show_guides !== false && (
-              <section className="panel">
-                <h3>Travel tips & guides</h3>
-                {articles.slice(0, 3).map((x, i) => (
-                  <a className="guide" key={x.slug} href={"/guides/" + x.slug}>
-                    <span className={"art pic" + (i + 1)} />
-                    {x.title}
-                    <ArrowRight size={16} />
-                  </a>
-                ))}
-              </section>
-            )}
-            {home.show_host !== false && (
-              <section className="panel sand">
-                <h3>{home.host_title || "Host a campsite in Kenya"}</h3>
-                <p>
-                  {home.host_text || "Help campers find your corner of Kenya."}
-                </p>
-                <a className="btn orange" href="/host">
-                  + List your campsite
-                </a>
-              </section>
-            )}
-            <section className="panel">
-              <h3>Camps near you</h3>
-              <p>Find stays within 100 km of your location.</p>
-              <Nearby />
-            </section>
-          </aside>
-        </div>
+        <Cards items={featured} countyView />
+        <details className="discover-dates">
+          <summary>Search by dates and guests</summary>
+          <Finder p={{}} />
+        </details>
+        {home.show_categories !== false && (
+          <details className="discover-dates">
+            <summary>More camping styles</summary>
+            <Chips />
+          </details>
+        )}
+        <Essentials />
         {features.newsletter !== false && (
           <>
             <h2>Camping news by email</h2>
@@ -546,7 +536,54 @@ async function Home() {
             .join(" · ")}
         </p>
       </main>
-    </>
+      <aside className="discover-side">
+        <div className="discover-map">
+          <a href="/map">
+            <MapPin size={18} />
+            Explore Kenya on map
+          </a>
+        </div>
+        <Groups />
+        {[
+          ["camps", "Popular camps", "campsites"],
+          ["destinations", "Popular destinations", "destinations"],
+        ].map(([key, title, path]) =>
+          popular[key]?.length ? (
+            <section className="panel" key={key}>
+              <h3>{title}</h3>
+              <small>By visitors over the past 30 days</small>
+              {popular[key].map((x) => (
+                <a
+                  key={x.slug}
+                  className="guide"
+                  href={"/" + path + "/" + x.slug}
+                >
+                  {x.name} →
+                </a>
+              ))}
+            </section>
+          ) : null,
+        )}
+        {home.show_guides !== false && (
+          <section className="panel">
+            <h3>Travel tips & guides</h3>
+            {articles.slice(0, 3).map((x, i) => (
+              <a className="guide" key={x.slug} href={"/guides/" + x.slug}>
+                <span className={"art pic" + (i + 1)} />
+                {x.title}
+                <ArrowRight size={16} />
+              </a>
+            ))}
+          </section>
+        )}
+        <Popular />{" "}
+        <section className="panel">
+          <h3>Camps near you</h3>
+          <p>Find stays within 100 km of your location.</p>
+          <Nearby />
+        </section>
+      </aside>
+    </div>
   );
 }
 async function Detail({ slug, p }) {
@@ -1084,6 +1121,7 @@ export default async function Page(props) {
   if (extra || (page && !groups.slice(1).includes(page))) return Content(props);
   return (
     <>
+      {(!page || page === "counties") && <DiscoveryHeader home={!page} />}
       <Trail page={page} slug={slug} />
       {await Content(props)}
     </>
@@ -1153,6 +1191,16 @@ async function Content({ params, searchParams }) {
                 .order("name"),
             )
           : [];
+      if (key === "county")
+        return (
+          <County
+            county={t}
+            p={p}
+            places={children}
+            guides={localGuides}
+            Cards={Cards}
+          />
+        );
       return (
         <Directory
           title={
@@ -1165,18 +1213,7 @@ async function Content({ params, searchParams }) {
           intro={
             <>
               {" "}
-              {key === "county" ? (
-                <>
-                  {t.intro}
-                  <span className="flex gap-3 flex-wrap my-4">
-                    {children.map((x) => (
-                      <a key={x.slug} href={"/constituencies/" + x.slug}>
-                        {x.name}
-                      </a>
-                    ))}
-                  </span>
-                </>
-              ) : key === "constituency" ? (
+              {key === "constituency" ? (
                 <a href={"/counties/" + t.counties.slug}>
                   Browse all stays in {t.counties.name} County →
                 </a>
@@ -1196,6 +1233,7 @@ async function Content({ params, searchParams }) {
         />
       );
     }
+    if (key === "county") return <Counties rows={rows} />;
     return (
       <main>
         <h1>{labels[page]}</h1>
