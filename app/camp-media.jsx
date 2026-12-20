@@ -1,6 +1,13 @@
 "use client";
-import { useState, useRef } from "react";
-import { Share2, ChevronLeft, ChevronRight, X, Images } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import {
+  CalendarDays,
+  Share2,
+  ChevronLeft,
+  ChevronRight,
+  X,
+  Images,
+} from "lucide-react";
 export function ShareCamp() {
   const [message, set] = useState("");
   async function share() {
@@ -93,5 +100,64 @@ export function Gallery({ photos, name }) {
         </div>
       </dialog>
     </>
+  );
+}
+
+export function AvailabilityBar({ name }) {
+  const [visible, show] = useState(false);
+  useEffect(() => {
+    const mobile = window.matchMedia("(max-width: 900px)");
+    const desktopLink = document.querySelector(".camp-book .camp-choose");
+    const mobileLink = document.querySelector(".camp-mobile a");
+    if (!desktopLink || !mobileLink) return;
+    function update() {
+      const trigger = mobile.matches ? mobileLink : desktopLink;
+      const rect = trigger.getBoundingClientRect();
+      const other = desktopLink.getBoundingClientRect();
+      show(
+        rect.bottom <= 0 &&
+          !(
+            mobile.matches &&
+            other.bottom > 0 &&
+            other.top < window.innerHeight
+          ),
+      );
+    }
+    // Watch below the fold too, so jumping straight to the footer crosses a threshold.
+    const passed = new IntersectionObserver(update, { rootMargin: "0px 0px 3000px 0px" });
+    passed.observe(mobileLink);
+    passed.observe(desktopLink);
+    const observer = new IntersectionObserver(update, {
+      threshold: [0, 0.01, 1],
+    });
+    observer.observe(mobileLink);
+    observer.observe(desktopLink);
+    window.addEventListener("resize", update);
+    update();
+    return () => {
+      passed.disconnect();
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, [name]);
+  if (!visible) return null;
+  return (
+    <div className="ck-availability">
+      <div>
+        <a className="ck-camp-name" href="#page-top">
+          {name}
+        </a>
+        <a className="ck-jump" href="#reviews">
+          Reviews
+        </a>
+        <a className="ck-jump" href="#enquire">
+          Contact camp
+        </a>
+        <a href="#dates" className="btn">
+          <CalendarDays size={18} />
+          Check availability
+        </a>
+      </div>
+    </div>
   );
 }

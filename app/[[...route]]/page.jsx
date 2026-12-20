@@ -1,5 +1,5 @@
 import Breadcrumbs from "../breadcrumbs";
-import { Gallery, ShareCamp } from "../camp-media";
+import { Gallery, ShareCamp, AvailabilityBar } from "../camp-media";
 import {
   Kayak,
   Waves,
@@ -631,6 +631,7 @@ async function Detail({ slug, p }) {
     );
   return (
     <main className="camp-page">
+      <AvailabilityBar name={c.name} />
       <div className="camp-title">
         <div>
           <h1 data-campsite={c.id}>{c.name}</h1>
@@ -685,7 +686,7 @@ async function Detail({ slug, p }) {
       )}
       <div className="camp-mobile">
         <a className="btn" href="#dates">
-          Choose dates
+          Check availability
         </a>
         <a className="btn" href="#enquire">
           Contact camp
@@ -821,7 +822,7 @@ async function Detail({ slug, p }) {
               )}
             </section>
           )}
-          <section>
+          <section id="reviews">
             <h2>
               Camper reviews {reviews.length > 0 && "(" + reviews.length + ")"}
             </h2>
@@ -868,7 +869,7 @@ async function Detail({ slug, p }) {
           </p>
           <a className="btn camp-choose" href="#dates">
             <CalendarDays size={19} />
-            Choose dates
+            Check availability
             <ArrowRight size={18} />
           </a>
           <small>No payment now. The camp confirms your stay.</small>
