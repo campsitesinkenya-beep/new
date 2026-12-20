@@ -15,7 +15,12 @@ import {
   Check,
   Navigation,
   CalendarDays,
-  MessageCircle,
+  BadgeCheck,
+  TentTree,
+  UsersRound,
+  TreePalm,
+  Truck,
+  Tag,
   Phone,
   Mail,
   Globe,
@@ -351,7 +356,9 @@ function Cards({ items, p = {}, countyView = false }) {
               <div className="copy">
                 <h3>{c.name}</h3>
                 {c.verified && (
-                  <span className="verified">✓ Verified owner</span>
+                  <span className="verified">
+                    <BadgeCheck size={16} aria-hidden="true" /> Verified owner
+                  </span>
                 )}
                 <p>
                   <MapPin size={15} />{" "}
@@ -389,33 +396,30 @@ function Cards({ items, p = {}, countyView = false }) {
     </div>
   );
 }
+const campingIcons = {
+  glamping: Tent,
+  "lakeside-camping": Waves,
+  "safari-tented-camps": TentTree,
+  "family-camping": UsersRound,
+  "mountain-camping": Mountain,
+  "beach-camping": TreePalm,
+  "overland-camping": Truck,
+  "budget-camping": Tag,
+};
+
 function Chips() {
   return (
     <div className="chips">
-      {categories.map((s, i) => (
-        <a href={"/camping-types/" + slugs[i]} key={s}>
-          <img
-            width="29"
-            height="29"
-            alt=""
-            src={
-              "/SVG/" +
-              [
-                "glamping",
-                "lakeside",
-                "safari-tent",
-                "family",
-                "mountains",
-                "beach",
-                "overland",
-                "budget",
-              ][i] +
-              ".svg"
-            }
-          />
-          {s}
-        </a>
-      ))}
+      {categories.map((label, i) => {
+        const slug = slugs[i];
+        const Icon = campingIcons[slug];
+        return (
+          <a href={"/camping-types/" + slug} key={slug}>
+            <Icon size={24} aria-hidden="true" />
+            {label}
+          </a>
+        );
+      })}
     </div>
   );
 }
@@ -700,7 +704,11 @@ async function Detail({ slug, p }) {
               </a>
             )}
             {located && <a href="#location">Show map</a>}
-            {c.verified && <span className="verified">✓ Verified owner</span>}
+            {c.verified && (
+              <span className="verified">
+                <BadgeCheck size={16} aria-hidden="true" /> Verified owner
+              </span>
+            )}
             {benefits?.slot && (
               <span className="verified">Founding member #{benefits.slot}</span>
             )}
@@ -927,7 +935,7 @@ async function Detail({ slug, p }) {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <MessageCircle size={18} />
+                <img src="/brands/whatsapp.svg" width="18" height="18" alt="" />
                 WhatsApp
               </a>
             )}
