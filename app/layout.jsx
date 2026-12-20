@@ -33,6 +33,7 @@ import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/bricolage-grotesque/index.css";
 import "leaflet/dist/leaflet.css";
 import "./style.css";
+import "./camp.css";
 import { Account } from "./actions";
 import { Compass, Map, BookOpen, MapPin, House } from "lucide-react";
 const base = process.env.SITE_URL || "https://www.campsitesinkenya.co.ke";
