@@ -509,3 +509,27 @@ footer {
   background: #faf8f3;
   border: 1px solid #708238;
 }
+.claimbox summary {
+  list-style: none;
+  cursor: pointer;
+}
+.claimbox summary::-webkit-details-marker {
+  display: none;
+}
+.claimbox {
+  padding: 0;
+}
+.claimbox .stack {
+  padding: 14px;
+}
+.guide small {
+  color: #5d675e;
+  font-weight: 450;
+}
+.options input[type="search"] {
+  background: white;
+  border: 1px solid #dfd9cd;
+  border-radius: 12px;
+  min-width: min(100%, 320px);
+  padding: 12px;
+}

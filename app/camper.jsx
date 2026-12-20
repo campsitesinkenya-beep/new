@@ -8,14 +8,13 @@ import {
   Camera,
   UserRound,
   History,
-  MessageCircle,
   LockKeyhole,
 } from "lucide-react";
 export const camperLinks = [
   ["Trip planner", Route],
   ["Recently viewed", History],
   ["My reviews", Camera],
-  ["My posts", MessageCircle],
+
   ["My profile", UserRound],
   ["Privacy & account", LockKeyhole],
 ];
@@ -55,10 +54,6 @@ async function load(tab, id) {
           "reviews",
           "*," + camp + ",review_images(id,url),review_responses(body)",
         ).order("created_at", { ascending: false }),
-      );
-    case "My posts":
-      return read(
-        mine("community_posts").order("created_at", { ascending: false }),
       );
     case "My profile":
       return read(db.from("profiles").select("*").eq("id", id).single());
@@ -157,7 +152,7 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
               const result = await read(
                 db
                   .from("profiles")
-                  .update({ ...v, avatar_url, is_public: !!v.is_public })
+                  .update({ ...v, avatar_url, is_public: false })
                   .eq("id", id)
                   .select()
                   .single(),
@@ -198,14 +193,6 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
             ))}
           </div>
           <Upload />
-          <label>
-            <input
-              type="checkbox"
-              name="is_public"
-              defaultChecked={data.is_public}
-            />
-            Public profile
-          </label>
           <button className="primary">Save profile</button>
         </form>
       ) : tab === "Privacy & account" ? (
@@ -312,9 +299,6 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
               Clear history
             </button>
           )}
-          {tab === "My posts" && (
-            <a href="/community">Write a community post →</a>
-          )}
           {tab === "My reviews" && (
             <a href="/campsites">Choose a campsite to review →</a>
           )}
@@ -355,35 +339,28 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
                       />
                     ))}
                     <details>
-                      <summary>Edit {r.rating ? "review" : "post"}</summary>
+                      <summary>Edit review</summary>
                       <form
                         onSubmit={(e) => {
                           e.preventDefault();
                           const { image, ...v } = values(e);
-                          run(
-                            async () => {
-                              const url = await photo(image, id);
+                          run(async () => {
+                            const url = await photo(image, id);
+                            await read(
+                              db
+                                .from("reviews")
+                                .update(v)
+                                .match({ id: r.id, user_id: id })
+                                .select()
+                                .single(),
+                            );
+                            if (url)
                               await read(
                                 db
-                                  .from(
-                                    r.rating ? "reviews" : "community_posts",
-                                  )
-                                  .update(v)
-                                  .match({ id: r.id, user_id: id })
-                                  .select()
-                                  .single(),
+                                  .from("review_images")
+                                  .insert({ review_id: r.id, url }),
                               );
-                              if (url)
-                                await read(
-                                  db
-                                    .from("review_images")
-                                    .insert({ review_id: r.id, url }),
-                                );
-                            },
-                            r.rating
-                              ? "Review sent for moderation."
-                              : "Post updated.",
-                          );
+                          }, "Review sent for moderation.");
                         }}
                       >
                         {r.rating ? (
@@ -411,8 +388,8 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
                           name="body"
                           aria-label="Text"
                           required
-                          minLength={r.rating ? 20 : 5}
-                          maxLength={r.rating ? 3000 : 4000}
+                          minLength={20}
+                          maxLength={3000}
                           defaultValue={r.body}
                         />
                         <button className="primary">Save changes</button>
@@ -424,7 +401,7 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
                         run(() =>
                           read(
                             db
-                              .from(r.rating ? "reviews" : "community_posts")
+                              .from("reviews")
                               .delete()
                               .match({ id: r.id, user_id: id })
                               .select()

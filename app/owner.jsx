@@ -54,7 +54,7 @@ function Register({ user, camp = {}, loc, run }) {
     ["Location", "name county_id constituency_id town address lat lng"],
     [
       "Camp details",
-      "phone whatsapp website max_guests summary description directions rules cancellation_policy",
+      "phone whatsapp public_email website max_guests summary description directions rules cancellation_policy",
     ],
     ["Review", ""],
   ];
@@ -106,8 +106,9 @@ function Register({ user, camp = {}, loc, run }) {
         {step + 1} of 4 · {pages[step][0]}
       </h3>
       <p>
-        Business details are shared across your listings. Your camp phone and
-        WhatsApp number are public.
+        Business details are shared across your listings. Your camp phone,
+        WhatsApp number and public email appear on the listing. Your business
+        email stays private.
       </p>
       <div className="fields">
         {step === 3
@@ -180,7 +181,7 @@ function Register({ user, camp = {}, loc, run }) {
                       {...props}
                       minLength={k === "name" ? 3 : undefined}
                       type={
-                        k === "business_email"
+                        ["business_email", "public_email"].includes(k)
                           ? "email"
                           : k === "website"
                             ? "url"
@@ -599,14 +600,12 @@ export default function Owner({ user, owned, registering, search }) {
                       }
                       try {
                         await read(
-                          db
-                            .from("verification_requests")
-                            .insert({
-                              ...details,
-                              document_path: path,
-                              campsite_id: id,
-                              user_id: user.id,
-                            }),
+                          db.from("verification_requests").insert({
+                            ...details,
+                            document_path: path,
+                            campsite_id: id,
+                            user_id: user.id,
+                          }),
                         );
                       } catch (err) {
                         if (path)

@@ -10,7 +10,6 @@ export default async function sitemap() {
     "camping-types",
     "counties",
     "constituencies",
-    "community",
   ].map((path) => ({ url: new URL("/" + path, base).href }));
   for (const [table, path] of [
     ["campsites", "campsites"],

@@ -1,3 +1,6 @@
+import Groups from "../groups";
+import { mailLink } from "../../lib/directory";
+import { Claim } from "../actions";
 import Tracking from "../tracking";
 import { whatsappNumber } from "../../lib/stays";
 import { notFound, redirect } from "next/navigation";
@@ -27,7 +30,7 @@ const labels = {
   saved: "Saved campsites",
   account: "My account",
   reset: "Choose a password",
-  community: "Camp community",
+
   "camping-types": "Camping types",
   destinations: "Destinations",
   counties: "Counties",
@@ -202,17 +205,11 @@ const guides = () =>
       .order("published_at", { ascending: false }),
   );
 async function Home() {
-  const [settings, data, articles, posts] = await Promise.all([
+  const [settings, data, articles, popular] = await Promise.all([
     read(db.from("site_settings").select("key,value")),
     search({}, 100),
     guides(),
-    read(
-      db
-        .from("community_posts")
-        .select("title,body")
-        .eq("status", "published")
-        .limit(2),
-    ),
+    read(db.rpc("popular_places")),
   ]);
   const {
     home = {},
@@ -267,21 +264,26 @@ async function Home() {
             <Cards items={featured} />
           </section>
           <aside>
-            {features.community !== false && (
-              <section className="panel">
-                <h3>Camp community</h3>
-                {posts.length ? (
-                  posts.map((x, i) => (
-                    <p key={i}>{x.title || x.body.slice(0, 120)}</p>
-                  ))
-                ) : (
-                  <p>
-                    Planning a weekend away? Ask other campers about routes,
-                    gear and places to pitch a tent.
-                  </p>
-                )}
-                <a href="/community">Join the conversation →</a>
-              </section>
+            <Groups />
+            {[
+              ["camps", "Popular camps", "campsites"],
+              ["destinations", "Popular destinations", "destinations"],
+            ].map(([key, title, path]) =>
+              popular[key]?.length ? (
+                <section className="panel" key={key}>
+                  <h3>{title}</h3>
+                  <small>By visitors over the past 30 days</small>
+                  {popular[key].map((x) => (
+                    <a
+                      key={x.slug}
+                      className="guide"
+                      href={"/" + path + "/" + x.slug}
+                    >
+                      {x.name} →
+                    </a>
+                  ))}
+                </section>
+              ) : null,
             )}
             {home.show_guides !== false && (
               <section className="panel">
@@ -364,7 +366,7 @@ async function Detail({ slug, p }) {
       db
         .from("campsites")
         .select(
-          "description,address,phone,website,whatsapp,rules,directions,cancellation_policy",
+          "description,address,phone,public_email,website,whatsapp,rules,directions,cancellation_policy",
         )
         .eq("id", c.id)
         .single(),
@@ -442,6 +444,15 @@ async function Detail({ slug, p }) {
             {info.rules} {info.cancellation_policy}
           </p>
           <div className="flex flex-wrap gap-3">
+            {mailLink(info.public_email) && (
+              <a
+                className="btn"
+                data-event="email_click"
+                href={mailLink(info.public_email)}
+              >
+                Email campsite
+              </a>
+            )}
             {info.phone && (
               <a
                 className="btn"
@@ -513,12 +524,9 @@ async function Detail({ slug, p }) {
             <summary>Write a review</summary>
             <Submit kind="review" id={c.id} label="Submit review" />
           </details>
-          <details>
-            <summary>Claim this campsite</summary>
-            <Submit kind="claim" id={c.id} label="Request verification" />
-          </details>
         </section>
         <aside>
+          {!c.owner_id && <Claim id={c.id} />}
           <h2>Request a stay</h2>
           <p>
             Requests need confirmation. Save your tracking link after
@@ -629,7 +637,7 @@ async function Directory({ page, p, title, intro }) {
         <a href="/campsites">Clear</a>
       </form>
       <div className="row">
-        <h2>{data.total} stays</h2>
+        <h2 data-results={data.total}>{data.total} stays</h2>
         <Nearby />
         <a href={(map ? "/campsites" : "/map") + url(0)}>
           {map ? "List" : "Map"} view
@@ -770,7 +778,7 @@ export default async function Page({ params, searchParams }) {
       const a = await read(
         db
           .from("articles")
-          .select("title,body")
+          .select("title,body,excerpt,author_name,updated_at,listing_filter")
           .eq("status", "published")
           .eq("slug", slug)
           .maybeSingle(),
@@ -778,7 +786,17 @@ export default async function Page({ params, searchParams }) {
       if (!a) notFound();
       return (
         <main className="prose">
+          <a href="/guides">← All camping guides</a>
           <h1>{a.title}</h1>
+          <p>{a.excerpt}</p>
+          <small>
+            {a.author_name} ·{" "}
+            {Math.max(1, Math.ceil(a.body.split(/\s+/).length / 200))} min read
+            · Updated{" "}
+            {new Date(a.updated_at).toLocaleDateString("en-KE", {
+              timeZone: "Africa/Nairobi",
+            })}
+          </small>
           {a.body
             .split("\n")
             .map((l, i) =>
@@ -788,14 +806,59 @@ export default async function Page({ params, searchParams }) {
                 <p key={i}>{l}</p>
               ),
             )}
+          <a
+            className="btn"
+            href={
+              "/campsites?" +
+              new URLSearchParams(filters(a.listing_filter || {}))
+            }
+          >
+            Explore campsites →
+          </a>
+          <h2>More travel tips</h2>
+          {(await guides())
+            .filter((g) => g.slug !== slug)
+            .slice(0, 3)
+            .map((g) => (
+              <a className="guide" href={"/guides/" + g.slug} key={g.slug}>
+                {g.title} →
+              </a>
+            ))}
         </main>
       );
     }
+    const matches = (await guides()).filter((a) =>
+      [a.title, a.excerpt]
+        .join(" ")
+        .toLowerCase()
+        .includes(
+          String(p.q || "")
+            .trim()
+            .toLowerCase(),
+        ),
+    );
     return (
       <main>
         <h1>Camping guides</h1>
+        <form className="options" action="/guides">
+          <input
+            type="search"
+            name="q"
+            placeholder="Search camping tips"
+            aria-label="Search camping tips"
+            defaultValue={p.q}
+          />
+          <button>Search guides</button>
+          <a href="/guides">Show all</a>
+        </form>
         <div className="cards">
-          {(await guides()).map((a, i) => (
+          {!matches.length && (
+            <p>
+              No guides match this search. Try another destination or select
+              Show all.
+            </p>
+          )}
+          {matches.map((a, i) => (
             <a className="card" key={a.slug} href={"/guides/" + a.slug}>
               <div className={"art pic" + (i % 4)} />
               <div className="copy">
@@ -809,29 +872,6 @@ export default async function Page({ params, searchParams }) {
     );
   }
   if (slug) notFound();
-  if (page === "community")
-    return (
-      <main className="prose">
-        <h1>Camp community</h1>
-        <p>Sign in to share a camping tip or question.</p>
-        <Submit kind="community" label="Post" />
-        {(
-          await read(
-            db
-              .from("community_posts")
-              .select("id,title,body")
-              .eq("status", "published")
-              .order("created_at", { ascending: false })
-              .limit(50),
-          )
-        ).map((x) => (
-          <article className="panel" key={x.id}>
-            <h3>{x.title}</h3>
-            <p>{x.body}</p>
-          </article>
-        ))}
-      </main>
-    );
   return (
     <main className="prose">
       <h1>{labels[page]}</h1>

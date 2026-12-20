@@ -38,3 +38,10 @@ Requests are unconfirmed until a host accepts. Select an accommodation type wher
 The private receipt URL contains a random key in the fragment. Anyone holding a guest link can read the status and cancel that stay. Signed-in campers cancel from Bookings. Do not publish receipt links. Admins review owner proof via Manage site → Verification. Use the private documents bucket for PDF or WebP files up to 5 MB.
 
 The existing database may queue mail in email_outbox. No Resend client, delivery worker or payments are enabled. Review stale queued messages before integrating email later. Run supabase/checks/phase5.sql in a disposable test database with migrations installed. It uses test identities and rolls back.
+
+## Phase 6
+Camp Kenya has no built-in community feed. Migration 20261220030000 removes the empty social tables and stops if any still contain user content. Use Manage site → Group links to add labelled HTTPS links, set the display order and turn on Published. Supported destinations include Facebook groups, Telegram, WhatsApp invite links, Discord invites and Substack. Links appear on the homepage only when published. Use public invitations only.
+
+Email campsite opens the visitor's mail client. Only the public_email field is used. This field can be edited in Campsites or My listings. Never copy an account email or a private business email into this field without consent. The live launch dataset includes matched organisation contacts from the supplied workbook. Data updates are separate from the schema migration. Claim listing is available on unowned camps and requires login and administrator approval.
+
+Manage site → Analytics offers 7, 30 and 90 day reports. Traffic excludes opted-out browsers. Counts of saved listings and inventory are current totals. Homepage popularity is based on distinct browser sessions with campsite views over 30 days, with a minimum of three per result. Empty rankings remain hidden. Search reports omit queries containing digits, email markers or URL separators.

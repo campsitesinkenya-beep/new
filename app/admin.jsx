@@ -1,11 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import { db, read, today } from "../lib/data";
+import { db, read } from "../lib/data";
+import Insights from "./insights";
+import { channel } from "../lib/directory";
 import { prepare, slugify } from "../lib/imports";
 export const schema = {
   Campsites: [
     "campsites",
-    "name slug status county_id constituency_id town address lat lng phone whatsapp website summary description price_from price_unit directions rules cancellation_policy seo_title seo_description",
+    "name slug status county_id constituency_id town address lat lng phone whatsapp public_email website summary description price_from price_unit directions rules cancellation_policy seo_title seo_description",
   ],
   Prices: [
     "campsite_prices",
@@ -21,6 +23,7 @@ export const schema = {
     "articles",
     "title slug status excerpt body seo_title seo_description",
   ],
+  "Group links": ["group_links", "label url sort published"],
   Settings: ["site_settings", ""],
   Reviews: ["reviews", ""],
   Verification: ["verification_requests", ""],
@@ -31,7 +34,7 @@ export const schema = {
 };
 const settings = {
   home: "headline highlight subheading host_title host_text banner_url show_categories show_guides show_host",
-  features: "community newsletter",
+  features: "newsletter",
   contact: "email phone address whatsapp",
 };
 const selects = {
@@ -77,18 +80,6 @@ async function all(table, fields = "*") {
 }
 async function load(section) {
   const [table, fields] = schema[section];
-  if (section === "Analytics")
-    return {
-      metrics: await read(
-        db.rpc("admin_overview", {
-          d1: new Date(Date.parse(today()) - 29 * 86400000)
-            .toISOString()
-            .slice(0, 10),
-          d2: today(),
-        }),
-      ),
-      rows: [],
-    };
   const refs = Object.values(selects).filter((t) =>
     fields.includes(Object.keys(selects).find((k) => selects[k] === t)),
   );
@@ -143,7 +134,17 @@ export default function Admin({ user, search }) {
           </button>
         ))}
       </div>
-      <Manager key={section} section={section} user={user} search={search} />
+      {section === "Group links" && (
+        <p>
+          Use an HTTPS group or channel link for Facebook, Telegram, WhatsApp,
+          Discord or Substack. Only published links appear on the homepage.
+        </p>
+      )}
+      {section === "Analytics" ? (
+        <Insights />
+      ) : (
+        <Manager key={section} section={section} user={user} search={search} />
+      )}
     </div>
   );
 }
@@ -181,31 +182,6 @@ function Manager({ section, user, search }) {
     }
   }
   if (!data) return <p>{message || "Loading…"}</p>;
-  if (data.metrics)
-    return (
-      <>
-        <h3>Website activity · Last 30 days</h3>
-        <div className="facts">
-          {Object.entries(data.metrics)
-            .filter(([, v]) => typeof v === "number")
-            .map(([k, v]) => (
-              <div key={k}>
-                {k.replaceAll("_", " ")}
-                <strong>{v}</strong>
-              </div>
-            ))}
-        </div>
-        <h3>Current totals</h3>
-        <div className="facts">
-          {Object.entries(data.metrics.counts).map(([k, v]) => (
-            <div key={k}>
-              {k.replaceAll("_", " ")}
-              <strong>{v}</strong>
-            </div>
-          ))}
-        </div>
-      </>
-    );
   const rows = data.rows
     .filter((r) =>
       [
@@ -270,7 +246,14 @@ function Manager({ section, user, search }) {
                   </strong>
                   <small>{r.status || r.town || r.key || r.username}</small>
                 </div>
-                {r.url && <img width="110" alt={r.alt || ""} src={r.url} />}
+                {section === "Group links" && (
+                  <p>
+                    {r.published ? "Published" : "Hidden"} · {r.url}
+                  </p>
+                )}
+                {section === "Photos" && r.url && (
+                  <img width="110" alt={r.alt || ""} src={r.url} />
+                )}
                 {r.campsite_id && (
                   <p>
                     {data.campsites?.find((c) => c.id === r.campsite_id)?.name}{" "}
@@ -442,10 +425,10 @@ function Manager({ section, user, search }) {
                     >
                       Edit
                     </button>
-                    {["Photos", "Prices"].includes(section) && (
+                    {["Photos", "Prices", "Group links"].includes(section) && (
                       <button
                         onClick={() =>
-                          confirm("Remove from the listing?") &&
+                          confirm("Remove this record?") &&
                           run(() =>
                             read(
                               db
@@ -510,18 +493,18 @@ export function Editor({
       if (k === "id" && row.id) continue;
       const value = f.get(k);
       payload[k] =
-        [
-          "published",
-          "is_area_photo",
-          "community",
-          "newsletter",
-          "tent_provided",
-        ].includes(k) || k.startsWith("show_")
+        ["published", "is_area_photo", "newsletter", "tent_provided"].includes(
+          k,
+        ) || k.startsWith("show_")
           ? value === "on"
           : value === ""
             ? null
             : value;
     }
+    if (section === "Group links" && !channel(payload.url))
+      return alert(
+        "Enter an HTTPS Facebook group, Telegram channel, WhatsApp group, Substack or Discord invitation URL.",
+      );
     if (names.includes("slug") && !payload.slug)
       payload.slug = slugify(payload.name || payload.title);
     if (payload.status === "published" && row.status !== "published")
@@ -584,7 +567,7 @@ export function Editor({
                   "published",
                   "is_area_photo",
                   "tent_provided",
-                  "community",
+
                   "newsletter",
                 ].includes(k) || k.startsWith("show_");
             const required =
@@ -677,9 +660,11 @@ export function Editor({
                         "price_from",
                       ].includes(k)
                         ? "number"
-                        : ["website", "banner_url"].includes(k)
-                          ? "url"
-                          : "text"
+                        : k === "public_email"
+                          ? "email"
+                          : ["website", "banner_url", "url"].includes(k)
+                            ? "url"
+                            : "text"
                     }
                     step="any"
                   />

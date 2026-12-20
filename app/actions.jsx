@@ -196,7 +196,6 @@ const fields = {
   review: ["rating", "body"],
   claim: ["role_at_camp", "phone", "evidence"],
 
-  community: ["title", "body"],
   login: ["email", "password"],
   reset: ["password"],
   newsletter: ["email"],
@@ -262,16 +261,22 @@ export function Submit({ kind, id, p = {}, label, units = [] }) {
             {
               review: "reviews",
               claim: "listing_claims",
-              community: "community_posts",
             }[kind],
           )
           .insert({ ...v, user_id, ...(id ? { campsite_id: id } : {}) }),
       );
       form.reset();
-      set("Submitted successfully.");
-      if (kind === "community") location.reload();
+      set(
+        kind === "claim"
+          ? "Claim sent for admin review. Check your notifications for a decision."
+          : "Submitted successfully.",
+      );
     } catch (err) {
-      set(err.message);
+      set(
+        err.code === "23505" && kind === "claim"
+          ? "Your claim is already awaiting review."
+          : err.message,
+      );
     } finally {
       wait(false);
     }
@@ -432,5 +437,34 @@ export function Dashboard({ page }) {
             : page
       }
     />
+  );
+}
+
+export function Claim({ id }) {
+  const [user, set] = useState(null);
+  useEffect(() => {
+    const { data } = db.auth.onAuthStateChange((event, s) =>
+      set(s?.user || null),
+    );
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return (
+    <details className="claimbox">
+      <summary data-event="claim_click" className="btn orange">
+        Claim listing
+      </summary>
+      <p>
+        Only owners and authorised managers can claim a listing. An
+        administrator reviews your evidence before granting access.
+      </p>
+      {user ? (
+        <Submit kind="claim" id={id} label="Submit claim" />
+      ) : (
+        <>
+          <p>Sign in or create an account to continue.</p>
+          <Submit kind="login" label="Sign in" />
+        </>
+      )}
+    </details>
   );
 }

@@ -592,3 +592,27 @@ body:has(.desk) main {
     scrollbar-width: thin;
   }
 }
+.insights .rankings {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.insights .rankings section {
+  border: 1px solid var(--line);
+}
+.insights .entry {
+  padding: 9px 0;
+}
+.insights .line select {
+  width: auto;
+}
+.insights .bars > div > div {
+  background: #287759;
+}
+.insights .bars small {
+  white-space: nowrap;
+}
+.insights .bars {
+  margin-inline: 16px;
+}

@@ -4,7 +4,7 @@ import "@fontsource-variable/plus-jakarta-sans/index.css";
 import "leaflet/dist/leaflet.css";
 import "./style.css";
 import { Account } from "./actions";
-import { Compass, Map, BookOpen, Users, House } from "lucide-react";
+import { Compass, Map, BookOpen, MapPin, House } from "lucide-react";
 export const metadata = {
   title: {
     default: "Camp Kenya | Find your wild in Kenya",
@@ -29,7 +29,7 @@ export default function Layout({ children }) {
               ["Explore", "/campsites", Compass],
               ["Map", "/map", Map],
               ["Guides", "/guides", BookOpen],
-              ["Community", "/community", Users],
+              ["Destinations", "/destinations", MapPin],
             ].map(([label, url, Icon]) => (
               <a key={url} href={url}>
                 <Icon size={18} />
