@@ -223,7 +223,7 @@
     width: 135%;
     max-width: none;
     align-self: flex-end;
-    margin-top: -9%;
+    margin-top: 8px;
     mask-image: linear-gradient(transparent, #000 13%);
   }
   .ck-horizon .ck-frame {
