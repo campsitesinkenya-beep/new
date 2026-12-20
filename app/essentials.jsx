@@ -1,6 +1,6 @@
 "use client";
 import { useSyncExternalStore, useState, useRef } from "react";
-import { ArrowRight, Check, MapPinned, X } from "lucide-react";
+import { ArrowRight, MapPinned, ShoppingBag, X } from "lucide-react";
 const gear = [
   [
     "Two-person tent",
@@ -18,6 +18,12 @@ const gear = [
     "Camp kettle",
     "Let the kettle cool, then wash and dry it. Leave the lid ajar during storage.",
   ],
+];
+const productIds = [
+  "two-person-tent",
+  "hiking-backpack",
+  "dry-bag",
+  "camp-kettle",
 ];
 const extras = [
   "Sleeping bag",
@@ -89,12 +95,7 @@ export default function Essentials() {
       </div>
       <div className="kit-cards">
         {gear.map(([item], i) => (
-          <button
-            key={item}
-            aria-pressed={packed.includes(item)}
-            onClick={() => toggle(item)}
-            className="kit-item"
-          >
+          <a key={item} href={"/shop#" + productIds[i]} className="kit-item">
             <img
               loading="lazy"
               decoding="async"
@@ -104,8 +105,10 @@ export default function Essentials() {
               alt=""
             />
             <span>{item}</span>
-            <i>{packed.includes(item) && <Check size={16} />}</i>
-          </button>
+            <i>
+              <ShoppingBag size={15} />
+            </i>
+          </a>
         ))}
       </div>
       <div className="kit-banners">
@@ -187,5 +190,48 @@ export default function Essentials() {
         )}
       </dialog>
     </section>
+  );
+}
+
+const sampleProducts = [
+  "A compact shelter for two campers on weekend trips.",
+  "A hiking pack with space for water, layers and a weekend kit.",
+  "A roll-top bag for keeping spare clothing away from splashes.",
+  "A camp kettle for boiling water and making tea outdoors.",
+];
+
+export function GearShop() {
+  return (
+    <main className="gear-shop">
+      <h1>Camp Kenya gear shop</h1>
+      <p>
+        Browse sample gear for your next trip. Email us to ask about prices and
+        availability.
+      </p>
+      <div className="gear-shop-items">
+        {gear.map(([name], i) => (
+          <article key={name} id={productIds[i]}>
+            <img
+              src={"/kit-" + i + ".webp"}
+              alt=""
+              width="480"
+              height="480"
+              loading="lazy"
+            />
+            <h2>{name}</h2>
+            <p>{sampleProducts[i]}</p>
+            <a
+              className="btn"
+              href={
+                "mailto:campsitesinkenya@gmail.com?subject=" +
+                encodeURIComponent("Camp Kenya gear enquiry: " + name)
+              }
+            >
+              Ask about this item <ArrowRight size={16} />
+            </a>
+          </article>
+        ))}
+      </div>
+    </main>
   );
 }

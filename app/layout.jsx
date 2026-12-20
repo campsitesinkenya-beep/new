@@ -10,8 +10,8 @@ import "./footer.css";
 import "./outdoors.css";
 import "@fontsource-variable/plus-jakarta-sans/index.css";
 import "./counties.css";
-import "./counties.css";
-import { Account } from "./actions";
+import "./discovery-finish.css";
+import HeaderAccount from "./header-account";
 import { Compass, Map, BookOpen, MapPin, House } from "lucide-react";
 const base = process.env.SITE_URL || "https://www.campsitesinkenya.co.ke";
 export const metadata = {
@@ -55,10 +55,12 @@ export default function Layout({ children }) {
               </a>
             ))}
           </nav>
-          <Account />
-          <a className="btn orange" href="/host">
-            + List your campsite
-          </a>
+          <div className="header-actions">
+            <HeaderAccount />
+            <a className="btn orange" href="/host">
+              + List your campsite
+            </a>
+          </div>
         </header>
         {children}
         <SiteFooter />

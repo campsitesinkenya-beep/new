@@ -6,14 +6,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { db, read, today } from "../lib/data";
 import { Heart, MapPin, Search, CalendarDays, Users } from "lucide-react";
-export function Account() {
-  const [inApp, set] = useState(false);
-  useEffect(() => {
-    const { data } = db.auth.onAuthStateChange((_, s) => set(!!s));
-    return () => data.subscription.unsubscribe();
-  }, []);
-  return <a href="/account">{inApp ? "Account" : "Sign in"}</a>;
-}
 export function Finder({ p }) {
   const [date, set] = useState(p.checkin || "");
   return (
@@ -333,7 +325,7 @@ export function Submit({
     </form>
   );
 }
-export function Dashboard({ page }) {
+export function Dashboard({ page, tab }) {
   const [state, set] = useState(null);
   useEffect(() => {
     async function load() {
@@ -407,20 +399,7 @@ export function Dashboard({ page }) {
   if (!state) return <p>Loading account…</p>;
   if (state.error) return <p>{state.error}</p>;
   if (!state.user) return <Submit kind="login" label="Sign in" />;
-  return (
-    <Workspace
-      data={state}
-      page={
-        page === "account" &&
-        new URLSearchParams(window.location.search).has("bookings")
-          ? "bookings"
-          : page === "account" &&
-              new URLSearchParams(window.location.search).has("listings")
-            ? "listings"
-            : page
-      }
-    />
-  );
+  return <Workspace data={state} page={tab || page} />;
 }
 
 export function Claim({ id }) {
