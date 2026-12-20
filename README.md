@@ -10,7 +10,7 @@ For an empty Supabase project, link with the Supabase CLI and review `supabase d
 
 ## Checks and deployment
 
-Run `npm test`, `npm run lint`, `npm run build`, then `npm start`. Import the branch in Vercel as Next.js, configure the three environment variables for each environment and test a preview first. Verify email links, role isolation, moderation and booking status changes with test accounts on staging before production. Confirm photo rights and review location, pricing and policy text. No online payments. Booking requests require owner confirmation. Outbox delivery is not configured.
+Run `npm test`, `npm run lint`, `npm run build`, then `npm start`. Use HOSTAFRICA HCode for Next.js hosting and Supabase for the database. Connect the approved GitHub branch to a Node.js web service, set the three environment variables above before building, and test on staging first. Use npm ci and npm run build, then npm start with the assigned PORT. This app requires server rendering. Verify email links, role isolation, moderation and booking status changes with test accounts on staging before production. Confirm photo rights and review location, pricing and policy text. No online payments. Booking requests require owner confirmation. Outbox delivery is not configured.
 
 ## Data review
 
@@ -45,3 +45,9 @@ Camp Kenya has no built-in community feed. Migration 20261220030000 removes the 
 Email campsite opens the visitor's mail client. Only the public_email field is used. This field can be edited in Campsites or My listings. Never copy an account email or a private business email into this field without consent. The live launch dataset includes matched organisation contacts from the supplied workbook. Data updates are separate from the schema migration. Claim listing is available on unowned camps and requires login and administrator approval.
 
 Manage site → Analytics offers 7, 30 and 90 day reports. Traffic excludes opted-out browsers. Counts of saved listings and inventory are current totals. Homepage popularity is based on distinct browser sessions with campsite views over 30 days, with a minimum of three per result. Empty rankings remain hidden. Search reports omit queries containing digits, email markers or URL separators.
+
+## Camp Kenya publishing guidelines
+
+Founder [Blaire Gedi](https://x.com/BlaireGedi). The public platform email is campsitesinkenya@gmail.com. Edit the contact setting in Supabase through the admin dashboard. Keep campsite enquiries directed to each operator.
+
+Follow [Google Search Central](https://developers.google.com/search/docs/crawling-indexing/links-crawlable) for descriptive HTML links. Apply Koray Tuğberk Gübür’s topical map framework around finding campsites in Kenya. County, constituency, destination, camping type and campsite pages form the directory. Planning guides support decisions about cost, gear, safety and location. Connect each guide to the relevant directory page and related questions. Check links in both directions when publishing. Avoid empty location pages in the sitemap and keep wards out of navigation.

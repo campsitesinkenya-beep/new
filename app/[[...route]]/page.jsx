@@ -196,11 +196,37 @@ function Chips() {
     </div>
   );
 }
+const topics = [
+  [
+    "camping-in-naivasha",
+    "camping-in-maasai-mara",
+    "best-camping-sites-in-kenya",
+    "best-time-to-go-camping-in-kenya",
+  ],
+  [
+    "camping-safety-tips",
+    "national-park-camping-permits",
+    "camping-checklist-kenya",
+    "beginners-guide-to-camping-in-kenya",
+  ],
+  [
+    "family-camping-in-kenya",
+    "camping-checklist-kenya",
+    "camping-sites-with-tents-provided",
+    "best-glamping-destinations-in-kenya",
+  ],
+  [
+    "how-much-does-camping-cost-in-kenya",
+    "affordable-camping-sites-near-nairobi",
+    "beginners-guide-to-camping-in-kenya",
+    "best-camping-sites-in-kenya",
+  ],
+];
 const guides = () =>
   read(
     db
       .from("articles")
-      .select("title,slug,excerpt")
+      .select("title,slug,excerpt,listing_filter")
       .eq("status", "published")
       .order("published_at", { ascending: false }),
   );
@@ -322,7 +348,7 @@ async function Home() {
           </>
         )}
         <p>
-          {[contact.email, contact.phone, contact.address, contact.whatsapp]
+          {[contact.phone, contact.address, contact.whatsapp]
             .filter(Boolean)
             .join(" · ")}
         </p>
@@ -717,6 +743,9 @@ export default async function Page({ params, searchParams }) {
     if (slug) {
       const t = rows.find((x) => x.slug === slug);
       if (!t) notFound();
+      const localGuides = (await guides()).filter((g) =>
+        g.listing_filter?.[key]?.split?.(",").includes(slug),
+      );
       const children =
         key === "county"
           ? await read(
@@ -737,24 +766,32 @@ export default async function Page({ params, searchParams }) {
                 : "Camping in " + t.name
           }
           intro={
-            key === "county" ? (
-              <>
-                {t.intro}
-                <span className="flex gap-3 flex-wrap my-4">
-                  {children.map((x) => (
-                    <a key={x.slug} href={"/constituencies/" + x.slug}>
-                      {x.name}
-                    </a>
-                  ))}
-                </span>
-              </>
-            ) : key === "constituency" ? (
-              <a href={"/counties/" + t.counties.slug}>
-                Browse all stays in {t.counties.name} County →
-              </a>
-            ) : (
-              t.intro
-            )
+            <>
+              {" "}
+              {key === "county" ? (
+                <>
+                  {t.intro}
+                  <span className="flex gap-3 flex-wrap my-4">
+                    {children.map((x) => (
+                      <a key={x.slug} href={"/constituencies/" + x.slug}>
+                        {x.name}
+                      </a>
+                    ))}
+                  </span>
+                </>
+              ) : key === "constituency" ? (
+                <a href={"/counties/" + t.counties.slug}>
+                  Browse all stays in {t.counties.name} County →
+                </a>
+              ) : (
+                t.intro
+              )}{" "}
+              {localGuides.map((g) => (
+                <a key={g.slug} className="guide" href={"/guides/" + g.slug}>
+                  {g.title}
+                </a>
+              ))}
+            </>
           }
           p={{ ...p, [key]: slug }}
         />
@@ -784,6 +821,44 @@ export default async function Page({ params, searchParams }) {
           .maybeSingle(),
       );
       if (!a) notFound();
+      const related = (await guides())
+        .filter(
+          (g) =>
+            g.slug !== slug &&
+            topics.some(
+              (group) => group.includes(slug) && group.includes(g.slug),
+            ),
+        )
+        .slice(0, 3);
+      const query = filters(a.listing_filter || {});
+      if (query.sort === "recommended") delete query.sort;
+      const dest =
+        query.destination && Object.keys(query).length === 1
+          ? await read(
+              db
+                .from("destinations")
+                .select("name,slug")
+                .eq("slug", query.destination)
+                .maybeSingle(),
+            )
+          : null;
+      const params = new URLSearchParams(query).toString();
+      const label = dest
+        ? "Campsites in " + dest.name
+        : {
+            "affordable-camping-sites-near-nairobi":
+              "Campsites within 100 km of Nairobi",
+            "family-camping-in-kenya": "Family camps, cabins and farm stays",
+            "national-park-camping-permits":
+              "National park and public campsites",
+            "best-glamping-destinations-in-kenya":
+              "Glamping and luxury camps in Kenya",
+            "beginners-guide-to-camping-in-kenya": "Campsites with toilets",
+            "how-much-does-camping-cost-in-kenya":
+              "Compare campsite prices in Kenya",
+            "camping-sites-with-tents-provided":
+              "Explore tented camps in Kenya",
+          }[slug] || "Browse campsites across Kenya";
       return (
         <main className="prose">
           <a href="/guides">← All camping guides</a>
@@ -809,21 +884,19 @@ export default async function Page({ params, searchParams }) {
           <a
             className="btn"
             href={
-              "/campsites?" +
-              new URLSearchParams(filters(a.listing_filter || {}))
+              dest
+                ? "/destinations/" + dest.slug
+                : "/campsites" + (params ? "?" + params : "")
             }
           >
-            Explore campsites →
+            {label} →
           </a>
-          <h2>More travel tips</h2>
-          {(await guides())
-            .filter((g) => g.slug !== slug)
-            .slice(0, 3)
-            .map((g) => (
-              <a className="guide" href={"/guides/" + g.slug} key={g.slug}>
-                {g.title} →
-              </a>
-            ))}
+          {related.length > 0 && <h2>Related camping guides</h2>}
+          {related.map((g) => (
+            <a className="guide" href={"/guides/" + g.slug} key={g.slug}>
+              {g.title} →
+            </a>
+          ))}
         </main>
       );
     }

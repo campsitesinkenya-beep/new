@@ -1,3 +1,29 @@
+import { db } from "../lib/data";
+import { mailLink } from "../lib/directory";
+export const dynamic = "force-dynamic";
+async function Contact() {
+  const { data } = await db
+    .from("site_settings")
+    .select("value")
+    .eq("key", "contact")
+    .maybeSingle();
+  const email = data?.value?.email;
+  return (
+    <div className="flex flex-wrap justify-between gap-3 w-full border-t border-green-900/20 py-3">
+      <span>
+        Founded by{" "}
+        <a className="underline" href="https://x.com/BlaireGedi">
+          Blaire Gedi
+        </a>
+      </span>
+      {mailLink(email) && (
+        <a className="underline" href={mailLink(email)}>
+          {email}
+        </a>
+      )}
+    </div>
+  );
+}
 import Visits from "./visits";
 import "@fontsource-variable/inter/index.css";
 import "@fontsource-variable/plus-jakarta-sans/index.css";
@@ -52,6 +78,7 @@ export default function Layout({ children }) {
           <a href="/saved">Saved camps</a>
           <a href="/account">My account</a>
           <a href="/host">Host a camp</a>
+          <Contact />
         </footer>
       </body>
     </html>
