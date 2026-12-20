@@ -201,7 +201,15 @@ const fields = {
   reset: ["password"],
   newsletter: ["email"],
 };
-export function Submit({ kind, id, p = {}, label, units = [] }) {
+export function Submit({
+  kind,
+  id,
+  p = {},
+  label,
+  units = [],
+  fixed,
+  onIssued,
+}) {
   const [receipt, issued] = useState(null);
   const router = useRouter();
   const [msg, set] = useState(""),
@@ -209,7 +217,7 @@ export function Submit({ kind, id, p = {}, label, units = [] }) {
   async function submit(e) {
     e.preventDefault();
     const form = e.currentTarget,
-      v = Object.fromEntries(new FormData(form)),
+      v = { ...Object.fromEntries(new FormData(form)), ...fixed },
       mode = e.nativeEvent.submitter.value;
     wait(true);
     set("");
@@ -254,6 +262,7 @@ export function Submit({ kind, id, p = {}, label, units = [] }) {
           }),
         );
         issued(result);
+        onIssued?.();
         return;
       }
       const user_id = (await db.auth.getUser()).data.user?.id;
@@ -300,44 +309,48 @@ export function Submit({ kind, id, p = {}, label, units = [] }) {
           </select>
         </label>
       )}
-      {fields[kind].map((k) => (
-        <label key={k}>
-          {k.replaceAll("_", " ")}
-          {["body", "summary", "special_requests", "evidence"].includes(k) ? (
-            <textarea
-              name={k}
-              required={k !== "special_requests"}
-              minLength={kind === "review" ? 20 : 5}
-            />
-          ) : (
-            <input
-              name={k}
-              required={!["children"].includes(k)}
-              type={
-                k.includes("email")
-                  ? "email"
-                  : k === "password"
-                    ? "password"
-                    : k.startsWith("check_")
-                      ? "date"
-                      : ["adults", "children", "rating"].includes(k)
-                        ? "number"
-                        : "text"
-              }
-              min={k.startsWith("check_") ? today() : k === "children" ? 0 : 1}
-              max={k === "rating" ? 5 : undefined}
-              defaultValue={
-                {
-                  adults: p.guests || 2,
-                  children: 0,
-                  check_in: p.checkin,
-                  check_out: p.checkout,
-                }[k]
-              }
-            />
-          )}
-        </label>
-      ))}
+      {fields[kind]
+        .filter((k) => !fixed || !(k in fixed))
+        .map((k) => (
+          <label key={k}>
+            {k.replaceAll("_", " ")}
+            {["body", "summary", "special_requests", "evidence"].includes(k) ? (
+              <textarea
+                name={k}
+                required={k !== "special_requests"}
+                minLength={kind === "review" ? 20 : 5}
+              />
+            ) : (
+              <input
+                name={k}
+                required={!["children"].includes(k)}
+                type={
+                  k.includes("email")
+                    ? "email"
+                    : k === "password"
+                      ? "password"
+                      : k.startsWith("check_")
+                        ? "date"
+                        : ["adults", "children", "rating"].includes(k)
+                          ? "number"
+                          : "text"
+                }
+                min={
+                  k.startsWith("check_") ? today() : k === "children" ? 0 : 1
+                }
+                max={k === "rating" ? 5 : undefined}
+                defaultValue={
+                  {
+                    adults: p.guests || 2,
+                    children: 0,
+                    check_in: p.checkin,
+                    check_out: p.checkout,
+                  }[k]
+                }
+              />
+            )}
+          </label>
+        ))}
       <button disabled={busy}>{label}</button>
       {kind === "login" && (
         <>

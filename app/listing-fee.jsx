@@ -52,7 +52,9 @@ export default function ListingFee({ camp }) {
   if (!state || state.disabled) return null;
   return (
     <section className="panel stack">
-      <h3>One-time listing fee {state.mode === "test" ? "· Test mode" : ""}</h3>
+      <h3>
+        Lifetime · one payment {state.mode === "test" ? "· Test mode" : ""}
+      </h3>
       <p role="status">
         {state.error ||
           kes(state.amount / 100) +
@@ -65,8 +67,9 @@ export default function ListingFee({ camp }) {
       {!state.paid && (
         <>
           <p>
-            Payment covers this listing only. Camp Kenya reviews listings
-            separately.
+            Permanent benefits for one campsite. The first 15 distinct paying
+            hosts get a founding badge. No subscription. Listing approval is
+            separate.
           </p>
           {!state.error && (
             <button

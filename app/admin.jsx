@@ -1,4 +1,5 @@
 "use client";
+import { Plans } from "./members";
 import Editorial from "./editorial";
 import LinkAudit from "./link-audit";
 import SearchConsole from "./search-console";
@@ -129,6 +130,7 @@ export default function Admin({ user, search }) {
       <div className="switches">
         {[
           ...Object.keys(schema),
+          "Memberships",
           "SEO & content",
           "Google indexing",
           "Internal linking",
@@ -148,7 +150,9 @@ export default function Admin({ user, search }) {
           Discord or Substack. Only published links appear on the homepage.
         </p>
       )}
-      {section === "SEO & content" ? (
+      {section === "Memberships" ? (
+        <Plans />
+      ) : section === "SEO & content" ? (
         <Editorial />
       ) : section === "Internal linking" ? (
         <LinkAudit />

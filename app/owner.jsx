@@ -1,4 +1,5 @@
 "use client";
+import { Media } from "./members";
 import ListingFee from "./listing-fee";
 import { useState, useEffect } from "react";
 import { db, read, today } from "../lib/data";
@@ -377,6 +378,8 @@ export default function Owner({ user, owned, registering, search }) {
               )}
             </h3>
             <p>{camp.rejection_reason}</p>
+            <Media key={camp.id} id={camp.id} />
+            <a href="/pricing">View listing plans</a>
             <ListingFee key={camp.id + camp.status} camp={camp.id} />
             {camp.status === "published" && (
               <a href={"/campsites/" + camp.slug}>View public page →</a>
@@ -680,7 +683,7 @@ function Calendar({ rows, id, run }) {
           }}
         />
       </div>
-      <p>Green · Available　 Orange · Blocked　 Grey · Unconfirmed</p>
+      <p>Green · Available　 Grey · Blocked　 Grey · Unconfirmed</p>
       <div className="calendar">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
           <b key={d}>{d}</b>
@@ -701,6 +704,7 @@ function Calendar({ rows, id, run }) {
                   : undefined
               }
               className={status}
+              aria-pressed={date >= first && date <= last}
               aria-label={date + " " + status}
               disabled={date < today()}
               onClick={() => {

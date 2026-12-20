@@ -1,3 +1,4 @@
+import StayCalendar from "../stay-calendar";
 import { CampLinks, AreaLinks, GuideText } from "../linked";
 import { cache } from "react";
 import {
@@ -534,49 +535,61 @@ async function Detail({ slug, p }) {
       .maybeSingle(),
   );
   if (!c) notFound();
-  const [units, prices, photos, info, reviews] = await Promise.all([
-    read(
-      db
-        .from("accommodation_types")
-        .select("*")
-        .eq("campsite_id", c.id)
-        .order("sort"),
-    ),
-    read(
-      db
-        .from("campsite_prices")
-        .select("*")
-        .eq("campsite_id", c.id)
-        .order("sort"),
-    ),
-    read(
-      db
-        .from("campsite_images")
-        .select("*")
-        .eq("campsite_id", c.id)
-        .order("sort"),
-    ),
-    read(
-      db
-        .from("campsites")
-        .select(
-          "description,address,phone,public_email,website,whatsapp,rules,directions,cancellation_policy",
-        )
-        .eq("id", c.id)
-        .single(),
-    ),
-    read(
-      db
-        .from("reviews")
-        .select("rating,body,review_responses(body),review_images(id,url)")
-        .eq("campsite_id", c.id)
-        .eq("status", "approved"),
-    ),
-  ]);
+  const [benefits, videos, units, prices, photos, info, reviews] =
+    await Promise.all([
+      read(db.rpc("ck_benefits", { camp: c.id })),
+      read(
+        db
+          .from("ck_videos")
+          .select("video_id")
+          .eq("campsite_id", c.id)
+          .order("video_id"),
+      ),
+      read(
+        db
+          .from("accommodation_types")
+          .select("*")
+          .eq("campsite_id", c.id)
+          .order("sort"),
+      ),
+      read(
+        db
+          .from("campsite_prices")
+          .select("*")
+          .eq("campsite_id", c.id)
+          .order("sort"),
+      ),
+      read(
+        db
+          .from("campsite_images")
+          .select("*")
+          .eq("campsite_id", c.id)
+          .order("sort"),
+      ),
+      read(
+        db
+          .from("campsites")
+          .select(
+            "description,address,phone,public_email,website,whatsapp,rules,directions,cancellation_policy",
+          )
+          .eq("id", c.id)
+          .single(),
+      ),
+      read(
+        db
+          .from("reviews")
+          .select("rating,body,review_responses(body),review_images(id,url)")
+          .eq("campsite_id", c.id)
+          .eq("status", "approved"),
+      ),
+    ]);
   const wa = whatsappNumber(info.whatsapp, info.phone);
   return (
     <main>
       {c.verified && <span className="verified">✓ Verified owner</span>}
+      {benefits?.slot && (
+        <span className="verified">Founding member #{benefits.slot}</span>
+      )}
       <h1 data-campsite={c.id}>{c.name}</h1>
       {c.county_slug && (
         <a href={"/counties/" + c.county_slug}>{c.county} County</a>
@@ -592,6 +605,7 @@ async function Detail({ slug, p }) {
           <Art c={c} />
           <div className="cards">
             {photos
+              .slice(0, benefits?.photos || 3)
               .filter((x) => x.url !== c.image?.url)
               .map((x) => (
                 <figure key={x.id}>
@@ -603,6 +617,16 @@ async function Detail({ slug, p }) {
                 </figure>
               ))}
           </div>
+          {videos.slice(0, benefits?.videos || 0).map((v, i) => (
+            <iframe
+              className="w-full aspect-video rounded-xl my-4"
+              key={v.video_id}
+              loading="lazy"
+              allowFullScreen
+              title={c.name + " video " + (i + 1)}
+              src={"https://www.youtube-nocookie.com/embed/" + v.video_id}
+            />
+          ))}
           {units.map((u) => (
             <div className="panel" key={u.id}>
               <h3>{u.name}</h3>
@@ -730,15 +754,17 @@ async function Detail({ slug, p }) {
             <summary>Ask a question</summary>
             <Submit kind="inquiry" id={c.id} label="Send inquiry" />
           </details>
-          <Submit
-            units={units}
-            kind="booking"
-            id={c.id}
-            p={p}
-            label="Send booking request"
-          />
+          <a className="btn" href="#dates">
+            Choose dates
+          </a>
         </aside>
       </div>
+      <StayCalendar
+        camp={{ id: c.id, name: c.name, county: c.county, image: c.image }}
+        units={units}
+        prices={prices}
+        p={p}
+      />
       <CampLinks camp={c} />
     </main>
   );

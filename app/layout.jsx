@@ -81,6 +81,7 @@ export default function Layout({ children }) {
           <a href="/camping-types">Camping types</a>
           <a href="/saved">Saved camps</a>
           <a href="/account">My account</a>
+          <a href="/pricing">Listing prices</a>
           <a href="/host">Host a camp</a>
           <Contact />
           <div className="flex flex-wrap gap-3 items-center w-full justify-between py-2">

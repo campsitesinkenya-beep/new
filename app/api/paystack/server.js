@@ -1,11 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { origin } from "../../../lib/seo";
-import {
-  listingRef,
-  matchesPayment,
-  paystack,
-  feeMinor,
-} from "../../../lib/paystack";
+import { listingRef, matchesPayment, paystack } from "../../../lib/paystack";
 export function config() {
   const key = process.env.PAYSTACK_SECRET_KEY,
     mode = process.env.PAYSTACK_MODE,
@@ -23,7 +18,7 @@ export function config() {
     key,
     mode,
     site,
-    amount: feeMinor(process.env.LISTING_FEE_KES),
+    amount: 49900,
     db: createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, secret, {
       auth: { persistSession: false, autoRefreshToken: false },
     }),
