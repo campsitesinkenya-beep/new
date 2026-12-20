@@ -1,4 +1,5 @@
 "use client";
+import SearchConsole from "./search-console";
 import { useEffect, useState } from "react";
 import { db, read } from "../lib/data";
 import Insights from "./insights";
@@ -124,7 +125,7 @@ export default function Admin({ user, search }) {
   return (
     <div className="management">
       <div className="switches">
-        {Object.keys(schema).map((k) => (
+        {[...Object.keys(schema), "Google indexing"].map((k) => (
           <button
             key={k}
             aria-pressed={section === k}
@@ -140,7 +141,9 @@ export default function Admin({ user, search }) {
           Discord or Substack. Only published links appear on the homepage.
         </p>
       )}
-      {section === "Analytics" ? (
+      {section === "Google indexing" ? (
+        <SearchConsole />
+      ) : section === "Analytics" ? (
         <Insights />
       ) : (
         <Manager key={section} section={section} user={user} search={search} />

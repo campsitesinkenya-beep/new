@@ -59,3 +59,13 @@ Use `SITE_URL=https://www.campsitesinkenya.co.ke` in production. Set both Supaba
 The sitemap index at /sitemap.xml links to XML groups for pages, published campsites, published guides, counties, destinations and camping types. Constituencies join automatically once they have published stays. Filtered searches, private tools and empty listings stay out of the index. Each results page has a crawlable next link and its own canonical URL.
 
 After deployment verify /robots.txt, /sitemap.xml and every child XML file on the public host. Check the homepage, a guide, a campsite and a location in Google Search Console URL Inspection and Rich Results Test. Verify domain ownership, submit the sitemap index once, then monitor indexing and duplicate canonical reports. Recheck the production URL after DNS or hosting changes.
+
+## Google Search Console integration
+
+1. Verify the production site in Search Console. Enable the Google Search Console API in Google Cloud and create a dedicated service account.
+2. In Search Console, open Settings → Users and permissions and add the service account email with Full access to this property.
+3. In HCode, store the full service account JSON as the private environment variable `GSC_SERVICE_ACCOUNT_JSON`. Preserve the escaped newlines in the JSON. Keep it out of chat, Git, browser code and NEXT_PUBLIC variables. Restrict access to production and rotate credentials regularly.
+4. Set `GSC_PROPERTY=https://www.campsitesinkenya.co.ke/` for a verified URL-prefix property or `GSC_PROPERTY=sc-domain:campsitesinkenya.co.ke` for a verified domain property. Keep SITE_URL as the www origin without a trailing slash.
+5. Redeploy. Confirm the production sitemap is publicly reachable, then open Admin → Manage site → Google indexing. Submit the sitemap index once, check processing and inspect a public page. Google controls crawling and indexing.
+
+The POST endpoint /api/search-console verifies the Supabase bearer token and active admin role. JSON actions are submit, status and inspect. For inspect include a path such as /guides/camping-in-naivasha. Inspection reports the last known Google index state. It cannot request a crawl. Do not use the jobs and livestream Indexing API for directory pages.
