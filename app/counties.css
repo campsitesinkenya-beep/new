@@ -9,7 +9,6 @@ body:has(.discover-grid, .county-page) {
 :is(.discover-head, .discover-grid, .county-page, .discover-nav) {
   --green: #186746;
   --border: 1px solid #e1e8df;
-  --display: "Plus Jakarta Sans Variable", sans-serif;
   font: 500 14px/1.55 var(--display);
 }
 :is(.discover-grid, .county-page) :is(h1, h2, h3, h4, .btn, button) {

@@ -1,3 +1,4 @@
+import { ArrowUpRight } from "lucide-react";
 import { db, read } from "../lib/data";
 import { channel } from "../lib/directory";
 export default async function Groups() {
@@ -34,7 +35,7 @@ export default async function Groups() {
             {x.label}
             <small className="block">{channel(x.url)}</small>
           </span>
-          ↗
+          <ArrowUpRight size={16} aria-hidden="true" />
         </a>
       ))}
     </section>

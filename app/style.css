@@ -1,5 +1,11 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--display);
+  --font-mono: var(--display);
+}
 :root {
+  --display: "Bricolage Grotesque Variable", sans-serif;
   --forest: #173f28;
   --sand: #ede3d2;
   --orange: #b84a17;
@@ -7,16 +13,13 @@
 body {
   background: #faf8f3;
   color: #202820;
-  font:
-    15px/1.55 "Inter Variable",
-    sans-serif;
+  font: 15px/1.55 var(--display);
 }
 h1,
 h2,
 h3,
 .brand {
-  font-family: "Plus Jakarta Sans Variable", sans-serif;
-  font-weight: 850;
+  font-weight: 800;
   line-height: 1.18;
   letter-spacing: -0.035em;
 }
@@ -496,7 +499,9 @@ footer {
   }
 }
 .verified {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   background: #e1efdc;
   color: #173f28;
   padding: 4px 10px;
@@ -534,6 +539,8 @@ footer {
   padding: 12px;
 }
 svg.lucide {stroke-width:2.65}
+.leaflet-container {font-family:var(--display)}
+.verified svg {flex:none}
 .ck-pay{width:min(100%,480px);aspect-ratio:539/60;background:white url('/brands/payments.webp') 52.56% 59.47% / 114.47% auto no-repeat;border-radius:7px}
 .ck-scroll{overflow:auto;max-height:32rem;margin:1rem 0}
 .ck-scroll table{border-collapse:collapse;min-width:100%;text-align:left;font-size:.9rem}
@@ -587,14 +594,10 @@ svg.lucide {stroke-width:2.65}
   --ink:#1c1924;
   --paper:#fffdf7;
   --edge:#cec5b5;
-  --display:"Bricolage Grotesque Variable",sans-serif;
 }
 body {
   background: radial-gradient(#dcd5c6 0.85px,transparent 1px) center/22px 22px,#f5f0e6;
   color:var(--ink);
-}
-h1,h2,h3,.brand,header,button,.btn,.chips,.finder,.kicker {
-  font-family:var(--display);
 }
 h1,h2,h3,.brand {font-weight:800;letter-spacing:-.045em}
 h1 {line-height:1.05}
@@ -630,7 +633,7 @@ main,.hero {width:92%;max-width:1240px}
 .finder svg {flex-shrink:0}
 .chips {display:grid;grid-template-columns:repeat(8,1fr);gap:12px;overflow:visible;padding:0;margin-bottom:22px}
 .chips a {background:var(--paper);box-shadow:0 4px var(--edge);border:1px solid var(--edge);border-radius:14px;flex-direction:column;align-items:start;white-space:normal;padding:15px 12px;font-size:15px;color:var(--ink);line-height:1.2}
-.chips img {background:#e2efdf;border-radius:9px;padding:6px;width:39px;height:39px}
+.chips svg {background:#e2efdf;border-radius:9px;padding:6px;width:39px;height:39px}
 .chips a:hover,.card:hover {background:#f6fbe9;box-shadow:0 4px var(--ink);border-color:var(--ink)}
 .home>.split {display:block}
 .home>.split>aside {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));margin-top:30px}
@@ -678,7 +681,7 @@ main,.hero {width:92%;max-width:1240px}
  .finder input {font-size:16px}
  .chips {gap:10px 6px}
  .chips a {padding:9px 3px;align-items:center;text-align:center;font-size:12px;height:100%}
- .chips img {width:33px;height:33px}
+ .chips svg {width:33px;height:33px}
  .home h2 {font-size:23px}
  .listing .detail,.listing .split>aside {padding:15px}
  .listing .split {display:flex;flex-direction:column}

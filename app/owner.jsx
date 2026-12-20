@@ -1,4 +1,5 @@
 "use client";
+import { BadgeCheck } from "lucide-react";
 import { Media } from "./members";
 import ListingFee from "./listing-fee";
 import { useState, useEffect } from "react";
@@ -414,7 +415,9 @@ export default function Owner({ user, owned, registering, search }) {
             <h3>
               {camp.name} · {camp.status}{" "}
               {camp.verified && (
-                <span className="verified">✓ Verified owner</span>
+                <span className="verified">
+                  <BadgeCheck size={16} aria-hidden="true" /> Verified owner
+                </span>
               )}
             </h3>
             <p>{camp.rejection_reason}</p>
