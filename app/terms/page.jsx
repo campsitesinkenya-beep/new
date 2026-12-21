@@ -41,6 +41,15 @@ export default function Terms() {
         or part of a payment, the paid extras and the badge are removed. This
         does not take away any rights you have by law.
       </p>
+      <h2>Gear shop</h2>
+      <p>
+        We sell the items in our gear shop ourselves. Prices are in Kenya
+        shillings. Your order is agreed when you pay, or when we pack it if you
+        pay on delivery. If an item runs out or a price is clearly wrong, we
+        will tell you and return any money you paid. See{" "}
+        <a href="/shop/delivery">delivery</a> and{" "}
+        <a href="/shop/returns">returns and refunds</a>.
+      </p>
       <h2>Contact</h2>
       <p>
         <a href="mailto:campsitesinkenya@gmail.com">

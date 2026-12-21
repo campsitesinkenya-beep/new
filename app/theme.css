@@ -929,8 +929,7 @@ main .ck-trail {
 
 /* Directory covers and tiles */
 .county-page,
-.host-landing,
-.gear-shop {
+.host-landing {
   width: 92%;
   max-width: 1280px;
   margin: 12px auto 0;
@@ -1496,18 +1495,6 @@ main .sign-in-tabs button[aria-pressed="true"] {
 }
 .host-prep ul {
   list-style: disc;
-}
-.gear-shop h1 {
-  font-size: clamp(38px, 5vw, 66px);
-}
-.gear-shop-items article {
-  background: var(--sand);
-  border-radius: 24px;
-  display: flex;
-  flex-direction: column;
-}
-.gear-shop-items a {
-  margin-top: auto;
 }
 .ck-footer .ck-wordmark img {
   width: 205px;

@@ -14,11 +14,13 @@ import {
   Menu,
   Plus,
   Search,
+  ShoppingBag,
   UserRound,
   X,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useCount } from "./shop/basket";
 import HeaderAccount from "./header-account";
 import { CampIcon } from "./icons";
 import { guideArt } from "../lib/art";
@@ -188,7 +190,20 @@ const menu = [
   ],
   ["Map", "/map", null, ["/map"]],
   ["Guides", "/guides", GuideMenu, ["/guides"]],
+  ["Shop", "/shop", null, ["/shop"]],
 ];
+// Shows only when there is something in the basket.
+function Basket() {
+  const count = useCount();
+  if (!count) return null;
+  return (
+    <Link className="header-bag" href="/shop/basket" prefetch={false}>
+      <ShoppingBag size={21} aria-hidden="true" />
+      <span className="sr-only">Basket</span>
+      <b>{count}</b>
+    </Link>
+  );
+}
 function SearchBox({ id }) {
   return (
     <form action="/campsites" role="search">
@@ -386,6 +401,7 @@ export default function SiteHeader() {
         </nav>
         <SearchBox />
         <div className="header-actions">
+          <Basket />
           <HeaderAccount />
           <Link
             className="discover-host"

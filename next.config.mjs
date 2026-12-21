@@ -30,7 +30,7 @@ export default {
       {
         // Lets the back button show a public page again without loading it.
         source:
-          "/:page(|campsites|destinations|counties|constituencies|camping-types|guides|map|pricing|shop|brand|privacy|terms)/:slug*",
+          "/:page(|campsites|destinations|counties|constituencies|camping-types|guides|map|pricing|brand|privacy|terms)/:slug*",
         headers: [{ key: "Cache-Control", value: "private, no-cache" }],
       },
       {
