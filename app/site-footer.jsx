@@ -1,5 +1,5 @@
 import { LOGO_LIGHT } from "../lib/brand";
-import { ArrowRight, ArrowUp, Map, Mail, TentTree } from "lucide-react";
+import { ArrowRight, ArrowUp, Map, Mail } from "lucide-react";
 import { db } from "../lib/data";
 import { mailLink } from "../lib/directory";
 
@@ -117,23 +117,6 @@ export default function SiteFooter() {
               </ul>
             </section>
           ))}
-        </div>
-        <div className="ck-methods">
-          <div>
-            <TentTree size={23} />
-            <span>
-              <b>Listing payments via Paystack</b>
-              <small>
-                Payment options appear at checkout. Pay for stays directly with
-                the camp.
-              </small>
-            </span>
-          </div>
-          <div
-            className="ck-pay"
-            role="img"
-            aria-label="Visa, Mastercard, American Express and M-PESA"
-          />
         </div>
         <div className="ck-credits">
           <span>© {new Date().getFullYear()} Campsites in Kenya</span>
