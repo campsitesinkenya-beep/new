@@ -18,9 +18,12 @@ import "./directory.css";
 import "./controls.css";
 import "./header.css";
 import SiteHeader from "./site-header";
+import { tagManager, VERIFICATION } from "../lib/google";
+import { origin } from "../lib/seo";
 const base = process.env.SITE_URL || "https://www.campsitesinkenya.co.ke";
 export const metadata = {
   metadataBase: new URL(base),
+  verification: { google: VERIFICATION },
   icons: {
     icon: [
       { url: ICON, type: "image/svg+xml" },
@@ -44,6 +47,12 @@ export const metadata = {
 export default function Layout({ children }) {
   return (
     <html lang="en">
+      <head>
+        {/* Preview copies with SITE_INDEX=off stay out of the statistics. */}
+        {origin() && (
+          <script dangerouslySetInnerHTML={{ __html: tagManager }} />
+        )}
+      </head>
       <body id="page-top">
         <Visits />
         <SiteHeader />

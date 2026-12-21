@@ -13,7 +13,7 @@ export default function Privacy() {
     <main className="prose">
       <Breadcrumbs title="Privacy policy" path="/privacy" />
       <h1>Privacy policy</h1>
-      <p>Campsites in Kenya · 20 December 2026</p>
+      <p>Campsites in Kenya · 22 December 2026</p>
       <p>
         We use your account details to sign you in, manage listings and provide
         saved trips. Supabase provides authentication, storage and database
@@ -37,13 +37,14 @@ export default function Privacy() {
       <h2>Analytics and retention</h2>
       <p>
         We measure views, searches, referrals, contact clicks and requests to
-        improve listings. We use browser storage for login, preferences and
-        session attribution. Camps you view or save while signed out, and
-        unfinished listings, stay in your browser until you clear them or sign
-        in. Some area photos load from Wikimedia Commons and Google. Disable
-        optional tracking under Privacy &amp; account. We retain information
-        while needed for the service, dispute handling and financial record
-        keeping.
+        improve listings. We also use Google Tag Manager, which loads Google
+        measurement tools that may set cookies and receive your IP address. We
+        use browser storage for login, preferences and session attribution.
+        Camps you view or save while signed out, and unfinished listings, stay
+        in your browser until you clear them or sign in. Some area photos load
+        from Wikimedia Commons and Google. Disable optional tracking under
+        Privacy &amp; account. We retain information while needed for the
+        service, dispute handling and financial record keeping.
       </p>
       <h2>Your choices</h2>
       <p>
