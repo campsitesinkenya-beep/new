@@ -71,14 +71,15 @@ export default function GuestApplication({ counties, seats }) {
     start.current?.scrollIntoView({ block: "start" });
   }
 
-  async function submit(event) {
+  function showPreview(event) {
     event.preventDefault();
-    if (!preview) {
-      setError("");
-      setPreview(true);
-      scrollToForm();
-      return;
-    }
+    if (preview) return;
+    setError("");
+    setPreview(true);
+    scrollToForm();
+  }
+
+  async function sendApplication() {
     if (locked.current) return;
     locked.current = true;
     setBusy(true);
@@ -143,7 +144,7 @@ export default function GuestApplication({ counties, seats }) {
           </div>
         </div>
       ) : (
-        <form onSubmit={submit}>
+        <form onSubmit={showPreview}>
           <ol className="application-steps" aria-label="Application steps">
             <li aria-current={!preview ? "step" : undefined}>
               1 · Your details
@@ -324,7 +325,13 @@ export default function GuestApplication({ counties, seats }) {
                 <ArrowLeft size={17} /> Edit details
               </button>
             )}
-            <button className="btn orange" disabled={busy}>
+            <button
+              className="btn orange"
+              key={preview ? "submit" : "preview"}
+              type={preview ? "button" : "submit"}
+              onClick={preview ? sendApplication : undefined}
+              disabled={busy}
+            >
               {busy
                 ? "Submitting…"
                 : preview

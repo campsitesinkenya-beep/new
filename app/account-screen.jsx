@@ -79,7 +79,9 @@ export default function AccountScreen({ mode = "login", listing = false }) {
       if (mode === "logout") {
         const { error } = await db.auth.signOut({ scope: "local" });
         if (error) throw error;
-        location.assign(new URL("/", location.origin).href);
+        location.assign(
+          new URL(listing ? "/login?listing=1" : "/", location.origin).href,
+        );
         return;
       }
       if (mode === "recover") {
@@ -250,7 +252,7 @@ export default function AccountScreen({ mode = "login", listing = false }) {
           {accountForm && user && listing && (
             <p>
               Signed in as {user.email}.{" "}
-              <Link href="/sign-out">Switch account</Link>
+              <Link href="/sign-out?listing=1">Switch account</Link>
             </p>
           )}
           {(mode === "recover" || mode === "reset") && (

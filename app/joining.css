@@ -134,6 +134,9 @@
   border-radius: 26px;
   min-height: 46px;
 }
+.application-actions button:active:not(.heart) {
+  transform: none;
+}
 .application-actions button.application-back {
   color: var(--forest);
   background: #eaf1e6;
