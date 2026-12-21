@@ -52,7 +52,7 @@ export async function POST(req) {
     if (row?.paid_at) return reply({ ...info, paid: true });
     if (row && row.payer !== user.id)
       return reply(
-        { error: "Contact Camp Kenya about this listing fee." },
+        { error: "Contact Campsites in Kenya about this listing fee." },
         409,
       );
     if (!amount || !["pending", "published"].includes(owner.data.status))

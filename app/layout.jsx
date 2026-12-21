@@ -11,20 +11,26 @@ import "./counties.css";
 import "./discovery-finish.css";
 import "./explore.css";
 import "./pagination.css";
+import "./theme.css";
+import "./listing.css";
 import SiteHeader from "./site-header";
 const base = process.env.SITE_URL || "https://www.campsitesinkenya.co.ke";
 export const metadata = {
   metadataBase: new URL(base),
-  icons: { icon: { url: "/SVG/camp-kenya.svg", type: "image/svg+xml" } },
+  icons: {
+    icon: { url: "/SVG/campsites-in-kenya.svg", type: "image/svg+xml" },
+  },
   openGraph: {
-    siteName: "Camp Kenya",
+    siteName: "Campsites in Kenya",
     type: "website",
-    images: [{ url: "/sunset.webp", alt: "Camp Kenya outdoor escapes" }],
+    images: [
+      { url: "/sunset.webp", alt: "Campsites in Kenya outdoor escapes" },
+    ],
   },
   twitter: { card: "summary_large_image", images: ["/sunset.webp"] },
   title: {
-    default: "Camp Kenya | Find your wild in Kenya",
-    template: "%s | Camp Kenya",
+    default: "Campsites in Kenya | Find your next place to camp",
+    template: "%s | Campsites in Kenya",
   },
   description:
     "Discover camping spots, safari tents and glamping stays across Kenya. Explore by county, compare facilities and contact camps directly.",

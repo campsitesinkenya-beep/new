@@ -59,7 +59,7 @@ export async function POST(req) {
           error:
             e.message === "property"
               ? "Check GSC_PROPERTY in HCode."
-              : "Enter a public Camp Kenya page URL without filters.",
+              : "Enter a public Campsites in Kenya page URL without filters.",
         },
         400,
       );

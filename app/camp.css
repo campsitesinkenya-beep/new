@@ -620,7 +620,19 @@ body:has(.camp-page) {
     z-index: 29;
     padding-top: 0;
   }
-  .camp-page :is(#enquire, #reviews, #location, #dates, input, textarea, select, button, summary, a) {
+  .camp-page
+    :is(
+      #enquire,
+      #reviews,
+      #location,
+      #dates,
+      input,
+      textarea,
+      select,
+      button,
+      summary,
+      a
+    ) {
     scroll-margin-top: calc(var(--site-header-height) + 98px);
   }
 }

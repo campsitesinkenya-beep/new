@@ -1,12 +1,7 @@
-import {
-  ArrowRight,
-  CalendarDays,
-  ClipboardList,
-  MapPin,
-  MessageCircle,
-  ShieldCheck,
-} from "lucide-react";
-import { Dashboard } from "./actions";
+import { ArrowRight, CalendarDays, MapPin, MessageCircle } from "lucide-react";
+import Breadcrumbs from "./breadcrumbs";
+import DraftLink from "./draft-link";
+import ListingWizard from "./listing-wizard";
 
 const benefits = [
   [
@@ -30,59 +25,27 @@ export default function HostLanding({ applying }) {
   if (applying)
     return (
       <main className="host-apply">
-        <a className="host-back" href="/host">
-          ← Campsite listings
-        </a>
-        <div className="host-apply-heading">
-          <h1>List your campsite</h1>
-          <p>Add your details, preview the listing and send it for review.</p>
-        </div>
-        <div className="host-apply-grid">
-          <section
-            className="host-apply-form"
-            aria-label="Campsite application"
-          >
-            <Dashboard page="host" />
-          </section>
-          <aside className="host-prep">
-            <h2>
-              <ClipboardList size={22} aria-hidden="true" /> What you’ll need
-            </h2>
-            <ul>
-              <li>Your business name and contact details</li>
-              <li>The campsite’s county and constituency</li>
-              <li>A short description and a way for campers to reach you</li>
-            </ul>
-            <p>After submission, add photos from My listings.</p>
-            <h2>
-              <ShieldCheck size={22} aria-hidden="true" /> What happens next
-            </h2>
-            <p>
-              We review your campsite before it appears in the directory. You
-              can check its status in My listings.
-            </p>
-            <a href="/account?listings">
-              Manage my listings <ArrowRight size={16} />
-            </a>
-          </aside>
-        </div>
+        <Breadcrumbs title="List your campsite" path="/host" />
+        <h1>List your campsite</h1>
+        <p className="guide-lede">
+          About five minutes, and free. Stop any time, your answers are kept.
+        </p>
+        <ListingWizard />
       </main>
     );
 
   return (
     <main className="host-landing">
+      <Breadcrumbs title="List your campsite" path="/host" />
       <section className="host-intro">
         <div>
-          <span className="host-label">For campsite owners</span>
           <h1>List your campsite in Kenya</h1>
           <p>
             Give campers a place to discover your site, check availability and
             send a booking request.
           </p>
           <div className="host-actions">
-            <a className="btn orange" href="/host?apply=1">
-              Start a free listing <ArrowRight size={18} />
-            </a>
+            <DraftLink />
             <a href="/account?listings">Manage an existing listing</a>
           </div>
         </div>

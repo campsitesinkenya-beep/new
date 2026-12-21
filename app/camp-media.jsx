@@ -124,7 +124,9 @@ export function AvailabilityBar({ name }) {
       );
     }
     // Watch below the fold too, so jumping straight to the footer crosses a threshold.
-    const passed = new IntersectionObserver(update, { rootMargin: "0px 0px 3000px 0px" });
+    const passed = new IntersectionObserver(update, {
+      rootMargin: "0px 0px 3000px 0px",
+    });
     passed.observe(mobileLink);
     passed.observe(desktopLink);
     const observer = new IntersectionObserver(update, {

@@ -2,14 +2,14 @@ import Breadcrumbs from "../breadcrumbs";
 export const metadata = {
   title: "Privacy policy",
   description:
-    "How Camp Kenya handles profiles, booking enquiries, analytics, images and listing payments.",
+    "How Campsites in Kenya handles profiles, booking enquiries, analytics, images and listing payments.",
 };
 export default function Privacy() {
   return (
     <main className="prose">
       <Breadcrumbs title="Privacy policy" path="/privacy" />
       <h1>Privacy policy</h1>
-      <p>Camp Kenya · 20 December 2026</p>
+      <p>Campsites in Kenya · 20 December 2026</p>
       <p>
         We use your account details to sign you in, manage listings and provide
         saved trips. Supabase provides authentication, storage and database

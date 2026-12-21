@@ -276,7 +276,7 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
                     type: "application/json",
                   }),
                 );
-                a.download = "camp-kenya-account.json";
+                a.download = "campsites-in-kenya-account.json";
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(a.href), 2000);
               }, "Account export prepared.")

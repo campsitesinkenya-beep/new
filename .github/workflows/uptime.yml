@@ -1,4 +1,4 @@
-name: Camp Kenya availability
+name: Campsites in Kenya availability
 on:
   workflow_dispatch:
   schedule:
@@ -15,4 +15,4 @@ jobs:
           site=https://www.campsitesinkenya.co.ke
           curl -fsS --retry 2 --max-time 15 "$site/api/health" | grep '"ok":true'
           curl -fsS --retry 2 --max-time 15 "$site/" -o homepage
-          grep -q 'Camp Kenya' homepage
+          grep -q 'Campsites in Kenya' homepage

@@ -11,6 +11,8 @@ export default function Visits() {
     const guard = (e) => {
       const now = performance.now(),
         form = e.target;
+      // Stepped forms submit once per step and guard their own requests.
+      if (form.hasAttribute("data-steps")) return;
       if (now - (last.get(form) ?? -Infinity) < 1200) {
         e.preventDefault();
         e.stopImmediatePropagation();

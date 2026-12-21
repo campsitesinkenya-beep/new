@@ -2,7 +2,7 @@
 import { attribution } from "../lib/growth";
 import { Receipt } from "./tracking";
 import Workspace from "./workspace";
-import Owner from "./owner";
+import SignIn from "./sign-in";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { db, read, today } from "../lib/data";
@@ -160,9 +160,7 @@ const fields = {
   review: ["rating", "body"],
   claim: ["role_at_camp", "phone", "evidence"],
 
-  login: ["email", "password"],
   reset: ["password"],
-  newsletter: ["email"],
 };
 export function Submit({
   kind,
@@ -184,34 +182,14 @@ export function Submit({
     if (locked.current) return;
     locked.current = true;
     const form = e.currentTarget,
-      v = { ...Object.fromEntries(new FormData(form)), ...fixed },
-      mode = e.nativeEvent.submitter?.value;
+      v = { ...Object.fromEntries(new FormData(form)), ...fixed };
     wait(true);
     set("");
     try {
-      if (kind === "login" || kind === "reset") {
-        const res =
-          mode === "recover"
-            ? await db.auth.resetPasswordForEmail(v.email, {
-                redirectTo: location.origin + "/reset",
-              })
-            : kind === "reset"
-              ? await db.auth.updateUser(v)
-              : mode === "register"
-                ? await db.auth.signUp(v)
-                : await db.auth.signInWithPassword(v);
+      if (kind === "reset") {
+        const res = await db.auth.updateUser(v);
         if (res.error) throw res.error;
-        if (mode === "recover" || (mode === "register" && !res.data.session))
-          return set("Check your email for the next step.");
-        if (kind === "reset") router.replace("/account");
-        else location.reload();
-        return;
-      }
-      if (kind === "newsletter") {
-        await read(
-          db.rpc("newsletter_subscribe", { mail: v.email, src: "home" }),
-        );
-        set("Subscription received.");
+        router.replace("/account");
         return;
       }
       if (kind === "inquiry") {
@@ -321,16 +299,6 @@ export function Submit({
           </label>
         ))}
       <button disabled={busy}>{label}</button>
-      {kind === "login" && (
-        <>
-          <button value="register" disabled={busy}>
-            Create account
-          </button>
-          <button value="recover" formNoValidate disabled={busy}>
-            Send password reset email
-          </button>
-        </>
-      )}
       <span role="status">{msg}</span>
     </form>
   );
@@ -341,7 +309,6 @@ export function Dashboard({ page, tab }) {
     async function load() {
       const user = (await db.auth.getUser()).data.user;
       if (!user) return set({});
-      if (page === "host") return set({ user });
       const [profile, saved, bookings, owned, roles, notices] =
         await Promise.all([
           read(
@@ -409,9 +376,15 @@ export function Dashboard({ page, tab }) {
   }, [page]);
   if (!state) return <p role="status">Loading account…</p>;
   if (state.error) return <p>{state.error}</p>;
-  if (!state.user) return <Submit kind="login" label="Sign in" />;
-  if (page === "host")
-    return <Owner user={state.user} owned={[]} registering search="" />;
+  if (!state.user)
+    return (
+      <div className="sign-in-page">
+        <SignIn />
+        <div className="sign-in-art">
+          <p>Save camps, plan trips and keep every booking in one place.</p>
+        </div>
+      </div>
+    );
   return <Workspace data={state} page={tab || page} />;
 }
 
@@ -436,8 +409,7 @@ export function Claim({ id }) {
         <Submit kind="claim" id={id} label="Submit claim" />
       ) : (
         <>
-          <p>Sign in or create an account to continue.</p>
-          <Submit kind="login" label="Sign in" />
+          <SignIn title="Sign in to claim this camp" />
         </>
       )}
     </details>
