@@ -1595,6 +1595,8 @@ async function Content({ params, searchParams }) {
                   "listings",
                   "export",
                   "badges",
+                  "shop",
+                  "orders",
                 ].find((tab) => Object.hasOwn(p, tab))
               : undefined
           }

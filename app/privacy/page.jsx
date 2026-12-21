@@ -27,13 +27,22 @@ export default function Privacy() {
         listings, public profiles and photos. Papers you send us to prove who
         you are stay private.
       </p>
+      <h2>Gear shop orders</h2>
+      <p>
+        When you buy from the shop, we keep your name, phone number, email,
+        delivery address and what you bought. We use them to deliver your order
+        and to help you after. The person who delivers it gets your name, phone
+        number and address. We keep order records for our accounts. Your basket
+        stays on your device until you order. Order emails are sent by a company
+        called Resend.
+      </p>
       <h2>Payments and other companies</h2>
       <p>
-        When a host pays for a listing, Paystack gets their email and payment
-        details. We keep the payment number, the amount and whether it went
-        through, for our accounts. Maps, YouTube videos, WhatsApp and other
-        outside services may get your IP address when you use them. Some of
-        these companies may handle your data outside Kenya.
+        When you pay online, Paystack gets your email and payment details. We
+        keep the payment number, the amount and whether it went through, for our
+        accounts. Maps, YouTube videos, WhatsApp and other outside services may
+        get your IP address when you use them. Some of these companies may
+        handle your data outside Kenya.
       </p>
       <h2>How we count visits and how long we keep data</h2>
       <p>

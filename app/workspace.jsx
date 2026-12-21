@@ -8,7 +8,8 @@ import Owner from "./owner";
 import Admin from "./admin";
 import AwardBadges from "./award-badges";
 import ExportCamps from "./export-camps";
-import { Settings } from "lucide-react";
+import dynamic from "next/dynamic";
+import { Settings, Store } from "lucide-react";
 import { useState } from "react";
 import {
   Award,
@@ -33,6 +34,7 @@ import {
 } from "lucide-react";
 import { db, read, today } from "../lib/data";
 import "./workspace.css";
+const ShopAdmin = dynamic(() => import("./shop-admin"));
 export default function Workspace({ data, page }) {
   const { user, bookings, owned, pending, role } = data;
   const [profile, updateProfile] = useState(data.profile),
@@ -77,7 +79,11 @@ export default function Workspace({ data, page }) {
               ? "Export camps"
               : role === "Admin" && page === "badges"
                 ? "Award badges"
-                : "Overview",
+                : role === "Admin" && page === "shop"
+                  ? "Shop"
+                  : page === "orders"
+                    ? "Shop orders"
+                    : "Overview",
   );
   const [dark, theme] = useState(false),
     [compact, collapse] = useState(false),
@@ -95,6 +101,7 @@ export default function Workspace({ data, page }) {
     ...(admin
       ? [
           ["Manage site", Settings],
+          ["Shop", Store],
           ["Award badges", Award],
           ["Export camps", Download],
           ["Approvals", ShieldCheck],
@@ -414,6 +421,8 @@ export default function Workspace({ data, page }) {
             />
           ) : admin && tab === "Manage site" ? (
             <Admin user={user} search={q} />
+          ) : admin && tab === "Shop" ? (
+            <ShopAdmin user={user} q={q} />
           ) : admin && tab === "Export camps" ? (
             <ExportCamps />
           ) : admin && tab === "Award badges" ? (

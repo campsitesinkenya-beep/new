@@ -96,7 +96,7 @@ export default function Essentials() {
       </div>
       <div className="kit-cards">
         {gear.map(([item], i) => (
-          <a key={item} href={"/shop#" + productIds[i]} className="kit-item">
+          <a key={item} href={"/shop/" + productIds[i]} className="kit-item">
             <img
               loading="lazy"
               decoding="async"
@@ -195,48 +195,5 @@ export default function Essentials() {
         )}
       </dialog>
     </section>
-  );
-}
-
-const sampleProducts = [
-  "A small tent for two people on a weekend trip.",
-  "A hiking bag with room for water, warm clothes and a weekend kit.",
-  "A bag that rolls shut and keeps your spare clothes dry.",
-  "A kettle to boil water and make tea outdoors.",
-];
-
-export function GearShop() {
-  return (
-    <main className="gear-shop">
-      <h1>Camping gear shop</h1>
-      <p>
-        Look at some gear for your next trip. Email us to ask about prices and
-        what we have.
-      </p>
-      <div className="gear-shop-items">
-        {gear.map(([name], i) => (
-          <article key={name} id={productIds[i]}>
-            <img
-              {...picture("/kit-" + i + ".webp", "160px")}
-              alt=""
-              width="480"
-              height="480"
-              loading="lazy"
-            />
-            <h2>{name}</h2>
-            <p>{sampleProducts[i]}</p>
-            <a
-              className="btn"
-              href={
-                "mailto:campsitesinkenya@gmail.com?subject=" +
-                encodeURIComponent("Campsites in Kenya gear question: " + name)
-              }
-            >
-              Ask about this item <ArrowRight size={16} />
-            </a>
-          </article>
-        ))}
-      </div>
-    </main>
   );
 }

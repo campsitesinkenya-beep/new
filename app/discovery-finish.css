@@ -80,37 +80,14 @@
 .essentials a.kit-item i {
   color: #28523b;
 }
-.gear-shop,
 .host-landing,
 .host-apply {
   width: min(92%, 1200px);
   margin: 32px auto 64px;
 }
-.gear-shop-items,
 .host-content {
   display: grid;
   gap: 20px;
-}
-.gear-shop-items {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: 24px;
-}
-.gear-shop-items article {
-  scroll-margin-top: 110px;
-  padding: 20px;
-  border-radius: 20px;
-  background: #f5eee0;
-}
-.gear-shop-items img {
-  width: 100%;
-  height: auto;
-  border-radius: 12px;
-}
-.gear-shop-items h2 {
-  font-size: 22px;
-}
-.gear-shop-items a {
-  width: fit-content;
 }
 .host-intro {
   display: grid;
@@ -222,9 +199,6 @@
   .host-intro > img {
     max-height: 230px;
   }
-  .gear-shop-items {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   .discover-head .header-actions {
     justify-self: end;
   }
@@ -241,9 +215,6 @@
     white-space: normal;
     text-align: center;
     font-size: 11px;
-  }
-  .gear-shop-items article {
-    padding: 12px;
   }
 }
 .host-register .host-steps {

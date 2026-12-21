@@ -1,11 +1,14 @@
 "use client";
 import { useState, useEffect } from "react";
 import { db, read, today } from "../lib/data";
+import { photo } from "../lib/upload";
+import { ksh, orderPath, payments, statusName } from "../lib/shop";
 import { DateField } from "./date-field";
 import { planDates, itinerary } from "../lib/planner";
 import {
   MapPin,
   Route,
+  ShoppingBag,
   Camera,
   UserRound,
   History,
@@ -15,6 +18,7 @@ export const camperLinks = [
   ["Trip planner", Route],
   ["Recently viewed", History],
   ["My reviews", Camera],
+  ["Shop orders", ShoppingBag],
 
   ["My profile", UserRound],
   ["Privacy & account", LockKeyhole],
@@ -56,34 +60,21 @@ async function load(tab, id) {
           "*," + camp + ",review_images(id,url),review_responses(body)",
         ).order("created_at", { ascending: false }),
       );
+    case "Shop orders":
+      return read(
+        mine(
+          "shop_orders",
+          "id,reference,token,status,payment,method,pickup,total,created_at,shop_order_items(name,qty)",
+        ).order("created_at", { ascending: false }),
+      ).catch((e) => {
+        if (["42P01", "PGRST205"].includes(e.code)) return [];
+        throw e;
+      });
     case "My profile":
       return read(db.from("profiles").select("*").eq("id", id).single());
     case "Privacy & account":
       return read(mine("profile_private").single());
   }
-}
-async function photo(file, uid) {
-  if (!file?.size) return null;
-  if (
-    file.size > 12582912 ||
-    !["image/png", "image/jpeg", "image/webp"].includes(file.type)
-  )
-    throw Error("Choose a JPEG, PNG or WebP photo under 12 MB.");
-  const bitmap = await createImageBitmap(file),
-    canvas = document.createElement("canvas");
-  const scale = Math.min(1, 1500 / Math.max(bitmap.width, bitmap.height));
-  canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-  canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  const image = await new Promise((resolve) =>
-    canvas.toBlob(resolve, "image/webp", 0.84),
-  );
-  if (!image || image.type !== "image/webp" || image.size > 3145728)
-    throw Error("Please choose a smaller photograph.");
-  const path = uid + "/" + crypto.randomUUID() + ".webp";
-  await read(db.storage.from("photos").upload(path, image));
-  return db.storage.from("photos").getPublicUrl(path).data.publicUrl;
 }
 function Upload() {
   return (
@@ -142,6 +133,26 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
       <p role="status">{busy ? "Saving…" : msg}</p>
       {tab === "Trip planner" ? (
         <Planner {...{ data, run, id, matches, saved }} />
+      ) : tab === "Shop orders" ? (
+        <>
+          <a href="/shop">Go to the gear shop →</a>
+          {!data.length && <p>You have not ordered anything yet.</p>}
+          {data
+            .filter((o) => matches(o.reference, statusName(o)))
+            .map((o) => (
+              <article key={o.id} className="entry">
+                <a href={orderPath(o)}>{o.reference} →</a>
+                <strong>
+                  {o.shop_order_items
+                    .map((x) => x.qty + " × " + x.name)
+                    .join(", ")}
+                </strong>
+                <small>
+                  {ksh(o.total)} · {statusName(o)} · {payments[o.payment]}
+                </small>
+              </article>
+            ))}
+        </>
       ) : tab === "My profile" ? (
         <form
           onSubmit={(e) => {

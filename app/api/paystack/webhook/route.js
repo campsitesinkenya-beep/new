@@ -1,5 +1,11 @@
-import { signed, listingRef, refundDetails } from "../../../../lib/paystack";
-import { config, settle } from "../server";
+import {
+  signed,
+  listingRef,
+  refundDetails,
+  shopRef,
+} from "../../../../lib/paystack";
+import { config, settle, settleShop } from "../server";
+import { sendMail } from "../../shop/mail/send";
 export async function POST(req) {
   try {
     const ctx = config();
@@ -13,14 +19,18 @@ export async function POST(req) {
     if (event === "charge.success" && listingRef(data?.reference)) {
       if (!(await settle(ctx, data.reference))) throw Error("Settlement");
     }
+    if (event === "charge.success" && shopRef(data?.reference)) {
+      if (!(await settleShop(ctx, data.reference))) throw Error("Settlement");
+      await sendMail(ctx);
+    }
     if (event === "refund.processed") {
       const refunds = await refundDetails(data, ctx.key, ctx.mode);
       if (!refunds.length) throw Error("Refund format");
       for (const details of refunds) {
-        const result = await ctx.db.rpc("ck_refund_listing", {
-          ...details,
-          environment: ctx.mode,
-        });
+        const result = await ctx.db.rpc(
+          shopRef(details.ref) ? "shop_refund" : "ck_refund_listing",
+          { ...details, environment: ctx.mode },
+        );
         if (result.error || !result.data) throw Error("Refund");
       }
     }
