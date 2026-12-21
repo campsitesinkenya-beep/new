@@ -1,5 +1,6 @@
 "use client";
 
+import { direction } from "../lib/scroll";
 import { picture } from "../lib/pictures";
 import { LOGO } from "../lib/brand";
 import { useEffect, useRef, useState } from "react";
@@ -293,6 +294,21 @@ export default function SiteHeader() {
     timer.current = setTimeout(() => show(value), wait);
   }
   useEffect(() => () => clearTimeout(timer.current), []);
+  // Phones: the styles slide the bars away or back when this changes.
+  useEffect(() => {
+    const root = document.documentElement;
+    let last = scrollY,
+      now = "up";
+    root.dataset.scroll = now;
+    function move() {
+      const end = root.scrollHeight - innerHeight;
+      const [next, y] = direction(scrollY, last, now, end);
+      last = y;
+      if (next !== now) root.dataset.scroll = now = next;
+    }
+    addEventListener("scroll", move, { passive: true });
+    return () => removeEventListener("scroll", move);
+  }, [pathname]);
   return (
     <>
       <div className="discover-head" role="banner">
