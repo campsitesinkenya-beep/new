@@ -7,16 +7,16 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Campsite listing prices in Kenya",
   description:
-    "List your campsite for free or pay KSh 499 once for a permanent listing with a YouTube gallery. Keep direct bookings commission free.",
+    "List your campsite for free, or pay KSh 499 once to add more photos and YouTube videos. We take no share of your bookings.",
   ...(origin()
     ? { alternates: { canonical: origin() + "/pricing" } }
     : { robots: { index: false } }),
 };
 const rows = [
   ["Price", "KSh 0", "KSh 499, once"],
-  ["Commission on direct bookings", "None", "None"],
+  ["Our share of your bookings", "None", "None"],
   ["Website, WhatsApp, phone and email", true, true],
-  ["Availability calendar", true, true],
+  ["Calendar of free dates", true, true],
   ["Direct booking requests", true, true],
   ["Photos", "3", "15"],
   ["YouTube videos on your page", false, "3"],
@@ -45,9 +45,7 @@ export default async function Pricing() {
     <main className="ck-pricing">
       <Breadcrumbs title="Listing plans" path="/pricing" />
       <h1>List free. Pay once if you want more.</h1>
-      <p>
-        One campsite per listing, and we take no commission on direct bookings.
-      </p>
+      <p>One campsite per listing. We take no share of your bookings.</p>
       <div className="ck-tiers">
         <section className="stay-box">
           <TreePine size={36} aria-hidden="true" />
@@ -56,7 +54,7 @@ export default async function Pricing() {
           <p>Everything campers need to find you and get in touch.</p>
           {[
             "Website, WhatsApp, phone and email",
-            "Availability calendar",
+            "Calendar of free dates",
             "Direct booking requests",
             "3 photos",
           ].map((x) => (
@@ -73,7 +71,7 @@ export default async function Pricing() {
           <Sunrise size={36} aria-hidden="true" />
           <h2>{paidName}</h2>
           <h3>KSh 499 once</h3>
-          <p>More room to show the place. No renewal or monthly charge.</p>
+          <p>More room to show your place. You pay once, not every month.</p>
           {[
             "Everything in Free",
             "15 photos",
@@ -92,9 +90,10 @@ export default async function Pricing() {
         </section>
       </div>
       <p className="plan-note">
-        New here? Submit your campsite first, then upgrade it from your account.
+        New here? Send us your campsite first, then upgrade it from your
+        account.
         {slots > 0 &&
-          " Badges go to the first 15 distinct hosts with a verified payment. Starting checkout does not reserve one, and Lifetime stays KSh 499 afterwards."}
+          " Badges go to the first 15 hosts whose payment goes through. Starting to pay does not save one for you. After that, Lifetime still costs KSh 499."}
       </p>
       <section className="plan-table">
         <h2>Compare the plans</h2>

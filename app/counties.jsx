@@ -1,3 +1,4 @@
+import { picture } from "../lib/pictures";
 import Pagination from "./pagination";
 import { pageOffset, PAGE_SIZE } from "../lib/pagination";
 import {
@@ -29,13 +30,15 @@ function Cover({ id, title, subtitle, href }) {
   return (
     <div className="county-cover">
       <img
-        src={id === 21 ? "/sagana.webp" : "/camp-" + scene(id) + ".webp"}
+        {...picture(
+          id === 21 ? "/sagana.webp" : "/camp-" + scene(id) + ".webp",
+        )}
         alt=""
         fetchPriority="high"
       />
       <div>
         <span>
-          <Compass size={16} /> Explore Kenya
+          <Compass size={16} /> Find camps
         </span>
         <h1>{title}</h1>
         <p>{subtitle}</p>
@@ -209,7 +212,8 @@ export async function County({ county, p, places, guides, Cards }) {
             )}
             {params.checkin && (
               <p>
-                Blocked dates are excluded. Confirm availability with the host.
+                We hide camps that say they are full. Ask the host to be sure
+                there is space.
               </p>
             )}
             {data.items.length ? (
@@ -220,7 +224,7 @@ export async function County({ county, p, places, guides, Cards }) {
                 <h2>
                   {offset
                     ? "No more results on this page"
-                    : "No camps match these filters"}
+                    : "No camps match your choices"}
                 </h2>
                 <a href={offset ? link(params) : base + "#stays"}>
                   {offset
@@ -245,13 +249,12 @@ export async function County({ county, p, places, guides, Cards }) {
         <section className="county-empty">
           <TentTree size={36} />
           <h2>No camps listed in {name} yet</h2>
-          <p>Explore the Kenya map or add your campsite to this county.</p>
-          <a href="/map">Explore Kenya</a> ·{" "}
-          <a href="/host">List your campsite</a>
+          <p>Look at the map of Kenya, or add your campsite to this county.</p>
+          <a href="/map">Find camps</a> · <a href="/host">List your campsite</a>
         </section>
       )}
       <section className="county-local">
-        <h2>Explore {name} by constituency</h2>
+        <h2>{name} by constituency</h2>
         <div>
           {places.map((x) => (
             <a key={x.slug} href={"/constituencies/" + x.slug}>

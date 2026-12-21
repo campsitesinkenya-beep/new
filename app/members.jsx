@@ -73,7 +73,8 @@ export function Media({ id }) {
               onSubmit={(e) => {
                 e.preventDefault();
                 const code = videoId(e.currentTarget.video.value);
-                if (!code) return say("Enter a valid YouTube video link.");
+                if (!code)
+                  return say("That does not look like a YouTube link.");
                 save(
                   db
                     .from("ck_videos")

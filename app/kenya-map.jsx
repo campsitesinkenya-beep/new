@@ -1,6 +1,7 @@
 "use client";
+import "leaflet/dist/leaflet.css";
 import { useRef, useEffect, useState } from "react";
-import { artwork } from "../lib/data";
+import { artwork } from "../lib/basics";
 import { Expand, MapPin, RefreshCw } from "lucide-react";
 import { hasMapLocation } from "../lib/map-location";
 function link(label, href) {
@@ -38,6 +39,7 @@ export function MapView({ items, directory = false, listHref }) {
     let map,
       resize,
       deadline,
+      watcher,
       stopped = false;
     let tileLoaded = false;
     const sites = items.filter(hasMapLocation);
@@ -49,6 +51,16 @@ export function MapView({ items, directory = false, listHref }) {
       }, 12000);
     }
     async function mount() {
+      // The map code is large, so a map further down waits until it is near.
+      await new Promise((ready) => {
+        watcher = new IntersectionObserver(
+          (entries) => entries.some((x) => x.isIntersecting) && ready(),
+          { rootMargin: "500px" },
+        );
+        watcher.observe(container);
+      });
+      watcher.disconnect();
+      if (stopped) return;
       const L = await import("leaflet");
       if (stopped) return;
       const kenya = L.latLngBounds([
@@ -182,6 +194,7 @@ export function MapView({ items, directory = false, listHref }) {
     });
     return () => {
       stopped = true;
+      watcher?.disconnect();
       clearTimeout(deadline);
       resize?.disconnect();
       reset.current = null;
@@ -212,7 +225,7 @@ export function MapView({ items, directory = false, listHref }) {
             <MapPin size={17} />{" "}
             {first
               ? "Tap a tent pin to see campsites."
-              : "No matching camps have map coordinates."}
+              : "These camps are not on the map yet."}
           </span>
           <button type="button" onClick={() => reset.current?.()}>
             <Expand size={16} /> All Kenya
@@ -225,13 +238,13 @@ export function MapView({ items, directory = false, listHref }) {
         aria-label="Campsite map"
         className="ck-map-surface"
       />
-      {status === "loading" && <small role="status">Loading map tiles…</small>}
+      {status === "loading" && <small role="status">Loading the map…</small>}
       {failed && (
         <div className="ck-map-message">
           <p role="status">
             {status === "tiles"
-              ? "OpenStreetMap tiles are unavailable. You can still use the campsite pins."
-              : "The interactive map couldn’t load."}
+              ? "The map picture did not load. You can still use the campsite pins."
+              : "The map did not load."}
           </p>
           <button
             type="button"
@@ -243,7 +256,7 @@ export function MapView({ items, directory = false, listHref }) {
               }
             }}
           >
-            <RefreshCw size={15} /> Retry map
+            <RefreshCw size={15} /> Try again
           </button>
           {osmHref && <a href={osmHref}>Open in OpenStreetMap</a>}
           {listHref && <a href={listHref}>See list instead</a>}

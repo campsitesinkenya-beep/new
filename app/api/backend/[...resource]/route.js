@@ -4,6 +4,7 @@ import {
   serverKey,
   backendPath,
 } from "../../../../lib/public-config";
+import { changed } from "../../../../lib/server-cache";
 import { createHash } from "node:crypto";
 const limits = new Map();
 function allow(key, limit) {
@@ -115,6 +116,7 @@ async function backend(req) {
       redirect: "error",
       signal: AbortSignal.timeout(20000),
     });
+    changed(req.method, path, headers.has("authorization"), response.ok);
     const out = new Headers({
       "cache-control": "no-store",
       "x-robots-tag": "noindex",

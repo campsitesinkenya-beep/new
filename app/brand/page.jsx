@@ -7,7 +7,7 @@ import { origin } from "../../lib/seo";
 export const metadata = {
   title: "Brand and logo downloads",
   description:
-    "Download the Campsites in Kenya logo in SVG and PNG, with our colours, typeface and simple rules for using them.",
+    "Download the Campsites in Kenya logo in SVG and PNG. See our colours, our font and simple rules for using them.",
   ...(origin()
     ? { alternates: { canonical: origin() + "/brand" } }
     : { robots: { index: false } }),
@@ -17,11 +17,11 @@ const logos = [
   ["campsites-in-kenya-light", "Light logo", "For dark backgrounds", "dark"],
   ["campsites-in-kenya-mark", "Tent mark", "For small spaces", ""],
   ["campsites-in-kenya-icon", "App icon", "For profile pictures", "sand"],
-  ["campsites-in-kenya-fire", "Campfire", "A supporting picture", ""],
+  ["campsites-in-kenya-fire", "Campfire", "An extra picture", ""],
 ];
 const colours = [
   ["Forest", "#173F28", "Text and dark panels"],
-  ["Leaf", "#186746", "Supporting buttons and links"],
+  ["Leaf", "#186746", "Other buttons and links"],
   ["Ember", "#FF794D", "Main buttons"],
   ["Flame", "#F4622A", "The fire"],
   ["Sun", "#FFCA53", "Highlights"],
@@ -90,7 +90,7 @@ export default function Brand() {
           <h2>Name and type</h2>
           <p>
             Write our name as <b>Campsites in Kenya</b>, with a small “in”. Our
-            typeface is Bricolage Grotesque, free from Google Fonts.
+            font is Bricolage Grotesque, free from Google Fonts.
           </p>
         </div>
         <div>
@@ -100,8 +100,8 @@ export default function Brand() {
             <li>Keep the main logo at least 120 pixels or 30 mm wide.</li>
             <li>Don’t stretch, recolour or redraw it.</li>
             <li>
-              Don’t use it as your own logo, or in a way that suggests we run or
-              endorse your business.
+              Don’t use it as your own logo, or in a way that makes people think
+              we run or back your business.
             </li>
           </ul>
         </div>

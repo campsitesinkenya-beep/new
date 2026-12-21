@@ -1,15 +1,15 @@
 "use client";
 import { attribution } from "../lib/growth";
-import { Receipt } from "./tracking";
-import Workspace from "./workspace";
-import SignIn from "./sign-in";
-import { DeviceSaves, syncSaved } from "./saved";
+import Receipt from "./receipt";
+import dynamic from "next/dynamic";
 import { DateRange } from "./date-field";
 import { weekend } from "../lib/trips";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
-import { db, read, today } from "../lib/data";
+import { read, today } from "../lib/basics";
+import { account, withAccount } from "../lib/session";
 import { MapPin, Search, CalendarDays, Users, LocateFixed } from "lucide-react";
+const SignIn = dynamic(() => import("./sign-in"));
 export function Finder({ p, quick = false }) {
   const [start, setStart] = useState(p.checkin || ""),
     [end, setEnd] = useState(p.checkout || "");
@@ -86,7 +86,8 @@ export function Nearby({ base = "/campsites", params = {} }) {
     <>
       <button
         onClick={() => {
-          if (!navigator.geolocation) return set("Location unavailable");
+          if (!navigator.geolocation)
+            return set("We could not find where you are");
           set("Locating…");
           navigator.geolocation.getCurrentPosition(
             ({ coords: c }) => {
@@ -98,7 +99,10 @@ export function Nearby({ base = "/campsites", params = {} }) {
               set("");
               router.push(base + "?" + query + "#stays");
             },
-            () => set("Location unavailable. Search by town instead."),
+            () =>
+              set(
+                "We could not find where you are. Search for a town instead.",
+              ),
             { timeout: 9000 },
           );
         }}
@@ -150,6 +154,7 @@ export function Submit({
     wait(true);
     set("");
     try {
+      const { db } = await account();
       if (kind === "reset") {
         const res = await db.auth.updateUser(v);
         if (res.error) throw res.error;
@@ -159,7 +164,7 @@ export function Submit({
       if (kind === "inquiry") {
         await read(db.rpc("send_inquiry", { p: { ...v, campsite_id: id } }));
         form.reset();
-        set("Inquiry sent.");
+        set("Message sent.");
         return;
       }
       if (kind === "booking") {
@@ -190,13 +195,13 @@ export function Submit({
       form.reset();
       set(
         kind === "claim"
-          ? "Claim sent for admin review. Check your notifications for a decision."
-          : "Submitted successfully.",
+          ? "We got your claim. We will send the answer to your notifications."
+          : "Sent. Thank you.",
       );
     } catch (err) {
       set(
         err.code === "23505" && kind === "claim"
-          ? "Your claim is already awaiting review."
+          ? "We are already checking your claim."
           : err.message,
       );
     } finally {
@@ -209,9 +214,9 @@ export function Submit({
     <form className="panel stack" onSubmit={submit}>
       {units.length > 0 && (
         <label>
-          Accommodation
+          Where to sleep
           <select name="accommodation_type_id" required>
-            <option value="">Choose accommodation</option>
+            <option value="">Choose where to sleep</option>
             {units.map((u) => (
               <option key={u.id} value={u.id}>
                 {u.name}
@@ -267,116 +272,33 @@ export function Submit({
     </form>
   );
 }
-export function Dashboard({ page, tab }) {
-  const [state, set] = useState(null);
-  useEffect(() => {
-    async function load() {
-      const user = (await db.auth.getUser()).data.user;
-      if (!user) return set({});
-      await syncSaved(user);
-      const [profile, saved, bookings, owned, roles, notices] =
-        await Promise.all([
-          read(
-            db
-              .from("profiles")
-              .select("avatar_url,display_name")
-              .eq("id", user.id)
-              .single(),
-          ),
-          read(
-            db
-              .from("favourites")
-              .select("campsite_id,campsites(id,name,slug)")
-              .eq("user_id", user.id),
-          ),
-          read(
-            db
-              .from("booking_requests")
-              .select(
-                "id,created_at,user_id,reference,status,owner_note,check_in,check_out,campsites(name),contact_name,contact_phone,contact_email,adults,children,special_requests,accommodation_types(name)",
-              ),
-          ),
-          read(
-            db
-              .from("campsites")
-              .select("id,name,status")
-              .eq("owner_id", user.id),
-          ),
-          read(db.from("user_roles").select("role").eq("user_id", user.id)),
-          read(
-            db
-              .from("notifications")
-              .select("id,title,body,read_at,created_at")
-              .eq("user_id", user.id)
-              .order("created_at", { ascending: false })
-              .limit(500),
-          ),
-        ]);
-      const pending = roles.some((r) =>
-        ["admin", "super_admin"].includes(r.role),
-      )
-        ? await read(
-            db
-              .from("campsites")
-              .select("id,name,town,summary")
-              .eq("status", "pending"),
-          )
-        : null;
-      set({
-        user,
-        profile,
-        saved,
-        bookings,
-        owned,
-        pending,
-        notices,
-        role: pending
-          ? "Admin"
-          : owned.length || roles.some((r) => r.role === "owner")
-            ? "Owner"
-            : "Camper",
-      });
-    }
-    load().catch((err) => set({ error: err.message }));
-  }, [page]);
-  if (!state) return <p role="status">Loading account…</p>;
-  if (state.error) return <p>{state.error}</p>;
-  if (!state.user && page === "saved") return <DeviceSaves />;
-  if (!state.user)
-    return (
-      <div className="sign-in-page">
-        <SignIn />
-        <div className="sign-in-art">
-          <p>Save camps, plan trips and keep every booking in one place.</p>
-        </div>
-      </div>
-    );
-  return <Workspace data={state} page={tab || page} />;
-}
-
 export function Claim({ id }) {
-  const [user, set] = useState(null);
+  const [user, set] = useState(null),
+    [open, show] = useState(false);
   useEffect(() => {
-    const { data } = db.auth.onAuthStateChange((event, s) =>
-      set(s?.user || null),
-    );
-    return () => data.subscription.unsubscribe();
+    return withAccount((db) => {
+      const { data } = db.auth.onAuthStateChange((event, s) =>
+        set(s?.user || null),
+      );
+      return () => data.subscription.unsubscribe();
+    });
   }, []);
   return (
-    <details className="claimbox">
+    <details
+      className="claimbox"
+      onToggle={(e) => e.currentTarget.open && show(true)}
+    >
       <summary data-event="claim_click" className="btn orange">
         Claim listing
       </summary>
       <p>
-        Only owners and authorised managers can claim a listing. An
-        administrator reviews your evidence before granting access.
+        Only the owner or manager can claim a listing. Our team checks your
+        proof first.
       </p>
       {user ? (
         <Submit kind="claim" id={id} label="Submit claim" />
       ) : (
-        <>
-          <SignIn title="Sign in to claim this camp" />
-        </>
+        open && <SignIn title="Sign in to claim this camp" />
       )}
     </details>
   );

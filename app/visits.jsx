@@ -2,7 +2,7 @@
 import { attribution } from "../lib/growth";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { db } from "../lib/data";
+import { call } from "../lib/session";
 import { safeSearch } from "../lib/directory";
 export default function Visits() {
   const path = usePathname();
@@ -40,18 +40,10 @@ export default function Visits() {
         innerWidth < 700 ? "Mobile" : innerWidth < 1100 ? "Tablet" : "Desktop";
       const referrer = attribution();
       const record = (event, details = {}) =>
-        db
-          .rpc("track_event", {
-            visitor,
-            p: {
-              event,
-              path,
-              device,
-              referrer,
-              ...details,
-            },
-          })
-          .then(() => {});
+        call("track_event", {
+          visitor,
+          p: { event, path, device, referrer, ...details },
+        }).catch(() => {});
       record("page_view");
       let camp = null,
         tracked = false;

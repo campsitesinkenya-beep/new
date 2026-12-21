@@ -1,3 +1,4 @@
+import { CARD, picture } from "../lib/pictures";
 import Link from "next/link";
 import Pagination from "./pagination";
 import { placePhoto } from "../lib/places";
@@ -65,15 +66,14 @@ export default function Destinations({ rows, counts, params }) {
   return (
     <main className="county-page explore-page destination-page">
       <section className="county-cover explore-cover">
-        <img src="/county-view-1.webp" alt="" fetchPriority="high" />
+        <img {...picture("/county-view-1.webp")} alt="" fetchPriority="high" />
         <div>
           <span>
-            <MapPin size={16} /> Explore Kenya
+            <MapPin size={16} /> Find camps
           </span>
           <h1>Camping destinations in Kenya</h1>
           <p>
-            Plan a lakeside weekend, a coastal escape or a few days in the
-            highlands.
+            Plan a weekend by a lake, a beach trip or a few days in the hills.
           </p>
         </div>
         <a href="/map">
@@ -131,19 +131,20 @@ export default function Destinations({ rows, counts, params }) {
               .map(({ slug, name, kind, intro, image_url, counties }) => {
                 const [label, scene] = kinds[kind] || kinds.area;
                 const photo = /^https:\/\//i.test(image_url || "");
-                const licensed = photo ? null : placePhoto(slug, 640);
+                const licensed = photo ? null : placePhoto(slug, 960);
                 const count = counts[slug] || 0;
                 return (
                   <article className="destination-card" key={slug}>
                     <Link prefetch={false} href={"/destinations/" + slug}>
                       <div className="destination-art">
                         <img
-                          src={
+                          {...picture(
                             photo
                               ? image_url
                               : licensed?.url ||
-                                "/county-view-" + scene + ".webp"
-                          }
+                                  "/county-view-" + scene + ".webp",
+                            CARD,
+                          )}
                           width="640"
                           height="340"
                           loading="lazy"
@@ -163,7 +164,7 @@ export default function Destinations({ rows, counts, params }) {
                             {count
                               ? count +
                                 (count === 1 ? " campsite" : " campsites")
-                              : "Explore area"}
+                              : "See the area"}
                           </span>
                           <span className="btn" aria-label={"Explore " + name}>
                             Explore <ArrowRight size={16} />

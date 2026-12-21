@@ -106,7 +106,7 @@ function LinkListing({ user }) {
           maxLength={36}
           required
         />
-        <small>From your confirmation screen.</small>
+        <small>It was on the last screen when you sent your camp.</small>
       </label>
       {msg && (
         <p className="field-error" role="alert">

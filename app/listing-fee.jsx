@@ -31,7 +31,7 @@ export default function ListingFee({ camp }) {
         if (active) set(r);
       })
       .catch(() => {
-        if (active) set({ error: "Unable to check fee status." });
+        if (active) set({ error: "We could not check the payment." });
       });
     return () => {
       active = false;
@@ -44,7 +44,10 @@ export default function ListingFee({ camp }) {
       if (result.checkout) window.location.assign(result.checkout);
       else set(result);
     } catch {
-      set({ error: "Unable to verify payment. Check again before retrying." });
+      set({
+        error:
+          "We could not check the payment. Check again before you pay again.",
+      });
     } finally {
       wait(false);
     }
@@ -61,15 +64,14 @@ export default function ListingFee({ camp }) {
             (state.paid
               ? " · Paid"
               : state.pending
-                ? " · Awaiting verification"
+                ? " · Waiting for the payment to be checked"
                 : "")}
       </p>
       {!state.paid && (
         <>
           <p>
-            Permanent benefits for one campsite. The first 15 distinct paying
-            hosts get a founding badge. No subscription. Listing approval is
-            separate.
+            Extras for one campsite that last. The first 15 hosts to pay get a
+            founding badge. You pay once. We still have to approve your listing.
           </p>
           {!state.error && (
             <button
@@ -78,11 +80,11 @@ export default function ListingFee({ camp }) {
               disabled={busy}
               onClick={() => run("start")}
             >
-              {state.pending ? "Resume Paystack checkout" : "Pay with Paystack"}
+              {state.pending ? "Go back to Paystack" : "Pay with Paystack"}
             </button>
           )}
           <button type="button" disabled={busy} onClick={() => run("check")}>
-            Check payment status
+            Check my payment
           </button>
         </>
       )}

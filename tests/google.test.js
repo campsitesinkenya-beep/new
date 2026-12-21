@@ -5,10 +5,12 @@ import { GTM, tagManager } from "../lib/google.js";
 function run({ path = "/", stored = null, navigator = {} } = {}) {
   const added = [];
   const window = {
+    requestIdleCallback: (fn) => fn(),
     localStorage: { getItem: () => stored },
     location: { pathname: path },
   };
   const document = {
+    readyState: "complete",
     createElement: () => ({}),
     head: { appendChild: (el) => added.push(el.src) },
   };

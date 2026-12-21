@@ -1,0 +1,257 @@
+/* Home hero: the picture fills the whole width, the search sits on its edge. */
+.home-main {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+.home-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(540px, 40vw, 720px);
+  padding: 40px max(4%, (100% - 1280px) / 2) 128px;
+  background: #3a2c33;
+  color: #fff;
+}
+.home-hero > picture {
+  display: contents;
+}
+.home-hero > picture img,
+.home-hero > img {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+}
+.home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    90deg,
+    #0b2418d9,
+    #0b2418a8 30%,
+    #0b241840 50%,
+    transparent 64%
+  );
+}
+.home-hero h1 {
+  margin: 0;
+  max-width: 10.5em;
+  font-size: clamp(44px, 4.7vw, 66px);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.home-hero h1 em {
+  font-style: normal;
+  color: #ffd36b;
+}
+.home-hero-copy > p {
+  max-width: 28em;
+  margin: 18px 0 0;
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.5;
+  color: #fffaf0;
+}
+.home-hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+.home-hero-links .btn {
+  min-height: 50px;
+  padding-inline: 22px;
+  font-size: 16px;
+}
+.home-hero-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+  font-weight: 600;
+}
+.home-hero-facts li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.home-hero-facts svg {
+  color: #ffd36b;
+}
+
+.home-search {
+  position: relative;
+  z-index: 2;
+  width: 92%;
+  max-width: 1280px;
+  margin: -92px auto 0;
+}
+.finder {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr 1fr 0.7fr auto;
+  align-items: center;
+  margin: 0;
+  padding: 14px;
+  border-radius: 22px;
+  background: #fffdf8;
+  color: var(--pine);
+  box-shadow: 0 22px 50px -18px #06180f8c;
+}
+.finder > label,
+.finder > .date-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 18px;
+  border-right: 1px solid var(--rule-soft);
+  font-size: 13px;
+  font-weight: 750;
+}
+.finder > label:last-of-type {
+  border: 0;
+}
+.finder > label > svg,
+.finder > .date-field > svg {
+  flex: none;
+  width: 21px;
+  color: var(--ember-ink);
+}
+.finder > label > span {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.finder input:not([type="hidden"]) {
+  display: block;
+  width: 100%;
+  min-height: 26px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 16px;
+  font-weight: 500;
+  color: #24382c;
+}
+.finder > .finder-go:not(#x) {
+  min-height: 58px;
+  padding: 0 26px;
+  border-radius: 14px;
+  background: var(--ember);
+  color: #321b10;
+  font-size: 16px;
+}
+.finder > .finder-go:not(#x):hover {
+  background: #ff936d;
+}
+.finder-quick {
+  grid-column: 1/-1;
+  display: flex;
+  gap: 8px;
+  padding: 10px 8px 0;
+}
+.finder .finder-quick button:not(#x) {
+  min-height: 38px;
+  padding: 0 15px;
+  background: var(--sand);
+  color: var(--pine);
+  font-size: 14px;
+}
+.finder .finder-quick button[aria-pressed="true"]:not(#x) {
+  background: #cfe6cd;
+  color: var(--edge);
+}
+
+@media (max-width: 1100px) {
+  .finder {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .finder > label:first-of-type {
+    grid-column: 1/-1;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule-soft);
+    padding-bottom: 12px;
+  }
+  .finder > .finder-go:not(#x) {
+    grid-column: 1/-1;
+    width: 100%;
+    min-height: 52px;
+    margin-top: 8px;
+  }
+}
+@media (max-width: 760px) {
+  /* The phone picture has open sky at the top and the campers below it. */
+  .home-hero {
+    align-content: start;
+    align-items: start;
+    min-height: max(540px, 138vw);
+    padding: 26px 5% 0;
+  }
+  .home-hero > picture img {
+    object-position: 50% 100%;
+  }
+  .home-hero > img {
+    object-position: 64% center;
+  }
+  .home-hero::before {
+    background: linear-gradient(
+      180deg,
+      #0b2418b8,
+      #0b241899 36%,
+      #0b241826 50%,
+      transparent 58%
+    );
+  }
+  .home-hero h1 {
+    font-size: clamp(29px, 9vw, 56px);
+  }
+  .home-hero-copy > p {
+    margin-top: 12px;
+    font-size: 16px;
+  }
+  .home-hero-links {
+    gap: 10px;
+    margin-top: 18px;
+  }
+  .home-hero-links .btn {
+    min-height: 46px;
+    padding-inline: 18px;
+  }
+  /* The bar at the bottom of the phone already opens the map. */
+  .home-hero-links .is-quiet {
+    display: none;
+  }
+  .home-hero-facts {
+    display: none;
+  }
+  .home-search {
+    margin-top: -104px;
+  }
+  .finder {
+    grid-template-columns: 1fr 1fr;
+    padding: 10px 12px 14px;
+    border-radius: 20px;
+  }
+  .finder > label,
+  .finder > .date-field {
+    padding: 10px 8px;
+    border-right: 0;
+  }
+  .finder > label:last-of-type {
+    grid-column: 1/-1;
+    border-top: 1px solid var(--rule-soft);
+  }
+}

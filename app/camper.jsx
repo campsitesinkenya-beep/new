@@ -68,7 +68,7 @@ async function photo(file, uid) {
     file.size > 12582912 ||
     !["image/png", "image/jpeg", "image/webp"].includes(file.type)
   )
-    throw Error("Choose a JPEG, PNG or WebP up to 12 MB.");
+    throw Error("Choose a JPEG, PNG or WebP photo under 12 MB.");
   const bitmap = await createImageBitmap(file),
     canvas = document.createElement("canvas");
   const scale = Math.min(1, 1500 / Math.max(bitmap.width, bitmap.height));
@@ -95,8 +95,8 @@ function Upload() {
         accept="image/webp,image/jpeg,image/png"
       />
       <small>
-        Anyone with the image URL can view it. Only upload photos you have
-        permission to share.
+        Anyone with the link can see it. Only add photos you are allowed to
+        share.
       </small>
     </label>
   );
@@ -171,7 +171,7 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
               />
               <label>
                 <input type="checkbox" name="remove" />
-                Remove avatar from profile
+                Remove my photo
               </label>
             </>
           )}
@@ -229,7 +229,7 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
                 name="email_notifications"
                 defaultChecked={data.email_notifications}
               />
-              Email notification preference
+              Which emails do you want?
             </label>
             <label>
               <input
@@ -237,9 +237,9 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
                 name="marketing_opt_in"
                 defaultChecked={data.marketing_opt_in}
               />
-              Receive promotional emails
+              Send me offers and news
             </label>
-            <button className="primary">Save preferences</button>
+            <button className="primary">Save my choices</button>
           </form>
           <label>
             <input
@@ -252,7 +252,7 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
                 )
               }
             />
-            Pause analytics and browsing history on this browser
+            Stop counting my visits and saving my history on this browser
           </label>
           <button
             onClick={() =>
@@ -265,7 +265,7 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
               }, "Check your email for the reset link.")
             }
           >
-            Send password reset email
+            Email me a link to change my password
           </button>
           <button
             onClick={() =>
@@ -280,7 +280,7 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
                 a.download = "campsites-in-kenya-account.json";
                 a.click();
                 setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-              }, "Account export prepared.")
+              }, "Your data is ready.")
             }
           >
             Download my data
@@ -288,16 +288,16 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
           <details>
             <summary>Delete my account</summary>
             <p>
-              Export your data first. This permanently deletes your account and
-              personal uploads. Shared listings, necessary financial records and
-              anonymised reservations may remain. To arrange a listing transfer,
-              contact campsitesinkenya@gmail.com first.
+              Download your data first. This deletes your account and your
+              photos for good. We may keep shared listings, money records we
+              must keep, and bookings without your name. To pass a listing to
+              someone else, email campsitesinkenya@gmail.com first.
             </p>
             <button
               type="button"
               onClick={() => {
                 if (
-                  prompt("Type DELETE to permanently remove your account") !==
+                  prompt("Type DELETE to remove your account for good") !==
                   "DELETE"
                 )
                   return;
@@ -307,7 +307,7 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
                   );
                   if (roles.some((r) => r.role === "super_admin"))
                     throw Error(
-                      "Transfer super admin responsibilities before deleting your account.",
+                      "Make someone else super admin before you delete your account.",
                     );
                   for (const bucket of ["documents", "photos"]) {
                     const store = db.storage.from(bucket);
@@ -321,7 +321,7 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
                       );
                       if (!removed?.length)
                         throw Error(
-                          "Could not remove uploads. Please contact support.",
+                          "We could not remove your photos. Please email us.",
                         );
                     }
                   }
@@ -334,7 +334,7 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
                 }, "Account deleted.");
               }}
             >
-              Permanently delete account
+              Delete my account for good
             </button>
           </details>
         </>
@@ -343,7 +343,7 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
           {tab === "Recently viewed" && data.length > 0 && (
             <button
               onClick={() =>
-                confirm("Clear your campsite viewing history?") &&
+                confirm("Clear the list of camps you have looked at?") &&
                 run(() =>
                   read(db.from("recently_viewed").delete().eq("user_id", id)),
                 )
@@ -415,7 +415,7 @@ export default function Camper({ tab, user, q, saved, updateProfile }) {
                                   .from("review_images")
                                   .insert({ review_id: r.id, url }),
                               );
-                          }, "Review sent for moderation.");
+                          }, "Thank you. We will check your review and then show it.");
                         }}
                       >
                         {r.rating ? (
@@ -591,7 +591,7 @@ function Planner({ data, run, id, matches, saved }) {
                         {s.campsites.name}
                       </a>
                     ) : (
-                      "Unavailable camp"
+                      "This camp is no longer here"
                     )}
                   </strong>
                   <span>{s.nights || 1} nights</span>
@@ -707,8 +707,8 @@ function Planner({ data, run, id, matches, saved }) {
             <button className="primary">Add stop</button>
           </form>
           <p>
-            Sharing includes your display name, dates, stops and notes. A trip
-            does not reserve accommodation.
+            People with the link will see your name, dates, stops and notes. A
+            trip does not book a place to sleep.
           </p>
           {trip.visibility === "private" ? (
             <button
@@ -725,11 +725,11 @@ function Planner({ data, run, id, matches, saved }) {
                 )
               }
             >
-              Enable sharing by link
+              Share with a link
             </button>
           ) : (
             <>
-              <a href={link}>Preview shared trip</a>
+              <a href={link}>See the shared trip</a>
               <button
                 onClick={async () => {
                   try {
@@ -779,8 +779,8 @@ function Planner({ data, run, id, matches, saved }) {
       ) : (
         <p>
           {data.trips.length
-            ? "No matching trips."
-            : "Add dates now or save a wishlist for later."}
+            ? "No trips match."
+            : "Add dates now, or save places for later."}
         </p>
       )}
     </>

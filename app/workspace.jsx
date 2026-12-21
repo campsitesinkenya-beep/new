@@ -106,7 +106,7 @@ export default function Workspace({ data, page }) {
     waiting = bookings.filter((b) => b.status === "requested");
   const stats = [
     [
-      admin ? "Awaiting approval" : camper ? "Saved camps" : "My listings",
+      admin ? "Waiting for approval" : camper ? "Saved camps" : "My listings",
       admin ? pending.length : camper ? saved.length : owned.length,
       admin ? ShieldCheck : camper ? Heart : TentTree,
       admin ? "Approvals" : camper ? "Saved camps" : "My listings",
@@ -210,7 +210,7 @@ export default function Workspace({ data, page }) {
         <div className="promo">
           <Compass />
           <strong>Find your wild</strong>
-          <a href="/campsites">Explore camps →</a>
+          <a href="/campsites">See camps →</a>
         </div>
         <button
           title="Sign out"
@@ -278,13 +278,13 @@ export default function Workspace({ data, page }) {
               <span>Campsites in Kenya &nbsp; / &nbsp; {role}</span>
               <h1>
                 {admin
-                  ? "Review campsite submissions"
+                  ? "Check new campsites"
                   : camper
-                    ? "Plan your next escape"
-                    : "Manage your campsites"}
+                    ? "Plan your next trip"
+                    : "Look after your campsites"}
               </h1>
               {camper ? (
-                <a href="/map">Explore the map →</a>
+                <a href="/map">Open the map →</a>
               ) : admin ? (
                 <button onClick={() => go("Approvals")}>
                   Review listings →
@@ -305,7 +305,7 @@ export default function Workspace({ data, page }) {
             <div className="charts">
               <section>
                 <div className="line">
-                  <h3>Booking activity</h3>
+                  <h3>Booking requests over time</h3>
                   <div>
                     {[7, 14, 30].map((d) => (
                       <button
@@ -549,7 +549,7 @@ export default function Workspace({ data, page }) {
                 </table>
               </div>
             ) : (
-              <p>{q ? "No matching bookings." : "No bookings yet."}</p>
+              <p>{q ? "No bookings match." : "No bookings yet."}</p>
             )
           ) : tab === "My listings" ? (
             <Owner key={tab} user={user} owned={owned} search={q} />

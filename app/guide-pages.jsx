@@ -7,6 +7,7 @@ import Campfire from "./campfire";
 import { PlaceCredit } from "./place-credit";
 import { headings, readMinutes } from "../lib/linking";
 import { guideArt } from "../lib/art";
+import { CARD, picture } from "../lib/pictures";
 import { placePhoto } from "../lib/places";
 
 const day = (value) =>
@@ -17,7 +18,7 @@ const day = (value) =>
     timeZone: "Africa/Nairobi",
   });
 const minutes = (body) => readMinutes(body) + " min read";
-const picture = (a) => {
+const cover = (a) => {
   const place = a.listing_filter?.destination;
   if (/^https:\/\//.test(a.image_url || ""))
     return { url: a.image_url, alt: a.image_alt || "" };
@@ -25,7 +26,7 @@ const picture = (a) => {
 };
 
 function GuideCard({ guide, lead }) {
-  const { url, alt } = picture(guide);
+  const { url, alt } = cover(guide);
   return (
     <Link
       prefetch={false}
@@ -33,7 +34,7 @@ function GuideCard({ guide, lead }) {
       href={"/guides/" + guide.slug}
     >
       <img
-        src={url}
+        {...picture(url, lead ? "(max-width: 900px) 92vw, 760px" : CARD)}
         alt={alt}
         width="640"
         height="424"
@@ -71,8 +72,7 @@ export function GuideIndex({ rows, params }) {
     <main className="guide-index">
       <h1>Kenya camping guides</h1>
       <p className="guide-lede">
-        Short, practical answers on where to camp, what it costs and what to
-        pack.
+        Short, easy answers on where to camp, what it costs and what to pack.
       </p>
       <div className="guide-tools">
         <ChipRow className="guide-topics" label="Guide topics">
@@ -121,7 +121,7 @@ export function GuideIndex({ rows, params }) {
 export default function GuidePage({ article, related, cta }) {
   const { slug, title, body } = article;
   const parts = headings(body);
-  const photo = picture(article);
+  const photo = cover(article);
   return (
     <main className="guide-article">
       <div className="guide-head">
@@ -148,7 +148,13 @@ export default function GuidePage({ article, related, cta }) {
         </p>
       </div>
       <figure>
-        <img src={photo.url} alt={photo.alt} width="1280" height="640" />
+        <img
+          {...picture(photo.url, "(max-width: 1200px) 92vw, 1100px")}
+          alt={photo.alt}
+          width="1280"
+          height="640"
+          fetchPriority="high"
+        />
         {photo.source && <PlaceCredit photo={photo} />}
       </figure>
       <div className="guide-columns">

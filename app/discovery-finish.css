@@ -73,25 +73,6 @@
 .header-actions :is(.discover-host, .btn.orange) {
   border-radius: 28px;
 }
-
-.discover-essentials {
-  max-width: 1440px;
-  margin: 0 auto 56px;
-  padding: 0 4%;
-}
-.discover-essentials .essentials {
-  padding: clamp(14px, 2.2vw, 32px);
-  border: 1px solid #e8dfce;
-  border-radius: 24px;
-  background: #f7f3e8 radial-gradient(#dfd7c7 0.8px, transparent 0.8px) 0 0 /
-    19px 19px;
-}
-.discover-essentials .kit-heading {
-  margin-bottom: 16px;
-}
-.discover-essentials h2 {
-  margin: 0;
-}
 .kit-item:hover {
   color: #124e32;
   border-color: #639375;
@@ -156,10 +137,6 @@
 .host-intro p {
   color: #f0efe5;
   max-width: 40ch;
-}
-.host-label {
-  color: #eddaab;
-  font-weight: 750;
 }
 .host-actions {
   display: flex;
@@ -251,20 +228,10 @@
   .discover-head .header-actions {
     justify-self: end;
   }
-  .discover-essentials .kit-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @media (max-width: 475px) {
   .discover-head {
     gap: 6px;
-  }
-  .discover-logo {
-    font-size: 16px;
-  }
-  .discover-logo img {
-    width: 28px;
-    height: 28px;
   }
   .header-actions {
     gap: 3px;
@@ -323,67 +290,12 @@
 }
 
 @media (max-width: 360px) {
-  .discover-logo {
-    gap: 4px;
-    font-size: 15px;
-  }
-  .discover-logo img {
-    width: 25px;
-    height: 25px;
-  }
   .discover-head .header-signin {
     font-size: 12px;
   }
   .discover-head .discover-host {
     max-width: 105px;
   }
-}
-
-.host-apply-heading {
-  margin: 24px 0;
-}
-.host-apply-heading h1 {
-  margin: 0 0 10px;
-  font-size: clamp(36px, 5vw, 58px);
-}
-.host-back {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-}
-.host-apply-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 2.2fr) minmax(245px, 1fr);
-  gap: 22px;
-  align-items: start;
-}
-.host-apply-form {
-  --line: #ded9ca;
-  --soft: #fffefa;
-  min-width: 0;
-  padding: clamp(16px, 3vw, 34px);
-  background: #fffdf7;
-  border-radius: 20px;
-  border: 1px solid #e5dfd1;
-}
-.host-apply-form fieldset {
-  min-width: 0;
-}
-.host-apply-form .stack {
-  margin: 0;
-}
-.host-apply-grid .host-prep h2 {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 21px;
-}
-.host-apply-grid .host-prep ul {
-  list-style: disc;
-  margin-bottom: 12px;
-}
-.host-apply-grid .host-prep p + h2 {
-  margin-top: 22px;
 }
 .host-preview {
   margin: 12px 0 20px;
@@ -395,9 +307,4 @@
 .host-preview strong {
   display: block;
   font-size: 24px;
-}
-@media (max-width: 760px) {
-  .host-apply-grid {
-    grid-template-columns: 1fr;
-  }
 }

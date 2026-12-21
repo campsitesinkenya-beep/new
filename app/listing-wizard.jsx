@@ -58,7 +58,7 @@ const intros = [
   ],
   [
     "How do campers reach you?",
-    "Enquiries come straight to you, commission free.",
+    "Campers contact you directly. We take no share.",
   ],
   ["Your camp is ready to send", "Have a last look, then send it for review."],
 ];
@@ -550,7 +550,7 @@ export default function ListingWizard() {
         <div className="lw-sent" ref={top} tabIndex={-1}>
           <h2>{sent.name} is on its way</h2>
           <p>
-            We’ll review the details before the listing goes live.{" "}
+            We’ll check the details before the page goes live.{" "}
             {sent.receipt
               ? "To add photos and follow its status, create an account with " +
                 sent.email +
@@ -698,7 +698,7 @@ export default function ListingWizard() {
                   id="description"
                   label="Tell the full story"
                   optional
-                  hint="The setting, the pitches, what mornings are like."
+                  hint="What it looks like, where the tents go, what mornings are like."
                   wide
                 >
                   <textarea
@@ -761,7 +761,7 @@ export default function ListingWizard() {
                   id="directions"
                   label="Directions"
                   optional
-                  hint="Turnings, road condition, whether a 4x4 is needed."
+                  hint="Where to turn, how good the road is, and if you need a 4x4."
                   wide
                 >
                   <textarea {...bind("directions")} rows={3} />
@@ -1089,7 +1089,9 @@ function GuestSend({ busy, send }) {
       }}
     >
       <h2>Send it now</h2>
-      <p>No account needed. Tell us where to reach you about the review.</p>
+      <p>
+        No account needed. Tell us how to reach you when we have checked it.
+      </p>
       <label htmlFor="lw-guest-email">Your private email</label>
       <div>
         <input

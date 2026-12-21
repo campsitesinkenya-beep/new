@@ -2,8 +2,7 @@ import { ICON, ICON_PNG, SHARE } from "../lib/brand";
 import SiteFooter from "./site-footer";
 export const dynamic = "force-dynamic";
 import Visits from "./visits";
-import "@fontsource-variable/bricolage-grotesque/index.css";
-import "leaflet/dist/leaflet.css";
+import localFont from "next/font/local";
 import "./style.css";
 import "./camp.css";
 import "./footer.css";
@@ -18,9 +17,17 @@ import "./directory.css";
 import "./controls.css";
 import "./header.css";
 import "./award.css";
+import "./hero.css";
 import SiteHeader from "./site-header";
 import { tagManager, VERIFICATION } from "../lib/google";
 import { origin } from "../lib/seo";
+// Loaded early, with a matching fallback so text does not jump.
+const display = localFont({
+  src: "./fonts/bricolage-grotesque.woff2",
+  weight: "200 800",
+  variable: "--bricolage",
+  display: "swap",
+});
 const base = process.env.SITE_URL || "https://www.campsitesinkenya.co.ke";
 export const metadata = {
   metadataBase: new URL(base),
@@ -43,11 +50,11 @@ export const metadata = {
     template: "%s | Campsites in Kenya",
   },
   description:
-    "Discover camping spots, safari tents and glamping stays across Kenya. Explore by county, compare facilities and contact camps directly.",
+    "Find camping spots, safari tents and glamping stays in Kenya. Look by county, see what each camp has and contact it yourself.",
 };
 export default function Layout({ children }) {
   return (
-    <html lang="en">
+    <html lang="en" className={display.variable}>
       <head>
         {/* Preview copies with SITE_INDEX=off stay out of the statistics. */}
         {origin() && (
