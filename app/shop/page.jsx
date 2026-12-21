@@ -4,7 +4,7 @@ import { GearShop } from "../essentials";
 export const metadata = {
   title: "Camping gear shop",
   description:
-    "Ask Camp Kenya about tents, backpacks, dry bags and camp kettles.",
+    "Ask Campsites in Kenya about tents, backpacks, dry bags and camp kettles.",
   robots: { index: false, follow: true },
 };
 

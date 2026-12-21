@@ -7,10 +7,9 @@ import {
   Search,
   SlidersHorizontal,
   X,
-  CalendarDays,
-  Tent,
 } from "lucide-react";
 import { today } from "../lib/data";
+import { CampIcon } from "./icons";
 
 export function CountyList({ rows }) {
   const [q, setQ] = useState(""),
@@ -82,16 +81,49 @@ export function CountyList({ rows }) {
     </>
   );
 }
-function FilterForm({ base, params, options, close, nationwide, fixed }) {
+function Choices({ name, items, chosen, first = 5, type = "checkbox" }) {
+  const picked = (chosen || "").split(",");
+  const row = (x) => (
+    <label className="county-choice" key={x.slug}>
+      <input
+        type={type}
+        name={name}
+        value={x.slug}
+        defaultChecked={picked.includes(x.slug)}
+      />
+      <CampIcon slug={x.slug} size={17} />
+      {x.name.replace(/ Camping$/, "")}
+      <small>{x.count}</small>
+    </label>
+  );
+  const rest = items.slice(first);
+  return (
+    <>
+      {items.slice(0, first).map(row)}
+      {rest.length > 0 && (
+        <details open={rest.some((x) => picked.includes(x.slug))}>
+          <summary>Show {rest.length} more</summary>
+          {rest.map(row)}
+        </details>
+      )}
+    </>
+  );
+}
+// Order follows how people narrow a trip: place, dates, kind of stay,
+// must-haves, quality, then the finer details.
+function FilterForm({ base, params, options, close, fixed, priced, total }) {
   const [start, setStart] = useState(params.checkin || "");
   const [end, setEnd] = useState(params.checkout || "");
   const [busy, setBusy] = useState(false);
   function submit(event) {
     event.preventDefault();
     if (busy) return;
-    const values = new URLSearchParams();
+    const picked = {};
     for (const [key, val] of new FormData(event.currentTarget))
-      if (val.trim()) values.set(key, val.trim());
+      if (val.trim()) (picked[key] ??= []).push(val.trim());
+    const values = new URLSearchParams(
+      Object.entries(picked).map(([key, list]) => [key, list.join(",")]),
+    );
     const next = base + (values.size ? "?" + values : "");
     if (next === location.pathname + location.search) {
       close?.();
@@ -124,8 +156,8 @@ function FilterForm({ base, params, options, close, nationwide, fixed }) {
         )}
       </div>
       <div className="county-fields">
-        {["sort", "destination", "lat", "lng", "radius", fixed]
-          .filter((key, index, keys) => key && keys.indexOf(key) === index)
+        {["sort", "destination", "lat", "lng", "radius"]
+          .filter((key) => key !== fixed)
           .map(
             (k) =>
               params[k] && (
@@ -133,121 +165,67 @@ function FilterForm({ base, params, options, close, nationwide, fixed }) {
               ),
           )}
         <label>
-          {nationwide ? "Search campsites" : "Search this county"}
+          Where
           <input
             name="q"
             type="search"
-            placeholder="Camp or town"
+            placeholder="Camp, town or park"
             defaultValue={params.q}
           />
         </label>
-        {nationwide ? (
-          <div className="directory-selects">
-            {["county", "type"]
-              .filter((key) => key !== fixed)
-              .map((key) => (
-                <label key={key}>
-                  {key === "county" ? "County" : "Camping style"}
-                  <select
-                    name={key}
-                    aria-label={key === "county" ? "County" : "Camping style"}
-                    defaultValue={params[key] || ""}
-                  >
-                    <option value="">
-                      {key === "county" ? "All counties" : "All styles"}
+        {["county", "constituency"].map(
+          (key) =>
+            key !== fixed &&
+            options[key].length > 0 && (
+              <label key={key}>
+                {key === "county" ? "County" : "Constituency"}
+                <select name={key} defaultValue={params[key] || ""}>
+                  <option value="">
+                    {key === "county" ? "All of Kenya" : "All constituencies"}
+                  </option>
+                  {options[key].map(({ slug, name, count }) => (
+                    <option key={slug} value={slug}>
+                      {name + (count ? " (" + count + ")" : "")}
                     </option>
-                    {options[key].map(({ slug, name }) => (
-                      <option key={slug} value={slug}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
-          </div>
-        ) : (
-          <fieldset>
-            <legend>
-              <Tent size={17} />
-              Camping style
-            </legend>
-            {options.type.slice(0, 4).map((t) => (
-              <label className="county-choice" key={t.slug}>
-                <input
-                  type="radio"
-                  value={t.slug}
-                  name="type"
-                  defaultChecked={params.type === t.slug}
-                />
-                {t.name}
-                <small>{t.count}</small>
+                  ))}
+                </select>
               </label>
-            ))}
-            {options.type.length > 4 && (
-              <details
-                open={options.type.slice(4).some((t) => t.slug === params.type)}
-              >
-                <summary>More styles</summary>
-                {options.type.slice(4).map((t) => (
-                  <label className="county-choice" key={t.slug}>
-                    <input
-                      type="radio"
-                      value={t.slug}
-                      name="type"
-                      defaultChecked={params.type === t.slug}
-                    />
-                    {t.name}
-                    <small>{t.count}</small>
-                  </label>
-                ))}
-              </details>
-            )}
-            <label className="county-choice">
-              <input
-                type="radio"
-                value=""
-                name="type"
-                defaultChecked={!params.type}
-              />
-              Any style
-            </label>
-          </fieldset>
+            ),
         )}
         <fieldset>
-          <legend>
-            <CalendarDays size={17} />
-            Trip details
-          </legend>
-          <label>
-            Check in
-            <input
-              name="checkin"
-              type="date"
-              min={today()}
-              value={start}
-              onChange={(e) => {
-                setStart(e.target.value);
-                if (!e.target.value || end <= e.target.value) setEnd("");
-              }}
-            />
-          </label>
-          <label>
-            Check out
-            <input
-              name="checkout"
-              type="date"
-              disabled={!start}
-              min={
-                start
-                  ? new Date(Date.parse(start) + 86400000)
-                      .toISOString()
-                      .slice(0, 10)
-                  : undefined
-              }
-              value={end}
-              onChange={(e) => setEnd(e.target.value)}
-            />
-          </label>
+          <legend>When and who</legend>
+          <div className="filter-dates">
+            <label>
+              Check in
+              <input
+                name="checkin"
+                type="date"
+                min={today()}
+                value={start}
+                onChange={(e) => {
+                  setStart(e.target.value);
+                  if (!e.target.value || end <= e.target.value) setEnd("");
+                }}
+              />
+            </label>
+            <label>
+              Check out
+              <input
+                name="checkout"
+                type="date"
+                disabled={!start}
+                min={
+                  start
+                    ? new Date(Date.parse(start) + 86400000)
+                        .toISOString()
+                        .slice(0, 10)
+                    : undefined
+                }
+                value={end}
+                onChange={(e) => setEnd(e.target.value)}
+              />
+            </label>
+          </div>
           <label>
             Guests
             <input
@@ -260,56 +238,71 @@ function FilterForm({ base, params, options, close, nationwide, fixed }) {
             />
           </label>
         </fieldset>
-        {["constituency", "activity", "amenity"].map(
-          (key) =>
-            key !== fixed &&
-            options[key].length > 0 && (
-              <label key={key}>
-                {
-                  {
-                    constituency: "Constituency",
-                    activity: "Activity",
-                    amenity: "Facility",
-                  }[key]
-                }
-                <select name={key} defaultValue={params[key] || ""}>
-                  <option value="">All</option>
-                  {options[key].map((t) => (
-                    <option key={t.slug} value={t.slug}>
-                      {t.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ),
+        {fixed !== "type" && options.type.length > 0 && (
+          <fieldset>
+            <legend>Camping style</legend>
+            <Choices name="type" items={options.type} chosen={params.type} />
+          </fieldset>
         )}
-        <label>
-          Maximum price (KSh)
-          <input
-            name="max"
-            type="number"
-            min={0}
-            placeholder="Any price"
-            defaultValue={params.max}
-          />
-        </label>
-        <label>
-          Minimum rating
-          <select name="rating" defaultValue={params.rating || ""}>
-            <option value="">Any rating</option>
-            {[3, 4, 4.5].map((n) => (
-              <option key={n} value={n}>
-                {n}+ stars
-              </option>
-            ))}
-          </select>
-        </label>
+        {options.amenity.length > 0 && (
+          <fieldset>
+            <legend>Must-haves</legend>
+            <Choices
+              name="amenity"
+              items={options.amenity}
+              chosen={params.amenity}
+            />
+          </fieldset>
+        )}
+        {priced && (
+          <label>
+            Most you’d pay (KSh)
+            <input
+              name="max"
+              type="number"
+              min={0}
+              placeholder="Any price"
+              defaultValue={params.max}
+            />
+          </label>
+        )}
         <fieldset>
-          <legend>Preferences</legend>
+          <legend>Guest rating</legend>
+          <div className="filter-ratings">
+            {[
+              ["", "Any"],
+              ["4", "4+"],
+              ["4.5", "4.5+"],
+            ].map(([value, label]) => (
+              <label key={label}>
+                <input
+                  type="radio"
+                  name="rating"
+                  value={value}
+                  defaultChecked={(params.rating || "") === value}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {options.activity.length > 0 && (
+          <fieldset>
+            <legend>Things to do</legend>
+            <Choices
+              name="activity"
+              items={options.activity}
+              chosen={params.activity}
+              first={4}
+            />
+          </fieldset>
+        )}
+        <fieldset>
+          <legend>Good for</legend>
           {Object.entries({
-            family: "Family friendly",
-            pets: "Pets allowed",
-            accessible: "Accessible facilities",
+            family: "Families",
+            pets: "Pets",
+            accessible: "Step-free access",
           }).map(([k, v]) => (
             <label key={k} className="county-choice">
               <input
@@ -325,7 +318,12 @@ function FilterForm({ base, params, options, close, nationwide, fixed }) {
       </div>
       <div className="county-apply">
         <button type="submit" disabled={busy}>
-          {busy ? "Finding camps…" : "Apply filters"} <ArrowRight size={17} />
+          {busy
+            ? "Finding camps…"
+            : close && total
+              ? "Update " + total + " results"
+              : "Show campsites"}{" "}
+          <ArrowRight size={17} />
         </button>
       </div>
     </form>
@@ -371,7 +369,7 @@ export function CountyFilters(props) {
     </>
   );
 }
-export function CountySort({ params, base }) {
+export function CountySort({ params, base, priced }) {
   return (
     <label className="county-sort">
       <ArrowUpDown size={16} />
@@ -388,7 +386,7 @@ export function CountySort({ params, base }) {
         <option value="">Recommended</option>
         <option value="rating">Top rated</option>
         <option value="newest">Newest</option>
-        <option value="price_asc">Lowest price</option>
+        {priced && <option value="price_asc">Lowest price</option>}
         {params.lat && <option value="nearest">Nearest</option>}
       </select>
     </label>

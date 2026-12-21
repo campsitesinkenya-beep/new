@@ -8,7 +8,7 @@ import {
   X,
   Images,
 } from "lucide-react";
-export function ShareCamp() {
+export function ShareCamp({ label = "Share camp" }) {
   const [message, set] = useState("");
   async function share() {
     const url = location.origin + location.pathname;
@@ -19,12 +19,11 @@ export function ShareCamp() {
       set("Link copied");
       setTimeout(() => set(""), 2500);
     } catch (error) {
-      if (error.name !== "AbortError")
-        window.prompt("Copy this camp link", url);
+      if (error.name !== "AbortError") window.prompt("Copy this link", url);
     }
   }
   return (
-    <button type="button" onClick={share} aria-label="Share camp">
+    <button type="button" onClick={share} aria-label={label}>
       <Share2 size={18} />
       <span aria-live="polite">{message || "Share"}</span>
     </button>
@@ -124,7 +123,9 @@ export function AvailabilityBar({ name }) {
       );
     }
     // Watch below the fold too, so jumping straight to the footer crosses a threshold.
-    const passed = new IntersectionObserver(update, { rootMargin: "0px 0px 3000px 0px" });
+    const passed = new IntersectionObserver(update, {
+      rootMargin: "0px 0px 3000px 0px",
+    });
     passed.observe(mobileLink);
     passed.observe(desktopLink);
     const observer = new IntersectionObserver(update, {

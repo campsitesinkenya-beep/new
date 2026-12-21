@@ -35,17 +35,9 @@ async function locations() {
   );
   return { counties, seats };
 }
-function Register({ user, camp = {}, loc, run }) {
-  const draftKey = "ck-listing-draft:" + user.id;
+function Register({ user, camp, loc, run }) {
   const [step, next] = useState(0),
-    [v, update] = useState(() => {
-      if (camp.id || typeof window === "undefined") return camp;
-      try {
-        return JSON.parse(window.sessionStorage.getItem(draftKey)) || camp;
-      } catch {
-        return camp;
-      }
-    }),
+    [v, update] = useState(camp),
     [profile, setProfile] = useState(null);
   useEffect(() => {
     read(
@@ -78,41 +70,21 @@ function Register({ user, camp = {}, loc, run }) {
     run(async () => {
       const details = pick(pages[1][1] + " " + pages[2][1]);
       const business = pick(pages[0][1]);
-      if (!camp.id) await read(db.rpc("become_owner"));
       await read(
         db
           .from("campsite_owners")
           .upsert({ ...business, user_id: user.id }, { onConflict: "user_id" }),
       );
-      if (camp.id)
-        await read(
-          db
-            .from("campsites")
-            .update(details)
-            .eq("id", camp.id)
-            .eq("owner_id", user.id)
-            .eq("updated_at", camp.updated_at)
-            .select()
-            .single(),
-        );
-      else
-        await read(
-          db
-            .from("campsites")
-            .insert({
-              ...details,
-              owner_id: user.id,
-              slug: "",
-              status: "pending",
-            })
-            .select()
-            .single(),
-        );
-      if (!camp.id) {
-        try {
-          window.sessionStorage.removeItem(draftKey);
-        } catch {}
-      }
+      await read(
+        db
+          .from("campsites")
+          .update(details)
+          .eq("id", camp.id)
+          .eq("owner_id", user.id)
+          .eq("updated_at", camp.updated_at)
+          .select()
+          .single(),
+      );
       location.assign(new URL("/account?listings=1", location.origin).href);
     });
   }
@@ -132,9 +104,7 @@ function Register({ user, camp = {}, loc, run }) {
             "Your business details are shared across your listings. Your business email is private.",
             "Choose the county and constituency where campers can find you.",
             "Your campsite phone, WhatsApp and public email appear on the listing.",
-            camp.id
-              ? "Check the details before saving."
-              : "Check the details before sending your listing for review.",
+            "Check the details before saving.",
           ][step]
         }
       </p>
@@ -190,14 +160,6 @@ function Register({ user, camp = {}, loc, run }) {
                     ...(k === "county_id" ? { constituency_id: "" } : {}),
                   };
                   update(change);
-                  if (!camp.id) {
-                    try {
-                      window.sessionStorage.setItem(
-                        draftKey,
-                        JSON.stringify(change),
-                      );
-                    } catch {}
-                  }
                 },
               };
               return (
@@ -285,14 +247,14 @@ function Register({ user, camp = {}, loc, run }) {
           </button>
         ) : (
           <button type="submit" key="save" className="primary">
-            {camp.id ? "Save changes" : "Submit for approval"}
+            Save changes
           </button>
         )}
       </div>
     </form>
   );
 }
-export default function Owner({ user, owned, registering, search }) {
+export default function Owner({ user, owned, search }) {
   const [id, pick] = useState(
       () =>
         owned.find(
@@ -309,7 +271,7 @@ export default function Owner({ user, owned, registering, search }) {
     [counter, refresh] = useState(0),
     [row, edit] = useState(null);
   const saving = useRef(false);
-  const campId = registering ? "" : id;
+  const campId = id;
   useEffect(() => {
     let current = true;
     async function load() {
@@ -404,7 +366,7 @@ export default function Owner({ user, owned, registering, search }) {
     config = tables[tab];
   return (
     <fieldset disabled={busy} className="management">
-      {!registering && owned.length > 0 && (
+      {owned.length > 0 && (
         <>
           <select
             aria-label="Choose campsite"
@@ -447,11 +409,10 @@ export default function Owner({ user, owned, registering, search }) {
       <p role="status">{busy ? "Saving…" : err || (!data ? "Loading…" : "")}</p>
       {data &&
         (!campId ? (
-          registering ? (
-            <Register user={user} loc={data.loc} run={run} />
-          ) : (
-            <p>Add your first campsite to manage availability and prices.</p>
-          )
+          <p>
+            Add your first campsite to manage availability and prices.{" "}
+            <a href="/host?apply=1">List a campsite</a>
+          </p>
         ) : tab === "Listing" ? (
           <>
             <h3>
@@ -463,6 +424,11 @@ export default function Owner({ user, owned, registering, search }) {
               )}
             </h3>
             <p>{camp.rejection_reason}</p>
+            {camp.status === "draft" && (
+              <a className="btn" href={"/host?apply=1&draft=" + camp.id}>
+                Continue this listing
+              </a>
+            )}
             <Media key={camp.id} id={camp.id} />
             <a href="/pricing">View listing plans</a>
             <ListingFee key={camp.id + camp.status} camp={camp.id} />

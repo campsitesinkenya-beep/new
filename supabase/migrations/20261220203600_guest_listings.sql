@@ -21,6 +21,8 @@ declare
   county_code text := p->>'county';
   seat_code text := p->>'constituency';
   site uuid;
+  y double precision := case when p->>'lat' ~ '^-?[0-9]{1,2}([.][0-9]{1,10})?$' then (p->>'lat')::double precision end;
+  x double precision := case when p->>'lng' ~ '^[0-9]{1,2}([.][0-9]{1,10})?$' then (p->>'lng')::double precision end;
 begin
   if receipt is null or length(p::text) > 15000
     or length(contact) > 254 or contact !~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$'
@@ -43,12 +45,29 @@ begin
     raise exception 'Too many listing requests. Please try again later.';
   end if;
   perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('guest-slug:' || private.slugify(camp_name)));
-  insert into public.campsites(name, slug, status, source, summary, description, county_id, constituency_id, town, address, phone, whatsapp, website)
+  insert into public.campsites(name, slug, status, source, summary, description, county_id, constituency_id, town, address, phone, whatsapp, website,
+    lat, lng, max_guests, directions, check_in, check_out, rules, cancellation_policy, public_email)
   values (camp_name, '', 'pending', 'guest', blurb, nullif(left(trim(p->>'description'),6000),''),
     county_code::smallint, seat_code::smallint, nullif(left(trim(p->>'town'),120),''), nullif(left(trim(p->>'address'),200),''),
     telephone, case when p->>'whatsapp' ~ '^[0-9+() -]{7,24}$' then p->>'whatsapp' end,
-    case when p->>'website' ~* '^https?://[^[:space:]]+$' and length(p->>'website') <= 500 then p->>'website' end)
+    case when p->>'website' ~* '^https?://[^[:space:]]+$' and length(p->>'website') <= 500 then p->>'website' end,
+    case when y between -5.5 and 5.8 and x between 33.5 and 42.5 then y end,
+    case when y between -5.5 and 5.8 and x between 33.5 and 42.5 then x end,
+    case when p->>'max_guests' ~ '^[1-9][0-9]{0,3}$' then (p->>'max_guests')::int end,
+    nullif(left(trim(p->>'directions'),2000),''), nullif(left(trim(p->>'check_in'),80),''), nullif(left(trim(p->>'check_out'),80),''),
+    nullif(left(trim(p->>'rules'),3000),''), nullif(left(trim(p->>'cancellation_policy'),2000),''),
+    case when length(p->>'public_email') <= 254 and p->>'public_email' ~ '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}$' then p->>'public_email' end)
   returning id into site;
+  insert into public.campsite_categories(campsite_id, category_id)
+    select site, k.id from public.camping_categories k where jsonb_typeof(p->'categories')='array' and p->'categories' ? k.id::text;
+  insert into public.campsite_amenities(campsite_id, amenity_id)
+    select site, k.id from public.amenities k where jsonb_typeof(p->'amenities')='array' and p->'amenities' ? k.id::text;
+  insert into public.campsite_activities(campsite_id, activity_id)
+    select site, k.id from public.activities k where jsonb_typeof(p->'activities')='array' and p->'activities' ? k.id::text;
+  if p->>'rate' ~ '^[0-9]{1,7}([.][0-9]{1,2})?$' and (p->>'rate')::numeric > 0 then
+    insert into public.campsite_prices(campsite_id, label, amount, unit)
+      values (site, 'Standard rate', (p->>'rate')::numeric, case when p->>'rate_unit' in ('person','tent','night','vehicle','group') then p->>'rate_unit' else 'person' end);
+  end if;
   insert into public.campsite_private(campsite_id, contact_email) values (site, contact);
   insert into private.guest_listings(receipt_hash, campsite_id, email, business_name) values (receipt_key, site, contact, business);
   return true;

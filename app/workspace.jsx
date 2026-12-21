@@ -66,11 +66,9 @@ export default function Workspace({ data, page }) {
         ? "Bookings"
         : page === "listings"
           ? "My listings"
-          : page === "host"
-            ? "List a camp"
-            : page === "saved"
-              ? "Saved camps"
-              : "Overview",
+          : page === "saved"
+            ? "Saved camps"
+            : "Overview",
   );
   const [dark, theme] = useState(false),
     [compact, collapse] = useState(false),
@@ -175,8 +173,13 @@ export default function Workspace({ data, page }) {
       <div className="rail">
         <div className="line">
           <a href="/" className="logo">
-            <img width="40" height="40" alt="" src="/SVG/camp-kenya.svg" />
-            <span>Camp Kenya</span>
+            <img
+              width="40"
+              height="40"
+              alt=""
+              src="/SVG/campsites-in-kenya.svg"
+            />
+            <span>Campsites in Kenya</span>
           </a>
           <button
             aria-label="Toggle sidebar"
@@ -205,9 +208,10 @@ export default function Workspace({ data, page }) {
         </div>
         <button
           title="Sign out"
-          onClick={() =>
-            location.assign(new URL("/sign-out", location.origin).href)
-          }
+          onClick={async () => {
+            await db.auth.signOut();
+            location.assign(new URL("/", location.origin).href);
+          }}
         >
           <LogOut size={18} />
           <span>Sign out</span>
@@ -224,9 +228,7 @@ export default function Workspace({ data, page }) {
               })}
             </small>
           </div>
-          {!["List a camp", "My profile", "Privacy & account"].includes(
-            tab,
-          ) && (
+          {!["My profile", "Privacy & account"].includes(tab) && (
             <label>
               <Search size={18} />
               <input
@@ -267,7 +269,7 @@ export default function Workspace({ data, page }) {
         {overview && (
           <>
             <div className="welcome">
-              <span>Camp Kenya &nbsp; / &nbsp; {role}</span>
+              <span>Campsites in Kenya &nbsp; / &nbsp; {role}</span>
               <h1>
                 {admin
                   ? "Review campsite submissions"
@@ -277,10 +279,12 @@ export default function Workspace({ data, page }) {
               </h1>
               {camper ? (
                 <a href="/map">Explore the map →</a>
-              ) : (
-                <button onClick={() => go(admin ? "Approvals" : "List a camp")}>
-                  {admin ? "Review listings" : "Add a campsite"} →
+              ) : admin ? (
+                <button onClick={() => go("Approvals")}>
+                  Review listings →
                 </button>
+              ) : (
+                <a href="/host?apply=1">Add a campsite →</a>
               )}
             </div>
             <div className="metrics">
@@ -369,7 +373,7 @@ export default function Workspace({ data, page }) {
               <button onClick={() => go("Bookings")}>View all →</button>
             )}
             {tab === "My listings" && (
-              <button onClick={() => go("List a camp")}>+ Add campsite</button>
+              <a href="/host?apply=1">+ Add campsite</a>
             )}
           </div>
           {tab === "Bookings" && (
@@ -537,14 +541,8 @@ export default function Workspace({ data, page }) {
             ) : (
               <p>{q ? "No matching bookings." : "No bookings yet."}</p>
             )
-          ) : ["My listings", "List a camp"].includes(tab) ? (
-            <Owner
-              key={tab}
-              user={user}
-              owned={owned}
-              registering={tab === "List a camp"}
-              search={q}
-            />
+          ) : tab === "My listings" ? (
+            <Owner key={tab} user={user} owned={owned} search={q} />
           ) : filtered.length ? (
             filtered.slice(from, from + PAGE_SIZE).map((c) => (
               <div className="entry" key={c.id || c.slug}>
@@ -636,9 +634,10 @@ export default function Workspace({ data, page }) {
             <MapPinned size={16} /> Map
           </a>
           <button
-            onClick={() =>
-              location.assign(new URL("/sign-out", location.origin).href)
-            }
+            onClick={async () => {
+              await db.auth.signOut();
+              location.reload();
+            }}
           >
             Sign out
           </button>

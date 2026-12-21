@@ -99,6 +99,7 @@ export async function County({ county, p, places, guides, Cards }) {
     activity: choices(camps, "activities"),
     amenity: choices(camps, "amenities"),
     constituency: places,
+    county: [],
   };
   const link = (values) => {
     const q = new URLSearchParams(
@@ -130,7 +131,13 @@ export async function County({ county, p, places, guides, Cards }) {
       };
       return {
         key: k,
-        text: labels[k] || options[k]?.find((x) => x.slug === v)?.name || v,
+        text:
+          labels[k] ||
+          options[k]
+            ?.filter((x) => v.split(",").includes(x.slug))
+            .map((x) => x.name)
+            .join(", ") ||
+          v,
         href: link(next),
       };
     });
@@ -159,6 +166,8 @@ export async function County({ county, p, places, guides, Cards }) {
             params={params}
             base={base}
             count={chips.length}
+            total={data.total}
+            fixed="county"
           />
           <h2 className="county-total" data-results={data.total}>
             {data.total} {data.total === 1 ? "campsite" : "campsites"}

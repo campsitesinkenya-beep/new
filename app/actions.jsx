@@ -2,21 +2,24 @@
 import { attribution } from "../lib/growth";
 import { Receipt } from "./tracking";
 import Workspace from "./workspace";
-import AccountScreen from "./account-screen";
-import Owner from "./owner";
+import SignIn from "./sign-in";
+import { DeviceSaves, syncSaved } from "./saved";
+import { weekend } from "../lib/trips";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { db, read, today } from "../lib/data";
-import {
-  Heart,
-  MapPin,
-  Search,
-  CalendarDays,
-  Users,
-  LocateFixed,
-} from "lucide-react";
-export function Finder({ p }) {
-  const [date, set] = useState(p.checkin || "");
+import { MapPin, Search, CalendarDays, Users, LocateFixed } from "lucide-react";
+const nextDay = (date) =>
+  new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10);
+export function Finder({ p, quick = false }) {
+  const [start, setStart] = useState(p.checkin || ""),
+    [end, setEnd] = useState(p.checkout || "");
+  const breaks = quick
+    ? [
+        ["This weekend", weekend(today())],
+        ["Next weekend", weekend(today(), 1)],
+      ]
+    : [];
   return (
     <form className="finder" action="/campsites">
       <label>
@@ -35,12 +38,15 @@ export function Finder({ p }) {
         <span>
           Check in
           <input
-            required={!!p.checkout}
+            required={!!end}
             type="date"
             name="checkin"
             min={today()}
-            value={date}
-            onChange={(e) => set(e.target.value)}
+            value={start}
+            onChange={(e) => {
+              setStart(e.target.value);
+              if (!e.target.value || end <= e.target.value) setEnd("");
+            }}
           />
         </span>
       </label>
@@ -50,16 +56,11 @@ export function Finder({ p }) {
           <input
             type="date"
             name="checkout"
-            disabled={!date}
-            required={!!date}
-            min={
-              date
-                ? new Date(Date.parse(date) + 86400000)
-                    .toISOString()
-                    .slice(0, 10)
-                : today()
-            }
-            defaultValue={p.checkout}
+            disabled={!start}
+            required={!!start}
+            min={start ? nextDay(start) : today()}
+            value={end}
+            onChange={(e) => setEnd(e.target.value)}
           />
         </span>
       </label>
@@ -80,6 +81,24 @@ export function Finder({ p }) {
         <Search size={18} />
         Search campsites
       </button>
+      {breaks.length > 0 && (
+        <div className="finder-quick">
+          {breaks.map(([label, dates]) => (
+            <button
+              type="button"
+              key={label}
+              aria-pressed={start === dates.checkin && end === dates.checkout}
+              suppressHydrationWarning
+              onClick={() => {
+                setStart(dates.checkin);
+                setEnd(dates.checkout);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
     </form>
   );
 }
@@ -113,39 +132,6 @@ export function Nearby({ base = "/campsites", params = {} }) {
     </>
   );
 }
-export function Save({ id }) {
-  const router = useRouter();
-  const [saved, set] = useState(false);
-  useEffect(() => {
-    db.auth.getSession().then(({ data: { session } }) => {
-      if (session)
-        db.from("favourites")
-          .select("campsite_id")
-          .eq("user_id", session.user.id)
-          .eq("campsite_id", id)
-          .then(({ data }) => set(!!data?.length));
-    });
-  }, [id]);
-  return (
-    <button
-      className="heart"
-      aria-label="Save camp"
-      aria-pressed={saved}
-      onClick={async () => {
-        const u = (await db.auth.getUser()).data.user;
-        if (!u) return router.push("/account");
-        const pair = { user_id: u.id, campsite_id: id };
-        const { error } = await (saved
-          ? db.from("favourites").delete().match(pair)
-          : db.from("favourites").insert(pair));
-        if (error) alert(error.message);
-        else set(!saved);
-      }}
-    >
-      <Heart size={19} fill={saved ? "#ce542a" : "none"} />
-    </button>
-  );
-}
 const fields = {
   booking: [
     "check_in",
@@ -161,9 +147,7 @@ const fields = {
   review: ["rating", "body"],
   claim: ["role_at_camp", "phone", "evidence"],
 
-  login: ["email", "password"],
   reset: ["password"],
-  newsletter: ["email"],
 };
 export function Submit({
   kind,
@@ -185,34 +169,14 @@ export function Submit({
     if (locked.current) return;
     locked.current = true;
     const form = e.currentTarget,
-      v = { ...Object.fromEntries(new FormData(form)), ...fixed },
-      mode = e.nativeEvent.submitter?.value;
+      v = { ...Object.fromEntries(new FormData(form)), ...fixed };
     wait(true);
     set("");
     try {
-      if (kind === "login" || kind === "reset") {
-        const res =
-          mode === "recover"
-            ? await db.auth.resetPasswordForEmail(v.email, {
-                redirectTo: location.origin + "/reset",
-              })
-            : kind === "reset"
-              ? await db.auth.updateUser(v)
-              : mode === "register"
-                ? await db.auth.signUp(v)
-                : await db.auth.signInWithPassword(v);
+      if (kind === "reset") {
+        const res = await db.auth.updateUser(v);
         if (res.error) throw res.error;
-        if (mode === "recover" || (mode === "register" && !res.data.session))
-          return set("Check your email for the next step.");
-        if (kind === "reset") router.replace("/account");
-        else location.reload();
-        return;
-      }
-      if (kind === "newsletter") {
-        await read(
-          db.rpc("newsletter_subscribe", { mail: v.email, src: "home" }),
-        );
-        set("Subscription received.");
+        router.replace("/account");
         return;
       }
       if (kind === "inquiry") {
@@ -322,16 +286,6 @@ export function Submit({
           </label>
         ))}
       <button disabled={busy}>{label}</button>
-      {kind === "login" && (
-        <>
-          <button value="register" disabled={busy}>
-            Create account
-          </button>
-          <button value="recover" formNoValidate disabled={busy}>
-            Send password reset email
-          </button>
-        </>
-      )}
       <span role="status">{msg}</span>
     </form>
   );
@@ -342,7 +296,7 @@ export function Dashboard({ page, tab }) {
     async function load() {
       const user = (await db.auth.getUser()).data.user;
       if (!user) return set({});
-      if (page === "host") return set({ user });
+      await syncSaved(user);
       const [profile, saved, bookings, owned, roles, notices] =
         await Promise.all([
           read(
@@ -410,9 +364,16 @@ export function Dashboard({ page, tab }) {
   }, [page]);
   if (!state) return <p role="status">Loading account…</p>;
   if (state.error) return <p>{state.error}</p>;
-  if (!state.user) return <AccountScreen mode="login" />;
-  if (page === "host")
-    return <Owner user={state.user} owned={[]} registering search="" />;
+  if (!state.user && page === "saved") return <DeviceSaves />;
+  if (!state.user)
+    return (
+      <div className="sign-in-page">
+        <SignIn />
+        <div className="sign-in-art">
+          <p>Save camps, plan trips and keep every booking in one place.</p>
+        </div>
+      </div>
+    );
   return <Workspace data={state} page={tab || page} />;
 }
 
@@ -437,8 +398,7 @@ export function Claim({ id }) {
         <Submit kind="claim" id={id} label="Submit claim" />
       ) : (
         <>
-          <p>Sign in or create an account to continue.</p>
-          <Submit kind="login" label="Sign in" />
+          <SignIn title="Sign in to claim this camp" />
         </>
       )}
     </details>

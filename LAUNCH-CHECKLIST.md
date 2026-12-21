@@ -1,4 +1,4 @@
-# Camp Kenya release checks
+# Campsites in Kenya release checks
 
 ## Verified on 20 December 2026
 

@@ -203,7 +203,7 @@ const sampleProducts = [
 export function GearShop() {
   return (
     <main className="gear-shop">
-      <h1>Camp Kenya gear shop</h1>
+      <h1>Camping gear shop</h1>
       <p>
         Browse sample gear for your next trip. Email us to ask about prices and
         availability.
@@ -224,7 +224,7 @@ export function GearShop() {
               className="btn"
               href={
                 "mailto:campsitesinkenya@gmail.com?subject=" +
-                encodeURIComponent("Camp Kenya gear enquiry: " + name)
+                encodeURIComponent("Campsites in Kenya gear enquiry: " + name)
               }
             >
               Ask about this item <ArrowRight size={16} />
