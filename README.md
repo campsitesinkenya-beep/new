@@ -119,3 +119,11 @@ The button appears by itself once Google is enabled in Supabase. Create an OAuth
 ## Photos
 
 `lib/places.js` lists openly licensed Wikimedia Commons photos with their credits. Google Maps photos may not be stored. With `GOOGLE_MAPS_API_KEY` set (Places API New), camp pages that have no photos of their own load up to three live, with credit. `GOOGLE_PHOTOS_PER_DAY` caps paid lookups for each server process.
+
+## Camp descriptions
+
+`supabase/seed/campsite-descriptions.json` holds the written summary, search description and full text for each published camp, keyed by slug. Text edited in the admin area or by a host is stored in the database and takes over from then on.
+
+## Admin export
+
+Admins can open `/account?export` to download camps as CSV, by status and county.

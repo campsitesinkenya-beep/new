@@ -143,6 +143,7 @@ export default function SiteFooter() {
               Gedi
             </a>
           </span>
+          <a href="/brand">Brand</a>
           <a href="/privacy">Privacy policy</a>
           <a href="/terms">Terms of use</a>
           <a className="ck-up" href="#page-top">
