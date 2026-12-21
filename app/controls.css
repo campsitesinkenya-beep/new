@@ -1,0 +1,682 @@
+/* Buttons with a solid ledge that press down, calendars and chevrons. */
+:root {
+  --edge: #12301f;
+  --tan: #cbbf9f;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23173f28' stroke-width='2.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+/* :not(#x) lifts these above the older per-page button rules. */
+:is(
+  .btn,
+  button.primary,
+  .finder-go,
+  .google-button,
+  .header-actions .discover-host,
+  .county-apply > button,
+  .county-open,
+  .camp-tools button,
+  .camp-contact a,
+  .contact-buttons a,
+  .home-map-actions :is(a, button),
+  .postcard form button,
+  .kit-banners button b,
+  .explore-tools :is(a, button),
+  .pagination a,
+  .pager a,
+  .county-pagination a:not([aria-disabled="true"]),
+  .explore-cover > a,
+  .stay-options button,
+  .stay-back,
+  .stay-stepper button,
+  .cal-nav button,
+  .cal-head button,
+  .panel > button,
+  .map-key button,
+  .ck-map-message button,
+  .lw-tips button.btn
+):not(#x) {
+  border: 1.5px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--edge);
+  font-weight: 750;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s,
+    background 0.15s;
+}
+:is(
+    .btn,
+    button.primary,
+    .finder-go,
+    .google-button,
+    .header-actions .discover-host,
+    .county-apply > button,
+    .county-open,
+    .camp-tools button,
+    .camp-contact a,
+    .contact-buttons a,
+    .home-map-actions :is(a, button),
+    .postcard form button,
+    .explore-tools :is(a, button),
+    .county-pagination a,
+    .explore-cover > a,
+    .stay-options button,
+    .stay-back,
+    .stay-stepper button,
+    .cal-nav button,
+    .cal-head button,
+    .panel > button,
+    .map-key button,
+    .ck-map-message button
+  ):not(#x):not(:disabled):active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--edge);
+}
+@media (hover: hover) {
+  :is(
+      .btn,
+      button.primary,
+      .finder-go,
+      .google-button,
+      .header-actions .discover-host,
+      .county-apply > button,
+      .county-open,
+      .camp-tools button,
+      .camp-contact a,
+      .home-map-actions :is(a, button),
+      .postcard form button,
+      .explore-tools :is(a, button),
+      .explore-cover > a
+    ):not(#x):not(:disabled, :active):hover {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 var(--edge);
+  }
+}
+:is(.btn, button.primary, .cal-nav button, .stay-stepper button):not(
+    #x
+  ):disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+/* Colours: ember leads, leaf supports, paper for everything else. */
+:is(
+  .btn.orange,
+  .finder-go,
+  .header-actions .discover-host,
+  .camp-book .camp-choose,
+  .ck-tiers .stay-box:last-child .btn
+):not(#x) {
+  background: var(--ember);
+  color: #2a1409;
+}
+:is(
+    .btn.orange,
+    .finder-go,
+    .header-actions .discover-host,
+    .camp-book .camp-choose
+  ):not(#x):hover {
+  background: #ff936d;
+  color: #2a1409;
+}
+:is(
+  .camp-tools button,
+  .camp-contact a,
+  .home-map-actions button,
+  .explore-tools :is(a, button),
+  .stay-back,
+  .stay-stepper button,
+  .cal-nav button,
+  .cal-head button,
+  .stay-options button,
+  .btn.is-quiet
+):not(#x) {
+  background: #fffdf8;
+  color: var(--pine);
+}
+.camp-contact a[href*="wa.me"]:not(#x) {
+  background: #d9f2de;
+}
+.home-hero .finder-go:not(#x) {
+  border-radius: 14px;
+}
+.header-actions .discover-host:not(#x) {
+  padding-block: 9px;
+}
+/* On dark panels the ledge has to be darker than the panel. */
+:is(.home-map, .ck-tiers .stay-box:last-child, footer) {
+  --edge: #06180f;
+}
+/* Choice chips sit on a softer ledge until they are picked. */
+:is(
+  .quick-filters a,
+  .guide-tools nav a,
+  .home-hero .finder-quick button,
+  .lw-picks button,
+  .filter-ratings span
+):not(#x) {
+  border: 1.5px solid var(--tan);
+  border-radius: 11px;
+  box-shadow: 0 2.5px 0 var(--tan);
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+:is(
+  .quick-filters a[aria-current],
+  .guide-tools nav a[aria-current],
+  .home-hero .finder-quick button[aria-pressed="true"],
+  .lw-picks button[aria-pressed="true"],
+  .filter-ratings input:checked + span
+):not(#x) {
+  border-color: var(--edge);
+  box-shadow: 0 2.5px 0 var(--edge);
+}
+:is(
+  .quick-filters a[aria-current],
+  .guide-tools nav a[aria-current],
+  .home-hero .finder-quick button[aria-pressed="true"],
+  .filter-ratings input:checked + span
+):not(#x) {
+  background: #cfe6cd;
+  color: var(--edge);
+}
+:is(
+    .quick-filters a,
+    .guide-tools nav a,
+    .finder-quick button,
+    .lw-picks button
+  ):not(#x):active {
+  transform: translateY(2.5px);
+  box-shadow: none;
+}
+.quick-filters,
+.explore-tools,
+.guide-tools nav {
+  padding-bottom: 6px;
+}
+.quick-filters {
+  margin-bottom: 10px;
+}
+
+/* Chevrons */
+select:not([multiple], [size]) {
+  appearance: none;
+  background-image: var(--chevron) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 11px center !important;
+  background-size: 17px !important;
+  padding-right: 36px !important;
+}
+.county-sort select:not(#x) {
+  background-position: right 0 center !important;
+  padding-right: 24px !important;
+}
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+details > summary:not(:has(> svg)) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+details > summary:not(:has(> svg))::after {
+  content: "";
+  flex: none;
+  width: 17px;
+  height: 17px;
+  background: currentColor;
+  mask: var(--chevron) center/contain no-repeat;
+  transition: transform 0.2s;
+}
+details[open] > summary:not(:has(> svg))::after,
+.header-profile[open] > summary svg {
+  transform: rotate(180deg);
+}
+
+/* Date boxes */
+.date-field {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+button.date-trigger:not(#x) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  text-align: left;
+  font-weight: 750;
+  box-shadow: none;
+}
+.date-label {
+  display: block;
+  font-size: 13px;
+}
+.date-value {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 26px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #24382c;
+  white-space: nowrap;
+}
+.date-trigger[data-empty] .date-value {
+  font-weight: 500;
+  color: #6c7a6f;
+}
+.home-hero .date-field {
+  padding: 8px 18px;
+  border-right: 1px solid var(--rule-soft);
+}
+.home-hero .date-field > svg {
+  flex: none;
+  color: var(--ember-ink);
+  width: 21px;
+}
+.home-hero .finder label:last-of-type {
+  border: 0;
+}
+.filter-dates .date-label,
+.is-boxed .date-label {
+  margin-bottom: 6px;
+}
+.filter-dates .date-value,
+.is-boxed .date-value {
+  min-height: 46px;
+  padding: 0 11px;
+  border: 1px solid #dce3dc;
+  border-radius: 11px;
+  background: #fff;
+  font-size: 14px;
+}
+
+/* The calendar */
+.cal-sheet {
+  position: fixed;
+  margin: 0;
+  padding: 0;
+  width: 350px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 16px);
+  border: 1.5px solid var(--edge);
+  border-radius: 20px;
+  background: #fffdf8;
+  color: var(--pine);
+  box-shadow:
+    0 4px 0 var(--edge),
+    0 30px 60px -20px #0b2a1c80;
+}
+.cal-sheet.is-range {
+  width: 700px;
+}
+.cal-sheet::backdrop {
+  background: #0b2a1c33;
+}
+.cal-sheet > div {
+  padding: 18px 20px 20px;
+}
+.cal-head,
+.cal-foot,
+.cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.cal-head {
+  margin-bottom: 14px;
+}
+.cal-head strong {
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.cal-nav b {
+  font-size: 17px;
+}
+:is(.cal-nav, .cal-head) button:not(#x) {
+  width: 40px;
+  height: 38px;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.cal-months {
+  margin: 14px 0 16px;
+}
+.cal-month > b {
+  display: block;
+  text-align: center;
+  font-size: 17px;
+}
+.is-range .cal-months {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 34px;
+}
+@media (min-width: 761px) {
+  .is-range .cal-nav b {
+    width: 50%;
+    text-align: center;
+    padding-right: 34px;
+  }
+  .is-range .cal-nav {
+    position: relative;
+    justify-content: flex-start;
+  }
+  .is-range .cal-nav button:last-child {
+    margin-left: auto;
+  }
+  .is-range .cal-nav b {
+    position: absolute;
+    left: 0;
+  }
+  .is-range .cal-month > b {
+    margin: -45px 0 20px;
+  }
+}
+.cal-grid,
+.stay-grid,
+.management .calendar {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px 0;
+  text-align: center;
+}
+:is(.cal-grid, .stay-grid) small,
+.management .calendar > b {
+  padding: 6px 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--quiet);
+}
+:is(.cal-grid button, .stay-grid button, .management .calendar button):not(#x) {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  box-shadow: none;
+  color: var(--pine);
+  font-size: 15px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.stay-grid button:not(#x) {
+  min-height: 52px;
+}
+:is(.cal-grid, .stay-grid) button:not(#x):enabled:hover {
+  outline: 2px solid var(--leaf);
+  outline-offset: -2px;
+}
+:is(.cal-grid, .stay-grid) button:not(#x):disabled {
+  opacity: 1;
+  color: #b4b7a8;
+  cursor: default;
+}
+.stay-grid button.blocked:not(#x),
+.management .calendar button.blocked:not(#x) {
+  color: #8b8f80;
+  background: repeating-linear-gradient(
+    135deg,
+    #ece7d9 0 4px,
+    transparent 4px 9px
+  );
+}
+:is(.cal-grid, .stay-grid, .management .calendar)
+  button[data-today]:not([aria-pressed="true"])::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1.5px dashed var(--ember);
+  border-radius: 10px;
+  z-index: -1;
+}
+/* A soft band joins the first and last night. */
+:is(.cal-grid, .stay-grid) button[data-between]:not(#x) {
+  background: #dcebd6;
+  border-radius: 0;
+}
+:is(.cal-grid, .stay-grid) button[data-edge]::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 50%;
+  background: #dcebd6;
+  z-index: -2;
+}
+:is(.cal-grid, .stay-grid) button[data-edge="end"]::before {
+  inset: 0 50% 0 0;
+}
+:is(.cal-grid, .stay-grid, .management .calendar)
+  button[aria-pressed="true"]:not(#x) {
+  color: #fff;
+  font-weight: 800;
+}
+:is(.cal-grid, .stay-grid, .management .calendar)
+  button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 2px 3px;
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+  background: var(--leaf);
+  box-shadow: 0 3px 0 var(--edge);
+  z-index: -1;
+}
+.cal-clear:not(#x) {
+  background: none;
+  border: 0;
+  padding: 10px 4px;
+  color: var(--pine);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cal-foot .btn {
+  min-width: 110px;
+}
+@media (max-width: 760px) {
+  .cal-sheet,
+  .cal-sheet.is-range {
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    border-radius: 24px 24px 0 0;
+    border-width: 1.5px 0 0;
+    box-shadow: 0 -20px 50px #0b2a1c40;
+  }
+  .is-range .cal-months {
+    grid-template-columns: 1fr;
+  }
+  .is-range .cal-month + .cal-month {
+    display: none;
+  }
+  .cal-sheet > div {
+    padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Booking calendar on camp pages */
+.stay-month {
+  padding: 16px;
+  background: #fbf7ec;
+  border: 1px solid #ebe2cc;
+  border-radius: 18px;
+}
+.stay-steps {
+  gap: 10px;
+}
+.stay-steps span:not(#x) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: none;
+  color: var(--quiet);
+  font-size: 15px;
+}
+.stay-steps span > b {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--tan);
+  border-radius: 9px;
+  background: #fffdf8;
+  font-size: 14px;
+}
+.stay-steps .active:not(#x) {
+  color: var(--pine);
+}
+.stay-steps .active > b {
+  background: var(--sun);
+  border-color: var(--edge);
+  box-shadow: 0 2px 0 var(--edge);
+}
+.stay-steps svg {
+  color: #a9a189;
+}
+.stay-inputs {
+  align-items: stretch;
+}
+.stay-inputs label {
+  flex: 1 1 100%;
+}
+.stay-stepper {
+  flex: 1;
+  min-width: 210px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #ebe2cc;
+  border-radius: 15px;
+}
+.stay-stepper span {
+  margin-right: auto;
+  font-weight: 700;
+}
+.stay-stepper output {
+  min-width: 26px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 750;
+}
+.stay-stepper button:not(#x) {
+  width: 36px;
+  height: 34px;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+}
+.stay-grid i {
+  bottom: 6px;
+}
+.stay-grid button[aria-pressed="true"] i {
+  bottom: 9px;
+}
+.stay-legend {
+  margin-top: 8px;
+}
+.stay-legend [data-day="full"]::before {
+  border-radius: 3px;
+  background: repeating-linear-gradient(135deg, #b5ae98 0 2px, #ece7d9 2px 4px);
+}
+.stay-legend [data-day="unset"]::before {
+  background: none;
+  border: 1.5px solid #a9a189;
+}
+.stay-back:not(#x) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.management .calendar {
+  max-width: 640px;
+  padding: 14px;
+  background: #fbf7ec;
+  border: 1px solid #ebe2cc;
+}
+.management .calendar button.available:not(#x) {
+  background: #dcebd6;
+}
+.management .line .cal-nav {
+  min-width: 260px;
+}
+.campfire {
+  display: block;
+}
+
+/* Card links are quieter than the main action on a page. */
+.card .copy .btn:not(#x):not(#y) {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  box-shadow: 0 2.5px 0 var(--edge);
+  background: #fffdf8;
+  color: var(--pine);
+}
+.card:hover .copy .btn:not(#x):not(#y) {
+  background: var(--ember);
+  color: #2a1409;
+}
+.device-saves p:has(.btn) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+@media (max-width: 760px) {
+  .home-hero .date-field {
+    padding: 10px 8px;
+    border: 0;
+  }
+  .stay-steps {
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 6px 4px 0;
+  }
+  .stay-steps span:not(#x) {
+    font-size: 13px;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .stay-steps span > b {
+    width: 25px;
+    height: 25px;
+  }
+}
+.management .calendar button[aria-pressed="true"]:not(#x)::after {
+  left: 2px;
+  background: var(--leaf);
+}
+.desk .rail .logo {
+  min-width: 0;
+  gap: 8px;
+}
+.desk .rail .logo span {
+  font-size: 15px;
+  line-height: 1.1;
+  white-space: normal;
+}

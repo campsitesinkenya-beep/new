@@ -3,6 +3,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowRight, Heart, History, X } from "lucide-react";
 import { db } from "../lib/data";
+import Campfire from "./campfire";
 import { add, load, parse, RECENT, SAVED, store, watch } from "../lib/device";
 
 const snap = (key) => () => {
@@ -212,6 +213,7 @@ export function DeviceSaves() {
         </>
       ) : (
         <>
+          <Campfire size={110} />
           <p className="guide-lede">
             Tap the heart on any camp to start a shortlist. No account needed.
           </p>

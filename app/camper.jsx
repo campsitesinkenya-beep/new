@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { db, read, today } from "../lib/data";
+import { DateField } from "./date-field";
 import { planDates, itinerary } from "../lib/planner";
 import {
   MapPin,
@@ -521,14 +522,16 @@ function Planner({ data, run, id, matches, saved }) {
               required
             />
           </label>
-          <label>
-            Start date
-            <input name="start_date" type="date" defaultValue={t?.start_date} />
-          </label>
-          <label>
-            Return date
-            <input name="end_date" type="date" defaultValue={t?.end_date} />
-          </label>
+          <DateField
+            name="start_date"
+            label="Start date"
+            defaultValue={t?.start_date}
+          />
+          <DateField
+            name="end_date"
+            label="Return date"
+            defaultValue={t?.end_date}
+          />
           <label>
             Trip notes
             <textarea name="notes" maxLength={3000} defaultValue={t?.notes} />

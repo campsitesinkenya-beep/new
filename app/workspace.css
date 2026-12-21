@@ -643,6 +643,3 @@ body:has(.desk) main {
   background: #215937;
   color: white;
 }
-.management .calendar button[aria-pressed="true"]:after {
-  background: white;
-}
