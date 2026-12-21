@@ -91,10 +91,12 @@ export default function SiteFooter() {
         <div className="ck-columns">
           <div className="ck-intro">
             <a className="ck-wordmark" href="/">
-              <span>
-                <img width="40" height="40" alt="" src="/SVG/camp-kenya.svg" />
-              </span>
-              Camp <strong>Kenya</strong>
+              <img
+                width="205"
+                height="56"
+                alt="Campsites in Kenya"
+                src="/brand/campsites-in-kenya-light.svg"
+              />
             </a>
             <p>
               Find a place to camp across Kenya and plan your stay directly with
@@ -133,7 +135,7 @@ export default function SiteFooter() {
           />
         </div>
         <div className="ck-credits">
-          <span>© {new Date().getFullYear()} Camp Kenya</span>
+          <span>© {new Date().getFullYear()} Campsites in Kenya</span>
           <span>
             Founded by{" "}
             <a href="https://x.com/BlaireGedi">

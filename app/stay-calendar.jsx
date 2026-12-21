@@ -197,9 +197,9 @@ export default function StayCalendar({ camp, units, prices, p }) {
                 })}
               </div>
               <div className="stay-legend">
-                <span>🟢 Available</span>
-                <span>🟠 Limited</span>
-                <span>⚪ Sold out or blocked</span>
+                <span data-day="open">Available</span>
+                <span data-day="few">Limited</span>
+                <span data-day="full">Sold out or blocked</span>
               </div>
             </div>
             <p role="status">

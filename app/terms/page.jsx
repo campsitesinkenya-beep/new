@@ -2,17 +2,17 @@ import Breadcrumbs from "../breadcrumbs";
 export const metadata = {
   title: "Terms of use",
   description:
-    "Camp Kenya terms for campers and hosts, direct bookings, listing upgrades and refunds.",
+    "Campsites in Kenya terms for campers and hosts, direct bookings, listing upgrades and refunds.",
 };
 export default function Terms() {
   return (
     <main className="prose">
       <Breadcrumbs title="Terms of use" path="/terms" />
       <h1>Terms of use</h1>
-      <p>Camp Kenya · 20 December 2026</p>
+      <p>Campsites in Kenya · 20 December 2026</p>
       <h2>Booking requests</h2>
       <p>
-        Camp Kenya helps you contact hosts. A request is not a confirmed
+        Campsites in Kenya helps you contact hosts. A request is not a confirmed
         reservation. Confirm availability, prices, permits, cancellation terms
         and safety arrangements with the host before travelling. Pay the
         campsite directly for your stay.
@@ -21,8 +21,8 @@ export default function Terms() {
       <p>
         Only list places you are authorised to represent. Keep details accurate
         and upload content you have permission to share. You allow us to display
-        your submissions on Camp Kenya. We may remove misleading, unlawful or
-        unsafe material.
+        your submissions on Campsites in Kenya. We may remove misleading,
+        unlawful or unsafe material.
       </p>
       <h2>Listing upgrades</h2>
       <p>

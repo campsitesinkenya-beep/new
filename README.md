@@ -1,4 +1,4 @@
-# Camp Kenya
+# Campsites in Kenya
 
 JavaScript, JSX, Next.js App Router, Tailwind, Supabase and Leaflet. Requires Node 22 or 24.
 
@@ -22,7 +22,7 @@ Sign in through /account with a confirmed administrator account. Open Manage sit
 Location pages use counties and constituencies only. The migration 20261220010000 seeds 290 constituency names from kenya-regions 2.2.0 (MIT, licence included). It stops if the old location level contains data. Apply migrations in timestamp order on empty installations. On hosted projects check migration history first. Existing listings need a verified constituency assigned through Manage site. Empty constituency pages remain accessible and are excluded from indexing until a published camp is assigned.
 
 ## Owner dashboard
-Open /host to register and submit a listing. In /account choose My listings, then select a campsite to manage accommodation, WebP photos (3 MB maximum), prices, dates, inquiries, replies, verification and performance. Availability applies to a whole site. Both ends of the selected night range are included. Booking requests still require a host decision. Changes to listed amenities and activities save immediately. Visit totals cover only measured sessions.
+Open /host to register and submit a listing. The stepped form at /host?apply=1 saves every answer in the browser and works before sign-in. For signed-in hosts, moving between steps also saves a private `draft` campsite that follows them to other devices. No migration is needed. In /account choose My listings, then select a campsite to manage accommodation, WebP photos (3 MB maximum), prices, dates, inquiries, replies, verification and performance. Availability applies to a whole site. Both ends of the selected night range are included. Booking requests still require a host decision. Changes to listed amenities and activities save immediately. Visit totals cover only measured sessions.
 Imports accept CSV, JSON arrays and the first XLSX sheet. Review matches and select eligible rows. Imports only create drafts. No photos, reviews or ownership credentials are imported. Photo removal detaches the database record but leaves the original storage object. Visit counts use a random session identifier and exclude browsers requesting Do Not Track or Global Privacy Control.
 
 ## Camper dashboard
@@ -40,13 +40,13 @@ The private receipt URL contains a random key in the fragment. Anyone holding a 
 The existing database may queue mail in email_outbox. No Resend client, delivery worker or payments are enabled. Review stale queued messages before integrating email later. Run supabase/checks/phase5.sql in a disposable test database with migrations installed. It uses test identities and rolls back.
 
 ## Phase 6
-Camp Kenya has no built-in community feed. Migration 20261220030000 removes the empty social tables and stops if any still contain user content. Use Manage site → Group links to add labelled HTTPS links, set the display order and turn on Published. Supported destinations include Facebook groups, Telegram, WhatsApp invite links, Discord invites and Substack. Links appear on the homepage only when published. Use public invitations only.
+Campsites in Kenya has no built-in community feed. Migration 20261220030000 removes the empty social tables and stops if any still contain user content. Use Manage site → Group links to add labelled HTTPS links, set the display order and turn on Published. Supported destinations include Facebook groups, Telegram, WhatsApp invite links, Discord invites and Substack. Links appear on the homepage only when published. Use public invitations only.
 
 Email campsite opens the visitor's mail client. Only the public_email field is used. This field can be edited in Campsites or My listings. Never copy an account email or a private business email into this field without consent. The live launch dataset includes matched organisation contacts from the supplied workbook. Data updates are separate from the schema migration. Claim listing is available on unowned camps and requires login and administrator approval.
 
 Manage site → Analytics offers 7, 30 and 90 day reports. Traffic excludes opted-out browsers. Counts of saved listings and inventory are current totals. Homepage popularity is based on distinct browser sessions with campsite views over 30 days, with a minimum of three per result. Empty rankings remain hidden. Search reports omit queries containing digits, email markers or URL separators.
 
-## Camp Kenya publishing guidelines
+## Campsites in Kenya publishing guidelines
 
 Founder [Blaire Gedi](https://x.com/BlaireGedi). The public platform email is campsitesinkenya@gmail.com. Edit the contact setting in Supabase through the admin dashboard. Keep campsite enquiries directed to each operator.
 
@@ -82,7 +82,7 @@ In Admin → Manage site → Internal linking, start a scan on the deployed prod
 
 Apply supabase/migrations/20261220040000_growth.sql once before deploying the corresponding app. Keep existing migrations. The ck_submit function wraps the original receipt flow and stores an optional source in a private table. Use Analytics under Manage site for the ledger and source report. Only active admins can manage revenue. Use opaque entry and partner codes, never email addresses or phone numbers in tracking links.
 
-A visit keeps its first utm_source, ref code, external hostname or direct label in session storage. Referral labels are user-provided marketing signals, unsuitable for authorising commissions. Privacy opt-outs skip attribution. Past bookings without a recorded source stay unattributed. Sessions are browser sessions, not unique people. The report counts requests created during the selected Nairobi dates, including cancellations. It separately sums receipts minus refunds by transaction date. Record only amounts received by Camp Kenya. Supply the booking reference to inherit its first source, or enter a fallback such as ref:partner. Listing payments verified in live mode automatically create receipts. Avoid duplicating verified refunds.
+A visit keeps its first utm_source, ref code, external hostname or direct label in session storage. Referral labels are user-provided marketing signals, unsuitable for authorising commissions. Privacy opt-outs skip attribution. Past bookings without a recorded source stay unattributed. Sessions are browser sessions, not unique people. The report counts requests created during the selected Nairobi dates, including cancellations. It separately sums receipts minus refunds by transaction date. Record only amounts received by Campsites in Kenya. Supply the booking reference to inherit its first source, or enter a fallback such as ref:partner. Listing payments verified in live mode automatically create receipts. Avoid duplicating verified refunds.
 
 Record monthly and annual plans separately from cash receipts. One active plan contributes its monthly price or one twelfth of its annual price to MRR. End dates are exclusive. ARR is 12 times the unrounded MRR. End an old plan on its replacement's start date. The ledger editor shows the latest 100 entries. Aggregates use the whole ledger.
 
@@ -90,7 +90,7 @@ SEO & content checks published camps, guides and county records. It compares nor
 
 ### Visual credits
 
-Interface icons use lucide-react (https://github.com/lucide-icons/lucide). Google and Search Console artwork comes from https://github.com/homarr-labs/dashboard-icons. Social marks come from https://github.com/simple-icons/simple-icons. The payment strip displays the supplied Visa, Mastercard, American Express and M-PESA row. Trademarks belong to their owners. Confirm payment options directly with each operator.
+Interface icons use lucide-react (https://github.com/lucide-icons/lucide). Camping icons missing from that set are drawn in app/icons.jsx. Logo files are in public/brand. Google and Search Console artwork comes from https://github.com/homarr-labs/dashboard-icons. Social marks come from https://github.com/simple-icons/simple-icons. The payment strip displays the supplied Visa, Mastercard, American Express and M-PESA row. Trademarks belong to their owners. Confirm payment options directly with each operator.
 
 ## Paystack for host listings
 
