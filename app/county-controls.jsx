@@ -8,7 +8,7 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { today } from "../lib/data";
+import { DateRange } from "./date-field";
 import { CampIcon } from "./icons";
 
 export function CountyList({ rows }) {
@@ -195,36 +195,14 @@ function FilterForm({ base, params, options, close, fixed, priced, total }) {
         <fieldset>
           <legend>When and who</legend>
           <div className="filter-dates">
-            <label>
-              Check in
-              <input
-                name="checkin"
-                type="date"
-                min={today()}
-                value={start}
-                onChange={(e) => {
-                  setStart(e.target.value);
-                  if (!e.target.value || end <= e.target.value) setEnd("");
-                }}
-              />
-            </label>
-            <label>
-              Check out
-              <input
-                name="checkout"
-                type="date"
-                disabled={!start}
-                min={
-                  start
-                    ? new Date(Date.parse(start) + 86400000)
-                        .toISOString()
-                        .slice(0, 10)
-                    : undefined
-                }
-                value={end}
-                onChange={(e) => setEnd(e.target.value)}
-              />
-            </label>
+            <DateRange
+              start={start}
+              end={end}
+              onChange={(from, to) => {
+                setStart(from);
+                setEnd(to);
+              }}
+            />
           </div>
           <label>
             Guests

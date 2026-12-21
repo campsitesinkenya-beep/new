@@ -5,6 +5,8 @@ import ListingFee from "./listing-fee";
 import { useState, useEffect, useRef } from "react";
 import { db, read, today } from "../lib/data";
 import { nights, monthDates } from "../lib/calendar";
+import { shiftMonth } from "../lib/dates";
+import { DateField, MonthNav } from "./date-field";
 import { Editor, Relations, schema } from "./admin";
 const tables = {
   Accommodation: [
@@ -726,15 +728,11 @@ function Calendar({ rows, id, run }) {
     <>
       <div className="line">
         <h3>Nightly availability</h3>
-        <input
-          aria-label="Month"
-          type="month"
-          value={month}
-          min={today().slice(0, 7)}
-          onChange={(e) => {
-            const m = e.target.value;
-            if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(m) || m < today().slice(0, 7))
-              return;
+        <MonthNav
+          month={month}
+          first={today().slice(0, 7)}
+          move={(by) => {
+            const m = shiftMonth(month, by);
             view(m);
             const d = m === today().slice(0, 7) ? today() : m + "-01";
             start(d);
@@ -742,7 +740,11 @@ function Calendar({ rows, id, run }) {
           }}
         />
       </div>
-      <p>Green · Available　 Grey · Blocked　 Grey · Unconfirmed</p>
+      <div className="stay-legend">
+        <span data-day="open">Available</span>
+        <span data-day="full">Blocked</span>
+        <span data-day="unset">Unconfirmed</span>
+      </div>
       <div className="calendar">
         {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
           <b key={d}>{d}</b>
@@ -771,7 +773,7 @@ function Calendar({ rows, id, run }) {
                 end(date);
               }}
             >
-              {date.slice(-2)}
+              {Number(date.slice(-2))}
             </button>
           );
         })}
@@ -799,26 +801,22 @@ function Calendar({ rows, id, run }) {
         }}
       >
         <div className="fields">
-          <label>
-            First night
-            <input
-              type="date"
-              required
-              min={today()}
-              value={first}
-              onChange={(e) => start(e.target.value)}
-            />
-          </label>
-          <label>
-            Last night included
-            <input
-              type="date"
-              required
-              min={first}
-              value={last}
-              onChange={(e) => end(e.target.value)}
-            />
-          </label>
+          <DateField
+            label="First night"
+            min={today()}
+            value={first}
+            onChange={(d) => {
+              const from = d || today();
+              start(from);
+              if (last < from) end(from);
+            }}
+          />
+          <DateField
+            label="Last night included"
+            min={first}
+            value={last}
+            onChange={(d) => end(d || first)}
+          />
           <label>
             Status
             <select name="status">

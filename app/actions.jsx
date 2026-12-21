@@ -4,13 +4,12 @@ import { Receipt } from "./tracking";
 import Workspace from "./workspace";
 import SignIn from "./sign-in";
 import { DeviceSaves, syncSaved } from "./saved";
+import { DateRange } from "./date-field";
 import { weekend } from "../lib/trips";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
 import { db, read, today } from "../lib/data";
 import { MapPin, Search, CalendarDays, Users, LocateFixed } from "lucide-react";
-const nextDay = (date) =>
-  new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10);
 export function Finder({ p, quick = false }) {
   const [start, setStart] = useState(p.checkin || ""),
     [end, setEnd] = useState(p.checkout || "");
@@ -33,37 +32,15 @@ export function Finder({ p, quick = false }) {
           />
         </span>
       </label>
-      <label>
-        <CalendarDays />
-        <span>
-          Check in
-          <input
-            required={!!end}
-            type="date"
-            name="checkin"
-            min={today()}
-            value={start}
-            onChange={(e) => {
-              setStart(e.target.value);
-              if (!e.target.value || end <= e.target.value) setEnd("");
-            }}
-          />
-        </span>
-      </label>
-      <label>
-        <span>
-          Check out
-          <input
-            type="date"
-            name="checkout"
-            disabled={!start}
-            required={!!start}
-            min={start ? nextDay(start) : today()}
-            value={end}
-            onChange={(e) => setEnd(e.target.value)}
-          />
-        </span>
-      </label>
+      <DateRange
+        start={start}
+        end={end}
+        icon={<CalendarDays aria-hidden="true" />}
+        onChange={(from, to) => {
+          setStart(from);
+          setEnd(to);
+        }}
+      />
       <label>
         <Users />
         <span>
@@ -77,7 +54,7 @@ export function Finder({ p, quick = false }) {
           />
         </span>
       </label>
-      <button>
+      <button className="finder-go">
         <Search size={18} />
         Search campsites
       </button>

@@ -287,7 +287,7 @@ main .device-strip li > button {
   transition: transform 0.2s;
 }
 .faq details[open] summary svg {
-  transform: rotate(45deg);
+  transform: rotate(180deg);
 }
 .faq details p {
   margin: 0 0 18px;

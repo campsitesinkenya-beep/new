@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { db, read } from "../lib/data";
 
 export const faq = (topic) =>
@@ -21,7 +21,7 @@ export default function Faq({ title, rows }) {
           <details key={x.question}>
             <summary>
               {x.question.replace("Campsites In Kenya", "Campsites in Kenya")}
-              <Plus size={19} aria-hidden="true" />
+              <ChevronDown size={19} aria-hidden="true" />
             </summary>
             <p>{x.answer}</p>
           </details>

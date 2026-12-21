@@ -1,7 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Minus,
+  Plus,
+} from "lucide-react";
 import { monthDates } from "../lib/calendar";
+import { column, shiftMonth } from "../lib/dates";
+import { MonthNav, WeekHead } from "./date-field";
 import { stayRange, estimate } from "../lib/members";
 import { db, read, today } from "../lib/data";
 import { Submit } from "./actions";
@@ -61,11 +70,7 @@ export default function StayCalendar({ camp, units, prices, p }) {
     n = stayRange(start, end, days),
     dates = monthDates(month),
     last = Object.keys(days).sort().at(-1);
-  function move(delta) {
-    const d = new Date(month + "-01");
-    d.setUTCMonth(d.getUTCMonth() + delta);
-    view(d.toISOString().slice(0, 7));
-  }
+  const move = (by) => view(shiftMonth(month, by));
   function pick(d) {
     say("");
     if (!start || end || d <= start) {
@@ -86,8 +91,13 @@ export default function StayCalendar({ camp, units, prices, p }) {
       <div>
         <div className="stay-steps">
           {["Dates", "Your details", "Request"].map((x, i) => (
-            <span key={x} className={step === i + 1 ? "active" : ""}>
-              {i + 1} · {x}
+            <span
+              key={x}
+              className={step === i + 1 ? "active" : ""}
+              aria-current={step === i + 1 ? "step" : undefined}
+            >
+              <b>{step > i + 1 ? <Check size={15} /> : i + 1}</b> {x}
+              {i < 2 && <ChevronRight size={17} aria-hidden="true" />}
             </span>
           ))}
         </div>
@@ -115,49 +125,37 @@ export default function StayCalendar({ camp, units, prices, p }) {
                 ["Adults", adults, setAdults, 1],
                 ["Children", kids, setKids, 0],
               ].map(([label, v, set, min]) => (
-                <label key={label}>
-                  {label}
-                  <input
-                    type="number"
-                    min={min}
-                    max="200"
-                    value={v}
-                    onChange={(e) =>
-                      set(
-                        Math.max(
-                          min,
-                          Math.min(200, Math.floor(+e.target.value)),
-                        ),
-                      )
-                    }
-                  />
-                </label>
+                <div className="stay-stepper" key={label}>
+                  <span>{label}</span>
+                  <button
+                    type="button"
+                    aria-label={"Fewer " + label.toLowerCase()}
+                    disabled={v <= min}
+                    onClick={() => set(v - 1)}
+                  >
+                    <Minus size={17} aria-hidden="true" />
+                  </button>
+                  <output aria-label={label}>{v}</output>
+                  <button
+                    type="button"
+                    aria-label={"More " + label.toLowerCase()}
+                    disabled={v >= 200}
+                    onClick={() => set(v + 1)}
+                  >
+                    <Plus size={17} aria-hidden="true" />
+                  </button>
+                </div>
               ))}
             </div>
             <div className="stay-month">
-              <div className="stay-nav">
-                <button
-                  aria-label="Previous month"
-                  disabled={month <= now.slice(0, 7)}
-                  onClick={() => move(-1)}
-                >
-                  <ChevronLeft />
-                </button>
-                <b>
-                  {format(month + "-01", { month: "long", year: "numeric" })}
-                </b>
-                <button
-                  aria-label="Next month"
-                  disabled={!last || month >= last.slice(0, 7)}
-                  onClick={() => move(1)}
-                >
-                  <ChevronRight />
-                </button>
-              </div>
+              <MonthNav
+                month={month}
+                move={move}
+                first={now.slice(0, 7)}
+                last={last?.slice(0, 7) || month}
+              />
               <div className="stay-grid">
-                {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
-                  <small key={d}>{d}</small>
-                ))}
+                <WeekHead />
                 {dates.map((d, i) => {
                   const status = days[d],
                     out =
@@ -168,8 +166,7 @@ export default function StayCalendar({ camp, units, prices, p }) {
                       style={
                         !i
                           ? {
-                              gridColumnStart:
-                                ((new Date(d).getUTCDay() + 6) % 7) + 1,
+                              gridColumnStart: column(d),
                             }
                           : undefined
                       }
@@ -183,11 +180,16 @@ export default function StayCalendar({ camp, units, prices, p }) {
                         (out && status === "blocked" ? " departure only" : "")
                       }
                       aria-pressed={d === start || d === end}
-                      className={
-                        (status || "") +
-                        " " +
-                        (d > start && d < end ? "between" : "")
+                      className={status}
+                      data-edge={
+                        end && d === start
+                          ? "start"
+                          : end && d === end
+                            ? "end"
+                            : undefined
                       }
+                      data-between={d > start && d < end ? "" : undefined}
+                      data-today={d === now ? "" : undefined}
                       onClick={() => pick(d)}
                     >
                       {Number(d.slice(-2))}
@@ -227,7 +229,9 @@ export default function StayCalendar({ camp, units, prices, p }) {
         ) : (
           <section className="stay-box">
             {step === 2 && (
-              <button onClick={() => go(1)}>← Change dates</button>
+              <button className="stay-back" onClick={() => go(1)}>
+                <ChevronLeft size={18} aria-hidden="true" /> Change dates
+              </button>
             )}
             <h2>{step === 2 ? "Your details" : "Your request"}</h2>
             <Submit
@@ -249,7 +253,8 @@ export default function StayCalendar({ camp, units, prices, p }) {
       <aside className="stay-box stay-summary">
         <h2>{camp.name}</h2>
         <p>
-          {camp.county} · {n} nights
+          {camp.county}
+          {n > 0 && " · " + n + (n === 1 ? " night" : " nights")}
         </p>
         {[
           ["Arrival", start ? format(start) : "Select date"],

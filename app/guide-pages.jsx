@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { GuideText } from "./linked";
 import { ShareCamp } from "./camp-media";
+import Campfire from "./campfire";
 import { PlaceCredit } from "./place-credit";
 import { headings, readMinutes } from "../lib/linking";
 import { guideArt } from "../lib/art";
@@ -172,6 +173,7 @@ export default function GuidePage({ article, related, cta }) {
             </nav>
           )}
           <div className="guide-cta">
+            <Campfire size={54} />
             <h2>Ready to pick a camp?</h2>
             <Link prefetch={false} className="btn orange" href={cta.href}>
               {cta.label}
