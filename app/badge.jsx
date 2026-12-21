@@ -5,7 +5,7 @@ const shapes = {
   hexagon: "M50 4 90 27V73L50 96 10 73V27Z",
   arch: "M12 94V46A38 38 0 0 1 88 46V94Q88 96 86 96H14Q12 96 12 94Z",
 };
-const art = {
+export const art = {
   "top-pick": (
     <>
       <circle cx="50" cy="40" r="15" />
@@ -85,9 +85,28 @@ const art = {
       <path d="M58 90q-22-7-6-13t-4-9" data-line="dash" />
     </>
   ),
+  star: (
+    <path d="m50 16 10.500 21.500 23.500 3.400-17 16.600 4 23.500L50 70 29 81l4-23.500-17-16.600 23.500-3.400Z" />
+  ),
+  heart: (
+    <path d="M50 82C24 64 16 50 16 38c0-11 8-18 17-18 7 0 13 4 17 11 4-7 10-11 17-11 9 0 17 7 17 18 0 12-8 26-34 44Z" />
+  ),
+  fish: (
+    <>
+      <path d="M14 48c10-16 26-22 42-16 7 3 12 8 16 13l14-11v30L72 53c-4 6-9 10-16 13-16 6-32-2-42-18Z" />
+      <circle cx="32" cy="45" r="4" data-back="" />
+      <path d="M22 82q8.500-7 17 0t17 0 17 0" data-line="" />
+    </>
+  ),
+  flag: (
+    <>
+      <path d="M30 16v68M22 84h16" data-line="thick" />
+      <path d="M34 20c14-6 24 8 44 0l-8 16 8 16c-20 8-30-6-44 0Z" />
+    </>
+  ),
 };
 export function Patch({ badge, size }) {
-  const { slug, shape, back, front } = badge;
+  const { art: picture, shape, back, front } = badge;
   return (
     <svg
       className="patch"
@@ -104,7 +123,7 @@ export function Patch({ badge, size }) {
         transform="translate(6 6) scale(.88)"
       />
       <g className="patch-art" transform="translate(9 9) scale(.82)">
-        {art[slug]}
+        {art[picture] || art.star}
       </g>
     </svg>
   );

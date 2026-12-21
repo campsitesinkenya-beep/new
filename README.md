@@ -130,7 +130,7 @@ Admins can open `/account?export` to download camps as CSV, by status and county
 
 ## Badges
 
-Admins award up to four badges per camp at `/account?badges`. Apply `20261222090000_campsite_badges.sql` first. Until then pages load without badges and the award screen says an update is needed. Names, meanings and colours are in `lib/badges.js`, the patch artwork is in `app/badge.jsx`.
+Admins open `/account?badges` to search camps, tick several and award or take back a badge in bulk, or open one camp to add a reason. "Manage badges" creates, edits, reorders, hides and deletes the badges. Apply `20261222090000_campsite_badges.sql` and then `20261222100000_badge_manager.sql`. Until then pages load without badges. The database allows only admins to change badges and at most four per camp. The patch pictures are in `app/badge.jsx`.
 
 ## Search engines and AI assistants
 
