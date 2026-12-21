@@ -48,6 +48,8 @@ import AccountEntry from "../account-entry";
 import GooglePhotos from "../google-photos";
 import { brief } from "../../lib/device";
 import { placePhoto } from "../../lib/places";
+import { CampBadges, CardBadges } from "../badge";
+import { badgesFor } from "../../lib/badges";
 import { PlaceCredit } from "../place-credit";
 import { MapPin, ArrowRight, Compass, Star } from "lucide-react";
 export const dynamic = "force-dynamic";
@@ -407,7 +409,8 @@ function Art({ c }) {
     </div>
   );
 }
-function Cards({ items, p = {}, countyView = false }) {
+async function Cards({ items, p = {}, countyView = false }) {
+  const awards = await badgesFor(items.map((c) => c.id));
   const scenes = [0, 0, 0, 0];
   const dates = new URLSearchParams(
     Object.entries(p).filter(
@@ -444,7 +447,10 @@ function Cards({ items, p = {}, countyView = false }) {
               prefetch={false}
               href={"/campsites/" + c.slug + (dates ? "?" + dates : "")}
             >
-              <Art c={display} />
+              <span className="card-photo">
+                <Art c={display} />
+                <CardBadges list={awards.get(c.id)} />
+              </span>
               <b className="tag">
                 {c.categories.find((t) =>
                   /lake|beach|forest|mountain|river/.test(t.slug),
@@ -656,6 +662,7 @@ async function Detail({ slug, p }) {
     gallery[0]?.url || "/county-view-" + artwork(c) + ".webp",
   );
   const near = placePhoto(c.destination?.slug, 1280);
+  const awards = await badgesFor([c.id]);
   return (
     <main className="camp-page">
       <RecordView camp={summary} />
@@ -740,6 +747,7 @@ async function Detail({ slug, p }) {
               ))}
             </ul>
           )}
+          <CampBadges list={awards.get(c.id)} />
           <section>
             <h2>About this camp</h2>
             {campText(info.description || c.summary).map((text) => (
@@ -1472,9 +1480,13 @@ async function Content({ params, searchParams }) {
           page={page}
           tab={
             page === "account"
-              ? ["notifications", "bookings", "listings", "export"].find(
-                  (tab) => Object.hasOwn(p, tab),
-                )
+              ? [
+                  "notifications",
+                  "bookings",
+                  "listings",
+                  "export",
+                  "badges",
+                ].find((tab) => Object.hasOwn(p, tab))
               : undefined
           }
         />

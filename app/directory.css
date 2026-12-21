@@ -17,12 +17,6 @@
   background: var(--pine);
   color: #fff;
 }
-.quick-filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 8px;
-  padding: 2px 0 6px;
-}
 .quick-filters a {
   display: inline-flex;
   flex-direction: row;
@@ -313,18 +307,17 @@ main .device-strip li > button {
   color: var(--quiet);
   max-width: 60ch;
 }
+.guide-tools > .chip-row {
+  flex: 1;
+  min-width: 0;
+}
 .guide-tools {
   display: flex;
   justify-content: space-between;
   gap: 20px;
   margin: 28px 0 30px;
 }
-.guide-tools nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px 8px;
-}
-.guide-tools nav a {
+.guide-topics a {
   flex: none;
   padding: 10px 16px;
   border: 1px solid #d8ddcf;
@@ -332,7 +325,7 @@ main .device-strip li > button {
   font-size: 15px;
   font-weight: 650;
 }
-.guide-tools nav a[aria-current] {
+.guide-topics a[aria-current] {
   background: var(--pine);
   border-color: var(--pine);
   color: #fff;
@@ -801,17 +794,8 @@ main button.google-button:hover {
   text-decoration: none;
 }
 @media (max-width: 760px) {
-  .quick-filters {
-    justify-content: flex-start;
-    gap: 9px 7px;
-  }
   .quick-filters a {
-    padding: 0 11px;
-    min-height: 40px;
-  }
-  /* The rest are one tap away in the filter panel. */
-  .quick-filters a:nth-child(n + 5):not([aria-current]) {
-    display: none;
+    padding: 0 12px;
   }
   .explore-tools :is(a, button) {
     padding: 8px 10px;
@@ -974,4 +958,455 @@ main button.google-button:hover {
   display: block;
   width: 100%;
   margin-top: 6px;
+}
+
+/* A row of buttons with chevrons */
+.chip-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  margin-bottom: 14px;
+}
+.chip-row > button {
+  display: none;
+}
+.chip-row[data-more] {
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  gap: 10px;
+}
+.chip-row[data-more] > button {
+  display: grid;
+  place-items: center;
+}
+.chip-row > button:not(#x) {
+  width: 42px;
+  height: 42px;
+  min-height: 0;
+  padding: 0;
+  border: 1.5px solid var(--edge);
+  border-radius: 12px;
+  background: #fffdf8;
+  color: var(--pine);
+  box-shadow: 0 2.5px 0 var(--edge);
+}
+.chip-row > button:not(#x):enabled:hover {
+  background: var(--sun);
+}
+.chip-row > button:not(#x):enabled:active {
+  transform: translateY(2.5px);
+  box-shadow: none;
+}
+.chip-row > button:not(#x):disabled {
+  border-color: var(--tan);
+  box-shadow: 0 2.5px 0 var(--tan);
+  opacity: 0.55;
+}
+.chip-row > nav:not(#x) {
+  position: relative;
+  order: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
+  gap: 9px;
+  width: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 0 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+.chip-row > nav::-webkit-scrollbar {
+  display: none;
+}
+.chip-row > nav > a {
+  flex: none;
+  opacity: 1;
+  transition: opacity 0.18s;
+}
+.chip-row > nav > a[data-out] {
+  opacity: 0;
+  pointer-events: none;
+}
+.chip-row > nav > a[data-out]:focus-visible {
+  opacity: 1;
+}
+.chip-row > nav > span {
+  flex: none;
+  margin-left: -9px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip-row > nav:not(#x) {
+    scroll-behavior: auto;
+  }
+}
+
+/* Camp patches */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.patch {
+  display: block;
+  overflow: visible;
+}
+.patch-cloth {
+  fill: var(--patch);
+  stroke: var(--thread);
+  stroke-width: 5;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.patch-stitch {
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: 2.2;
+  stroke-dasharray: 5 4;
+  stroke-linecap: round;
+  opacity: 0.75;
+}
+.patch-art {
+  fill: var(--thread);
+}
+.patch-art [data-back] {
+  fill: var(--patch);
+}
+.patch-art [data-ring] {
+  stroke: var(--patch);
+  stroke-width: 3;
+}
+.patch-art [data-line] {
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.patch-art [data-line="back"] {
+  stroke: var(--patch);
+  stroke-width: 3;
+}
+.patch-art [data-line="thick"] {
+  stroke-width: 6;
+}
+.patch-art [data-line="dash"] {
+  stroke-dasharray: 1 8;
+  stroke: var(--thread);
+  stroke-width: 5;
+}
+.card-photo,
+.award-preview {
+  display: block;
+  position: relative;
+}
+.card-badges {
+  position: absolute;
+  z-index: 2;
+  right: 18px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+.card-badges > span:not(.sr-only) {
+  width: 58px;
+  filter: drop-shadow(0 3px 0 #12301f66);
+  transform: rotate(5deg);
+  transition: transform 0.25s;
+}
+.card-badges > span + span:not(.sr-only) + span {
+  margin-left: -13px;
+  transform: rotate(-6deg);
+}
+.card-badges .patch {
+  width: 100%;
+  height: auto;
+}
+.card-badges > b {
+  display: grid;
+  place-items: center;
+  min-width: 27px;
+  height: 27px;
+  margin-left: -9px;
+  border-radius: 9px;
+  background: #fffdf8;
+  color: var(--pine);
+  font-size: 13px;
+  box-shadow: 0 2px 0 #12301f66;
+}
+.card-badges > .narrow {
+  display: none;
+}
+/* Patches straddle the lower edge of the photo. */
+:is(.card-photo, .award-preview) .card-badges {
+  bottom: -7px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .card:hover .card-badges > span:not(.sr-only) {
+    transform: rotate(-4deg) translateY(-3px);
+  }
+}
+.camp-badges ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
+}
+.camp-badges li {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: var(--sand);
+}
+.camp-badges .patch {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  transform: rotate(-4deg);
+  filter: drop-shadow(0 4px 0 #12301f40);
+}
+.camp-badges li:nth-child(even) .patch {
+  transform: rotate(4deg);
+}
+.camp-badges b {
+  display: block;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+.camp-page .camp-badges li p {
+  margin: 3px 0 5px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.camp-badges small,
+.camp-page .camp-badges .badge-source {
+  color: var(--quiet);
+  font-size: 13px;
+}
+.camp-page .camp-badges .badge-source {
+  margin: 12px 0 0;
+}
+@media (max-width: 760px) {
+  .card .card-badges {
+    right: 10px;
+  }
+  .card .card-badges > span:not(.sr-only) {
+    width: 42px;
+  }
+  .card-photo .card-badges {
+    bottom: -8px;
+  }
+  /* Two cards share a row here, so one patch and a count fit best. */
+  .county-page .card-badges {
+    right: 5px;
+  }
+  .county-page .card-badges > :nth-child(n + 3):not(.narrow) {
+    display: none;
+  }
+  .county-page .card-badges > .narrow {
+    display: grid;
+  }
+  .chip-row[data-more] {
+    grid-template-columns: 36px minmax(0, 1fr) 36px;
+    gap: 7px;
+  }
+  .chip-row > button:not(#x) {
+    width: 36px;
+    height: 40px;
+  }
+  .chip-row > nav:not(#x) {
+    gap: 7px;
+  }
+  .chip-row > nav > span {
+    margin-left: -7px;
+  }
+  .chip-row > nav > a:not(#x) {
+    gap: 6px;
+    padding: 0 10px;
+  }
+  .chip-row small {
+    display: none;
+  }
+  .home-page .card .card-badges > span:not(.sr-only) {
+    width: 54px;
+  }
+  .camp-badges .patch {
+    width: 68px;
+    height: 68px;
+  }
+}
+
+/* Awarding badges */
+.award {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.award > * {
+  max-width: 100%;
+}
+.award > :is(div, ul) {
+  width: 100%;
+}
+.award-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.award-search {
+  position: relative;
+  flex: 1 1 280px;
+  max-width: 440px;
+}
+.award-search svg {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+}
+.management .award-search input:not(#x) {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+  padding-left: 42px;
+}
+.award-only {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.award-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.desk .award-list button:not(#x) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: 9px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--rule-soft);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.desk .award-list button:not(#x):hover {
+  background: var(--mist);
+}
+.award-list b,
+.award-list small {
+  display: block;
+}
+.award-list small {
+  opacity: 0.75;
+  font-weight: 500;
+}
+.award-mini {
+  display: flex;
+  gap: 5px;
+}
+.award-camp {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 26px;
+  align-items: center;
+}
+.award-preview img {
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+}
+.award-camp h3 {
+  font-size: 25px;
+  margin: 0;
+}
+.award-camp a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+}
+.award-patches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 14px;
+}
+.desk .award-patches button:not(#x) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  width: 100%;
+  padding: 18px 12px 16px;
+  border: 1.5px solid var(--tan);
+  border-radius: 18px;
+  background: #fffdf8;
+  color: var(--pine);
+  text-align: center;
+  box-shadow: 0 3px 0 var(--tan);
+}
+.desk .award-patches button[aria-pressed="true"]:not(#x) {
+  border-color: var(--edge);
+  background: #e2f0dd;
+  box-shadow: 0 3px 0 var(--edge);
+}
+.desk .award-patches button:not(#x):enabled:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.award-patches .patch {
+  width: 86px;
+  height: 86px;
+  margin-bottom: 4px;
+}
+.award-patches button[aria-pressed="false"] .patch {
+  filter: saturate(0.55) opacity(0.72);
+}
+.award-patches b {
+  font-size: 16px;
+}
+.award-patches small {
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--quiet);
+}
+.award-patches i {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  background: var(--leaf);
+  color: #fff;
+}
+.award-reasons {
+  display: grid;
+  gap: 12px;
+  max-width: 620px;
+}
+@media (max-width: 620px) {
+  .award-camp {
+    grid-template-columns: 1fr;
+  }
+  .award-patches {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
 }

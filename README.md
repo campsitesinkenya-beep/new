@@ -127,3 +127,7 @@ The button appears by itself once Google is enabled in Supabase. Create an OAuth
 ## Admin export
 
 Admins can open `/account?export` to download camps as CSV, by status and county.
+
+## Badges
+
+Admins award up to four badges per camp at `/account?badges`. Apply `20261222090000_campsite_badges.sql` first. Until then pages load without badges and the award screen says an update is needed. Names, meanings and colours are in `lib/badges.js`, the patch artwork is in `app/badge.jsx`.

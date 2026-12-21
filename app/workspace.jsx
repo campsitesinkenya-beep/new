@@ -6,10 +6,12 @@ import Camper, { camperLinks } from "./camper";
 import { isHistory } from "../lib/planner";
 import Owner from "./owner";
 import Admin from "./admin";
+import AwardBadges from "./award-badges";
 import ExportCamps from "./export-camps";
 import { Settings } from "lucide-react";
 import { useState } from "react";
 import {
+  Award,
   Download,
   LayoutGrid,
   TentTree,
@@ -71,9 +73,11 @@ export default function Workspace({ data, page }) {
           ? "My listings"
           : page === "saved"
             ? "Saved camps"
-            : page === "export" && role === "Admin"
+            : role === "Admin" && page === "export"
               ? "Export camps"
-              : "Overview",
+              : role === "Admin" && page === "badges"
+                ? "Award badges"
+                : "Overview",
   );
   const [dark, theme] = useState(false),
     [compact, collapse] = useState(false),
@@ -91,6 +95,7 @@ export default function Workspace({ data, page }) {
     ...(admin
       ? [
           ["Manage site", Settings],
+          ["Award badges", Award],
           ["Export camps", Download],
           ["Approvals", ShieldCheck],
         ]
@@ -411,6 +416,8 @@ export default function Workspace({ data, page }) {
             <Admin user={user} search={q} />
           ) : admin && tab === "Export camps" ? (
             <ExportCamps />
+          ) : admin && tab === "Award badges" ? (
+            <AwardBadges />
           ) : overview || tab === "Bookings" ? (
             records.length ? (
               <div className="scroll">
