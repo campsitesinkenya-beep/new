@@ -1,8 +1,12 @@
 import Breadcrumbs from "../breadcrumbs";
+import { origin } from "../../lib/seo";
 export const metadata = {
   title: "Terms of use",
   description:
     "Campsites in Kenya terms for campers and hosts, direct bookings, listing upgrades and refunds.",
+  ...(origin()
+    ? { alternates: { canonical: origin() + "/terms" } }
+    : { robots: { index: false } }),
 };
 export default function Terms() {
   return (

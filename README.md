@@ -131,3 +131,7 @@ Admins can open `/account?export` to download camps as CSV, by status and county
 ## Badges
 
 Admins award up to four badges per camp at `/account?badges`. Apply `20261222090000_campsite_badges.sql` first. Until then pages load without badges and the award screen says an update is needed. Names, meanings and colours are in `lib/badges.js`, the patch artwork is in `app/badge.jsx`.
+
+## Search engines and AI assistants
+
+`/sitemap.xml` lists every indexable page. `/llms.txt` summarises the site for AI assistants and `/llms-full.txt` lists every camp. All three read from the database and need no upkeep. The header menu links are in `lib/menu.js`: only link to places and styles that have camps.

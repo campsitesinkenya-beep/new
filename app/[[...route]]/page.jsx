@@ -1,4 +1,4 @@
-import { ICON_PNG } from "../../lib/brand";
+import { ICON_PNG, SHARE } from "../../lib/brand";
 import Link from "next/link";
 import Pagination from "../pagination";
 import { pageOffset, PAGE_SIZE } from "../../lib/pagination";
@@ -76,6 +76,19 @@ const labels = {
   destinations: "Destinations",
   counties: "Counties",
   constituencies: "Constituencies",
+};
+// Public pages outside the directory groups.
+const open = {
+  map: {
+    title: "Campsite map of Kenya",
+    description:
+      "See campsites across Kenya on one map. Zoom to a park, lake or county, tap a pin to compare camps, and find places to stay near you.",
+  },
+  host: {
+    title: "List your campsite in Kenya for free",
+    description:
+      "Add your campsite, safari camp or cabins to Campsites in Kenya. Free listing, no commission on direct bookings, and campers contact you directly.",
+  },
 };
 const facts = cache(async (page, slug) => {
   const path = page
@@ -167,6 +180,25 @@ const facts = cache(async (page, slug) => {
 export async function generateMetadata({ params, searchParams }) {
   const [page, slug, extra] = (await params).route || [],
     p = await searchParams;
+  if (!extra && !slug && open[page]) {
+    const base = origin();
+    const plain = !Object.keys(p).length;
+    return {
+      ...open[page],
+      robots: { index: Boolean(base && plain), follow: true },
+      ...(base
+        ? {
+            alternates: { canonical: base + "/" + page },
+            openGraph: {
+              ...open[page],
+              url: base + "/" + page,
+              siteName: "Campsites in Kenya",
+              images: [SHARE],
+            },
+          }
+        : {}),
+    };
+  }
   if (extra || (page && !groups.slice(1).includes(page)))
     return {
       title: labels[page] || "Campsites in Kenya",
@@ -207,7 +239,11 @@ export async function generateMetadata({ params, searchParams }) {
     (offset ? " – Page " + (1 + offset / PAGE_SIZE) : "");
   return {
     ...(page
-      ? { title, description: info.description }
+      ? {
+          // Long names drop the site name so Google can show them in full.
+          title: title.length > 48 ? { absolute: title } : title,
+          description: info.description,
+        }
       : {
           title: {
             absolute: "Campsites in Kenya | Find Camping Sites Near You",
@@ -221,13 +257,15 @@ export async function generateMetadata({ params, searchParams }) {
             title,
             description: info.description,
             url: base + canonicalPath(info.path, offset),
-            images: ["/sunset.webp"],
+            siteName: "Campsites in Kenya",
+            type: page === "guides" && slug ? "article" : "website",
+            images: [SHARE],
           },
           twitter: {
             card: "summary_large_image",
             title,
             description: info.description,
-            images: ["/sunset.webp"],
+            images: [SHARE.url],
           },
         }
       : {}),
@@ -253,6 +291,7 @@ async function campground(slug, url, description, base) {
     ),
   ]);
   const photo = c.image?.url || "/camp-" + artwork(c) + ".webp";
+  const awards = (await badgesFor([c.id])).get(c.id) || [];
   return {
     "@type": "Campground",
     "@id": url + "#camp",
@@ -260,6 +299,24 @@ async function campground(slug, url, description, base) {
     url,
     description,
     image: photo.startsWith("/") ? base + photo : photo,
+    mainEntityOfPage: url,
+    ...(c.price_from ? { priceRange: "From KES " + c.price_from } : {}),
+    ...(c.pets_allowed === null || c.pets_allowed === undefined
+      ? {}
+      : { petsAllowed: c.pets_allowed }),
+    // Reviews written by campers on this site. Google’s own are left out.
+    ...(c.rating_count > 0 && c.rating_avg > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: c.rating_avg,
+            reviewCount: c.rating_count,
+            bestRating: 5,
+            worstRating: 1,
+          },
+        }
+      : {}),
+    ...(awards.length ? { award: awards.map((b) => b.name) } : {}),
     ...(info?.phone ? { telephone: info.phone } : {}),
     ...(/^https?:/.test(info?.website || "") ? { sameAs: info.website } : {}),
     address: {
@@ -321,27 +378,47 @@ async function Trail({ page, slug }) {
           item: base + href,
         })),
       });
+    const site = { "@id": base + "/#website" },
+      team = { "@id": base + "/#organization" };
+    graph.push(
+      {
+        ...site,
+        "@type": "WebSite",
+        url: base + "/",
+        name: "Campsites in Kenya",
+        alternateName: ["Campsites In Kenya", "campsitesinkenya.co.ke"],
+        inLanguage: "en-KE",
+        publisher: team,
+      },
+      {
+        ...team,
+        "@type": "Organization",
+        name: "Campsites in Kenya",
+        url: base + "/",
+        email: "campsitesinkenya@gmail.com",
+        areaServed: { "@type": "Country", name: "Kenya" },
+        logo: {
+          "@type": "ImageObject",
+          url: base + ICON_PNG,
+          width: 1024,
+          height: 1024,
+        },
+        founder: {
+          "@type": "Person",
+          name: "Blaire Gedi",
+          sameAs: "https://x.com/BlaireGedi",
+        },
+      },
+    );
     if (!page)
-      graph.push(
-        {
-          "@type": "WebSite",
-          url,
-          name: "Campsites in Kenya",
-          publisher: { "@id": base + "/#organization" },
-        },
-        {
-          "@id": base + "/#organization",
-          "@type": "Organization",
-          name: "Campsites in Kenya",
-          url,
-          logo: base + ICON_PNG,
-          founder: {
-            "@type": "Person",
-            name: "Blaire Gedi",
-            sameAs: "https://x.com/BlaireGedi",
-          },
-        },
-      );
+      graph.push({
+        "@type": "WebPage",
+        "@id": url + "#page",
+        url,
+        name: "Campsites in Kenya",
+        isPartOf: site,
+        about: { "@type": "Country", name: "Kenya" },
+      });
     else if (page === "guides" && slug)
       graph.push({
         "@type": "Article",
@@ -358,16 +435,40 @@ async function Trail({ page, slug }) {
               name: item.author_name,
             }
           : undefined,
-        publisher: {
-          "@type": "Organization",
-          name: "Campsites in Kenya",
-          url: base + "/",
-          logo: base + ICON_PNG,
-        },
+        publisher: team,
+        mainEntityOfPage: url,
+        image: base + guideArt(slug),
+        inLanguage: "en-KE",
+        isPartOf: site,
       });
     else if (page === "campsites" && slug)
       graph.push(await campground(slug, url, description, base));
-    else graph.push({ "@type": "CollectionPage", name, url, description });
+    else
+      graph.push({
+        "@type": "CollectionPage",
+        "@id": url + "#page",
+        name,
+        url,
+        description,
+        isPartOf: site,
+        ...(slug &&
+        ["counties", "destinations", "constituencies"].includes(page)
+          ? {
+              about: {
+                "@type":
+                  page === "destinations" ? "Place" : "AdministrativeArea",
+                name:
+                  name +
+                  (page === "counties"
+                    ? " County"
+                    : page === "constituencies"
+                      ? " Constituency"
+                      : ""),
+                containedInPlace: { "@type": "Country", name: "Kenya" },
+              },
+            }
+          : {}),
+      });
   }
   return (
     <>

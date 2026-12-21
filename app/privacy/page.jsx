@@ -1,8 +1,12 @@
 import Breadcrumbs from "../breadcrumbs";
+import { origin } from "../../lib/seo";
 export const metadata = {
   title: "Privacy policy",
   description:
     "How Campsites in Kenya handles profiles, booking enquiries, analytics, images and listing payments.",
+  ...(origin()
+    ? { alternates: { canonical: origin() + "/privacy" } }
+    : { robots: { index: false } }),
 };
 export default function Privacy() {
   return (
