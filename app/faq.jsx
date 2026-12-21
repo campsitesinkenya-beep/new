@@ -1,5 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { db, read } from "../lib/data";
+import { jsonLd } from "../lib/seo";
 
 export const faq = (topic) =>
   read(
@@ -13,8 +14,21 @@ export const faq = (topic) =>
   );
 export default function Faq({ title, rows }) {
   if (!rows.length) return null;
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: rows.map((x) => ({
+      "@type": "Question",
+      name: x.question,
+      acceptedAnswer: { "@type": "Answer", text: x.answer },
+    })),
+  };
   return (
     <section className="faq">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd(schema) }}
+      />
       <h2>{title}</h2>
       <div>
         {rows.map((x) => (
