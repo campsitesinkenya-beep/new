@@ -114,7 +114,7 @@ The button appears by itself once Google is enabled in Supabase. Create an OAuth
 
 ## Listings without an account
 
-`20261220203600_guest_listings.sql` lets a host send a listing before signing up. Until it is applied, the form asks for an account instead.
+`20261220203600_guest_listings.sql` lets a host send a listing before signing up. It is on the live database since 22 December 2026.
 
 ## Photos
 
@@ -130,7 +130,7 @@ Admins can open `/account?export` to download camps as CSV, by status and county
 
 ## Badges
 
-Admins open `/account?badges` to search camps, tick several and award or take back a badge in bulk, or open one camp to add a reason. "Manage badges" creates, edits, reorders, hides and deletes the badges. Apply `20261222090000_campsite_badges.sql` and then `20261222100000_badge_manager.sql`. Until then pages load without badges. The database allows only admins to change badges and at most four per camp. The patch pictures are in `app/badge.jsx`.
+Admins open `/account?badges` to search camps, tick several and award or take back a badge in bulk, or open one camp to add a reason. "Manage badges" creates, edits, reorders, hides and deletes the badges. Both badge migrations are on the live database since 22 December 2026. The database allows only admins to change badges and at most four per camp. The patch pictures are in `app/badge.jsx`.
 
 ## Search engines and AI assistants
 

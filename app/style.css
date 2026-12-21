@@ -547,13 +547,6 @@ svg.lucide {
 .verified svg {
   flex: none;
 }
-.ck-pay {
-  width: min(100%, 480px);
-  aspect-ratio: 539/60;
-  background: white url("/brands/payments.webp") 52.56% 59.47% / 114.47% auto
-    no-repeat;
-  border-radius: 7px;
-}
 .ck-scroll {
   overflow: auto;
   max-height: 32rem;
