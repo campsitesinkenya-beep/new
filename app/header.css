@@ -552,3 +552,55 @@
   width: 100%;
   justify-content: center;
 }
+
+/* Bars that follow the scroll on phones and small tablets */
+@media (max-width: 1024px) {
+  .discover-nav {
+    transition: transform 0.28s ease;
+  }
+  [data-scroll="down"] .discover-nav:not(:focus-within) {
+    transform: translateY(105%);
+  }
+}
+@media (max-width: 760px) {
+  .discover-head:not(#x) {
+    position: sticky;
+    top: 0;
+    transition: top 0.28s ease;
+  }
+  /* On the way down only the search box stays, where a page has one. */
+  [data-scroll="down"]
+    body:not(:has(.home-page, .lw, .sign-in-page))
+    .discover-head:not(:has(:focus-visible)) {
+    top: -58px !important;
+  }
+  /* The camp's own bar sits at the bottom, on top of the quick links. */
+  .ck-availability {
+    inset: auto 0 0;
+    z-index: 34;
+    padding-top: 0;
+    border-top: var(--rule);
+    border-bottom: 0;
+    box-shadow: 0 -6px 20px #1c342414;
+    transform: translateY(calc(-68px - env(safe-area-inset-bottom)));
+    animation: none;
+    transition: transform 0.28s ease;
+  }
+  [data-scroll="down"] .ck-availability {
+    padding-bottom: env(safe-area-inset-bottom);
+    transform: none;
+  }
+  :is(.county-catalog, #stays, #map-results, .lw, .lw *):not(#x) {
+    scroll-margin-top: 90px;
+  }
+  .camp-page :is(#enquire, #reviews, #location, #dates):not(#x) {
+    scroll-margin-top: 84px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .discover-head:not(#x),
+  .discover-nav,
+  .ck-availability {
+    transition: none;
+  }
+}
