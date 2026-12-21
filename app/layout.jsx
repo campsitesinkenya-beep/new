@@ -17,6 +17,7 @@ import "./listing.css";
 import "./directory.css";
 import "./controls.css";
 import "./header.css";
+import "./award.css";
 import SiteHeader from "./site-header";
 import { tagManager, VERIFICATION } from "../lib/google";
 import { origin } from "../lib/seo";

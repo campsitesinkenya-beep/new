@@ -1,0 +1,556 @@
+/* The badge manager in the admin area. */
+.award,
+.award > div:where(:not([hidden])) {
+  display: grid;
+  gap: 18px;
+  justify-items: start;
+}
+.award [hidden] {
+  display: none;
+}
+.award > *,
+.award > div > :is(div, ul) {
+  width: 100%;
+  min-width: 0;
+}
+.award > .btn {
+  width: auto;
+}
+.management.award {
+  margin-top: 14px;
+}
+.award p {
+  margin: 0;
+}
+.award .award-tabs {
+  display: inline-flex;
+  gap: 4px;
+  width: auto;
+  padding: 5px;
+  border-radius: 15px;
+  background: #efe7d6;
+}
+.desk .award-tabs button:not(#x) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--pine);
+  font-weight: 700;
+}
+.desk .award-tabs button[aria-pressed="true"]:not(#x) {
+  background: #fff;
+  box-shadow: 0 2px 0 var(--tan);
+}
+.award-tabs small {
+  opacity: 0.7;
+}
+.award > .award-message:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 50px;
+  padding: 9px 12px 9px 17px;
+  border-radius: 14px;
+  background: var(--mist);
+  color: var(--pine);
+  font-weight: 600;
+}
+.award > .award-message[data-bad] {
+  background: #fde3d8;
+  color: #7c2408;
+}
+.desk .award-message button:not(#x) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1.5px solid var(--edge);
+  border-radius: 10px;
+  background: #fffdf8;
+  color: var(--pine);
+}
+.award > div > .award-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 12px;
+}
+.award-search {
+  position: relative;
+}
+.award-search svg {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  color: var(--leaf);
+}
+.management .award-tools :is(input, select):not(#x) {
+  width: 100%;
+  min-height: 46px;
+  margin: 0;
+}
+.management .award-search input:not(#x) {
+  padding-left: 42px;
+}
+.award > div > .award-all {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 20px;
+}
+.award .award-all label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding-left: 6px;
+  font-weight: 700;
+  text-transform: none;
+  cursor: pointer;
+}
+.award-all span {
+  font-size: 14px;
+  opacity: 0.75;
+}
+.management.award input[type="checkbox"]:not(#x) {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--leaf);
+  cursor: pointer;
+}
+.award-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule-soft);
+}
+.award-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 6px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.award-list li[data-on] {
+  background: #e2f0dd;
+}
+.desk .award-list button:not(#x) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 18px;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  min-height: 60px;
+  padding: 9px 8px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+.desk .award-list button:not(#x):hover b {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.award-list :is(b, small) {
+  display: block;
+}
+.award-list small {
+  opacity: 0.75;
+  font-weight: 500;
+}
+.award-mini {
+  display: flex;
+  gap: 5px;
+}
+/* Stays in reach while scrolling a long list. */
+.award > div > .award-bar {
+  position: sticky;
+  z-index: 5;
+  bottom: 14px;
+  display: grid;
+  gap: 14px;
+  padding: 16px 18px 20px;
+  border: 1.5px solid var(--edge);
+  border-radius: 20px;
+  background: #fffdf8;
+  color: var(--pine);
+  box-shadow:
+    0 4px 0 var(--edge),
+    0 20px 44px -16px #0b2a1c80;
+}
+.award-bar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.award-bar-head strong {
+  font-size: 18px;
+}
+.desk .award-bar-head button:not(#x) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--pine);
+}
+.award-choose {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scrollbar-width: thin;
+}
+.desk .award-choose button:not(#x) {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 7px;
+  flex: 0 0 92px;
+  padding: 11px 6px 9px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: var(--sand);
+  color: var(--pine);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  white-space: normal;
+}
+.desk .award-choose button[aria-pressed="true"]:not(#x) {
+  border-color: var(--edge);
+  background: #d6ebd0;
+}
+.award-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.desk .award .btn:not(#x):not(.orange, .is-quiet) {
+  background: var(--leaf);
+  color: #fff;
+}
+.desk .award .btn[data-danger]:not(#x):not(.orange) {
+  background: #a92c14;
+}
+.award-camp {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 26px;
+  align-items: center;
+}
+.award .award-camp {
+  display: grid;
+}
+.award-preview img {
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+}
+.award h3 {
+  margin: 0;
+}
+.award-camp h3 {
+  font-size: 25px;
+}
+.award-camp p {
+  margin: 6px 0 10px;
+}
+.award-camp a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+}
+.award > .award-camp {
+  grid-template-columns: 250px minmax(0, 1fr);
+  gap: 26px;
+}
+.award > .award-patches {
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 14px;
+}
+.desk .award-patches button:not(#x) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  width: 100%;
+  height: 100%;
+  padding: 18px 12px 16px;
+  border: 1.5px solid var(--tan);
+  border-radius: 18px;
+  background: #fffdf8;
+  color: var(--pine);
+  text-align: center;
+  box-shadow: 0 3px 0 var(--tan);
+}
+.desk .award-patches button[aria-pressed="true"]:not(#x) {
+  border-color: var(--edge);
+  background: #e2f0dd;
+  box-shadow: 0 3px 0 var(--edge);
+}
+.desk .award-patches button:not(#x):enabled:active {
+  transform: translateY(3px);
+  box-shadow: none;
+}
+.award-patches .patch {
+  width: 86px;
+  height: 86px;
+  margin-bottom: 4px;
+}
+.award-patches button[aria-pressed="false"] .patch {
+  filter: saturate(0.55) opacity(0.72);
+}
+.award-patches b {
+  font-size: 16px;
+}
+.award-patches small {
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--quiet);
+}
+.award-patches i {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  background: var(--leaf);
+  color: #fff;
+}
+.award > .award-reasons {
+  justify-items: stretch;
+  gap: 12px;
+  max-width: 620px;
+}
+
+/* Creating and editing badges */
+.award > .badge-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 30px;
+}
+.badge-top p {
+  flex: 1 1 300px;
+}
+.badge-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.badge-rows li {
+  display: grid;
+  grid-template-columns: 62px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  padding: 13px 4px;
+  border-top: 1px solid var(--rule-soft);
+}
+.badge-rows li[data-hidden] > :is(.patch, div:first-of-type) {
+  opacity: 0.6;
+}
+.badge-rows b {
+  font-size: 17px;
+}
+.badge-rows i {
+  margin-left: 6px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--sand);
+  color: var(--pine);
+  font-size: 12px;
+  font-style: normal;
+}
+.badge-rows p {
+  margin: 2px 0;
+}
+.badge-rows small {
+  opacity: 0.75;
+}
+.badge-actions {
+  display: flex;
+  gap: 8px;
+}
+.desk .badge-actions button:not(#x) {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 38px;
+  min-height: 0;
+  padding: 0;
+  border: 1.5px solid var(--tan);
+  border-radius: 11px;
+  background: #fffdf8;
+  color: var(--pine);
+  box-shadow: 0 2px 0 var(--tan);
+}
+.desk .badge-actions button:not(#x):disabled {
+  opacity: 0.35;
+}
+.badge-sure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  max-width: 460px;
+}
+.badge-sure span {
+  flex: 1 1 100%;
+  font-weight: 600;
+}
+.badge-form {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 34px;
+  align-items: start;
+}
+.badge-show {
+  position: sticky;
+  top: 110px;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 30px 18px;
+  border-radius: 22px;
+  background: var(--sand);
+  color: var(--pine);
+  text-align: center;
+}
+.badge-show .patch {
+  width: 130px;
+  height: 130px;
+  margin-bottom: 8px;
+}
+.badge-show b {
+  font-size: 20px;
+}
+.badge-fields {
+  display: grid;
+  gap: 18px;
+}
+.badge-fields fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.badge-fields legend {
+  margin-bottom: 9px;
+  font-weight: 700;
+}
+.badge-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.desk .badge-options button:not(#x) {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 15px;
+  background: var(--sand);
+}
+.desk .badge-options button[aria-pressed="true"]:not(#x) {
+  border-color: var(--edge);
+  background: #d6ebd0;
+}
+.desk .badge-options .badge-colour:not(#x) {
+  width: 46px;
+  height: 46px;
+  border: 5px solid var(--patch);
+  background: var(--thread);
+}
+.desk .badge-options .badge-colour[aria-pressed="true"]:not(#x) {
+  border-color: var(--patch);
+  background: var(--thread);
+  outline: 3px solid var(--leaf);
+  outline-offset: 2px;
+}
+.badge-own {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-top: 14px;
+}
+.badge-own label,
+.badge-active {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.management .badge-own input:not(#x) {
+  width: 46px;
+  height: 36px;
+  min-height: 0;
+  margin: 0;
+  padding: 3px;
+}
+.badge-own small {
+  color: #a92c14;
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  .award > div > .award-tools,
+  .award > .award-camp,
+  .badge-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .award > .award-patches {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .award > div > .award-bar {
+    bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+  .award-mini .patch {
+    width: 26px;
+    height: 26px;
+  }
+  .badge-rows li {
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 12px 14px;
+  }
+  .badge-rows .patch {
+    width: 52px;
+    height: 52px;
+  }
+  .badge-rows li > div:last-child {
+    grid-column: 1/-1;
+  }
+  .badge-show {
+    position: static;
+  }
+  .badge-show .patch {
+    width: 100px;
+    height: 100px;
+  }
+}

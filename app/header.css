@@ -378,9 +378,13 @@
   .header-actions:not(#x) {
     gap: 10px;
   }
-  /* The account button is in the bar at the bottom. */
-  .discover-head .header-signin:not(#x) {
+  /* The account button is in the bar at the bottom, listing is in the menu. */
+  .discover-head :is(.header-signin, .header-profile):not(#x),
+  .header-actions:has(.header-bell) .discover-host:not(#x) {
     display: none;
+  }
+  .site-logo img {
+    min-width: 128px;
   }
 }
 
