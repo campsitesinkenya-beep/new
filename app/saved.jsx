@@ -2,7 +2,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowRight, Heart, History, X } from "lucide-react";
-import { db } from "../lib/data";
+import { account, withAccount } from "../lib/session";
+import { picture, TILE } from "../lib/pictures";
 import Campfire from "./campfire";
 import { add, load, parse, RECENT, SAVED, store, watch } from "../lib/device";
 
@@ -31,6 +32,7 @@ export const syncSaved = (user) =>
 async function move(user) {
   const local = load(SAVED);
   if (local.length) {
+    const { db } = await account();
     const { error } = await db.from("favourites").upsert(
       local.map((c) => ({ user_id: user.id, campsite_id: c.id })),
       { onConflict: "user_id,campsite_id", ignoreDuplicates: true },
@@ -40,6 +42,7 @@ async function move(user) {
 }
 async function loadSaves(user) {
   await syncSaved(user);
+  const { db } = await account();
   const { data } = await db
     .from("favourites")
     .select("campsite_id")
@@ -49,12 +52,14 @@ async function loadSaves(user) {
 function start() {
   if (started) return;
   started = true;
-  db.auth.onAuthStateChange((_, session) => {
-    const user = session?.user || null;
-    if (user?.id === state.user?.id) return;
-    update({ user, ids: null });
-    // Supabase asks for other calls to wait until this callback returns.
-    if (user) setTimeout(() => loadSaves(user), 0);
+  withAccount((db) => {
+    db.auth.onAuthStateChange((_, session) => {
+      const user = session?.user || null;
+      if (user?.id === state.user?.id) return;
+      update({ user, ids: null });
+      // Supabase asks for other calls to wait until this callback returns.
+      if (user) setTimeout(() => loadSaves(user), 0);
+    });
   });
 }
 const subscribe = (fn) => {
@@ -89,6 +94,7 @@ export function SaveCamp({ camp }) {
       return say(saved ? "" : "device");
     }
     const pair = { user_id: user.id, campsite_id: camp.id };
+    const { db } = await account();
     const { error } = await (saved
       ? db.from("favourites").delete().match(pair)
       : db.from("favourites").insert(pair));
@@ -138,7 +144,13 @@ function Strip({ items, remove }) {
       {items.map((c) => (
         <li key={c.id}>
           <Link prefetch={false} href={"/campsites/" + c.slug}>
-            <img src={c.art} alt="" width="640" height="424" loading="lazy" />
+            <img
+              {...picture(c.art, TILE)}
+              alt=""
+              width="640"
+              height="424"
+              loading="lazy"
+            />
             <span>
               <b>{c.name}</b>
               <small>{c.place}</small>
@@ -194,7 +206,7 @@ export function DeviceSaves() {
       {saved.length ? (
         <>
           <p className="guide-lede">
-            Kept on this device. Sign in and they’ll follow you everywhere.
+            Saved on this device. Sign in to see them on all your devices.
           </p>
           <p>
             <Link className="btn" href="/login">
@@ -215,7 +227,7 @@ export function DeviceSaves() {
         <>
           <Campfire size={110} />
           <p className="guide-lede">
-            Tap the heart on any camp to start a shortlist. No account needed.
+            Tap the heart on any camp to save it. You do not need an account.
           </p>
           <p>
             <Link className="btn" href="/campsites">

@@ -178,7 +178,7 @@ body:has(.desk) main {
   border-radius: 19px;
   background:
     linear-gradient(100deg, #173f28 15%, #173f28dd 36%, #173f2800 80%),
-    url(/sunset.webp) center 49% / cover;
+    url(/img/sunset-1440.webp) center 49% / cover;
   color: white;
   padding: 22px 26px;
 }
@@ -524,7 +524,7 @@ body:has(.desk) main {
 .camper .journey {
   background:
     linear-gradient(95deg, #173f28 8%, #173f28ca 44%, transparent),
-    url(/sunset.webp) center/cover;
+    url(/img/sunset-1440.webp) center/cover;
   color: white;
   padding: 26px;
   border-radius: 18px;

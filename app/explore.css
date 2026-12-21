@@ -15,11 +15,6 @@
 .explore-count small {
   color: #4d6257;
 }
-.directory-selects {
-  display: grid;
-  gap: 12px;
-  margin-top: 14px;
-}
 .explore-tools {
   display: flex;
   align-items: center;

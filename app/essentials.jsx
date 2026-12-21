@@ -1,10 +1,11 @@
 "use client";
+import { picture, TILE } from "../lib/pictures";
 import { useSyncExternalStore, useState, useRef } from "react";
 import { ArrowRight, MapPinned, ShoppingBag, X } from "lucide-react";
 const gear = [
   [
     "Two-person tent",
-    "Air out the tent and dry the flysheet before packing it away. Brush grit from the zips.",
+    "Air out the tent and dry the rain cover before you pack it away. Brush grit from the zips.",
   ],
   [
     "Hiking backpack",
@@ -16,7 +17,7 @@ const gear = [
   ],
   [
     "Camp kettle",
-    "Let the kettle cool, then wash and dry it. Leave the lid ajar during storage.",
+    "Let the kettle cool, then wash and dry it. Leave the lid a little open when you store it.",
   ],
 ];
 const productIds = [
@@ -87,10 +88,10 @@ export default function Essentials() {
   return (
     <section className="essentials" aria-labelledby="kit-title">
       <div className="kit-heading">
-        <h2 id="kit-title">Basecamp essentials</h2>
+        <h2 id="kit-title">Things to pack</h2>
         <a href="/map">
           <MapPinned size={19} />
-          Explore the map
+          Open the map
         </a>
       </div>
       <div className="kit-cards">
@@ -99,7 +100,7 @@ export default function Essentials() {
             <img
               loading="lazy"
               decoding="async"
-              src={"/kit-" + i + ".webp"}
+              {...picture("/kit-" + i + ".webp", TILE)}
               width="480"
               height="480"
               alt=""
@@ -118,7 +119,14 @@ export default function Essentials() {
             onClick={() => open(which)}
             aria-haspopup="dialog"
           >
-            <img loading="lazy" src={"/kit-banner-" + i + ".webp"} alt="" />
+            <img
+              loading="lazy"
+              {...picture(
+                "/kit-banner-" + i + ".webp",
+                "(max-width: 760px) 92vw, 620px",
+              )}
+              alt=""
+            />
             <span>{i ? "Care for your gear" : "Build a weekend kit"}</span>
             <b>
               {i
@@ -167,10 +175,7 @@ export default function Essentials() {
                 </label>
               ))}
             </div>
-            <p>
-              Check with your host about bedding, cooking facilities and what to
-              bring.
-            </p>
+            <p>Ask your host about bedding, cooking and what to bring.</p>
             <a className="btn" href="/map">
               Find a campsite <ArrowRight size={17} />
             </a>
@@ -194,10 +199,10 @@ export default function Essentials() {
 }
 
 const sampleProducts = [
-  "A compact shelter for two campers on weekend trips.",
-  "A hiking pack with space for water, layers and a weekend kit.",
-  "A roll-top bag for keeping spare clothing away from splashes.",
-  "A camp kettle for boiling water and making tea outdoors.",
+  "A small tent for two people on a weekend trip.",
+  "A hiking bag with room for water, warm clothes and a weekend kit.",
+  "A bag that rolls shut and keeps your spare clothes dry.",
+  "A kettle to boil water and make tea outdoors.",
 ];
 
 export function GearShop() {
@@ -205,14 +210,14 @@ export function GearShop() {
     <main className="gear-shop">
       <h1>Camping gear shop</h1>
       <p>
-        Browse sample gear for your next trip. Email us to ask about prices and
-        availability.
+        Look at some gear for your next trip. Email us to ask about prices and
+        what we have.
       </p>
       <div className="gear-shop-items">
         {gear.map(([name], i) => (
           <article key={name} id={productIds[i]}>
             <img
-              src={"/kit-" + i + ".webp"}
+              {...picture("/kit-" + i + ".webp", "160px")}
               alt=""
               width="480"
               height="480"
@@ -224,7 +229,7 @@ export function GearShop() {
               className="btn"
               href={
                 "mailto:campsitesinkenya@gmail.com?subject=" +
-                encodeURIComponent("Campsites in Kenya gear enquiry: " + name)
+                encodeURIComponent("Campsites in Kenya gear question: " + name)
               }
             >
               Ask about this item <ArrowRight size={16} />

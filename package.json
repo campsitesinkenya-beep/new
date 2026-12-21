@@ -15,7 +15,6 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@supabase/supabase-js": "^2.120.1",
     "@tailwindcss/postcss": "^4.3.5",
     "eslint": "^9.39.5",

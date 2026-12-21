@@ -2,22 +2,26 @@
 
 import { useEffect, useState } from "react";
 import { Bell, ChevronDown, UserRound } from "lucide-react";
-import { db } from "../lib/data";
+import { withAccount } from "../lib/session";
 
 export default function HeaderAccount() {
   const [user, setUser] = useState(null);
+  const [db, connect] = useState(null);
   const [details, setDetails] = useState(null);
 
   useEffect(() => {
-    const { data } = db.auth.onAuthStateChange((_, session) => {
-      const next = session?.user ?? null;
-      setUser((current) => (current?.id === next?.id ? current : next));
+    return withAccount((client) => {
+      const { data } = client.auth.onAuthStateChange((_, session) => {
+        const next = session?.user ?? null;
+        connect(() => client);
+        setUser((current) => (current?.id === next?.id ? current : next));
+      });
+      return () => data.subscription.unsubscribe();
     });
-    return () => data.subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
-    if (!user) return;
+    if (!user || !db) return;
     const controller = new AbortController();
     Promise.all([
       db
@@ -46,7 +50,7 @@ export default function HeaderAccount() {
         // Keep the account links available if the profile lookup fails.
       });
     return () => controller.abort();
-  }, [user]);
+  }, [user, db]);
 
   if (!user)
     return (

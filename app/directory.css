@@ -1,22 +1,4 @@
 /* Filters, guides, shortlists and place photos. */
-.home-hero .finder-quick {
-  grid-column: 1/-1;
-  display: flex;
-  gap: 8px;
-  padding: 10px 8px 2px;
-}
-.home-hero .finder .finder-quick button {
-  min-height: 38px;
-  padding: 0 15px;
-  border-radius: 99px;
-  background: var(--sand);
-  color: var(--pine);
-  font-size: 14px;
-}
-.home-hero .finder .finder-quick button[aria-pressed="true"] {
-  background: var(--pine);
-  color: #fff;
-}
 .quick-filters a {
   display: inline-flex;
   flex-direction: row;

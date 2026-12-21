@@ -1,3 +1,4 @@
+import { picture, TILE } from "../lib/pictures";
 import React from "react";
 import { unstable_cache } from "next/cache";
 import { artwork, db, read } from "../lib/data";
@@ -88,7 +89,7 @@ function List({ title, items }) {
             <a href={x.href}>
               {x.art && (
                 <img
-                  src={x.art}
+                  {...picture(x.art, TILE)}
                   alt=""
                   width="640"
                   height="424"
@@ -119,7 +120,7 @@ export async function CampLinks({ camp }) {
   return (
     <>
       <List
-        title="Explore this destination and camping style"
+        title="More places like this"
         items={places(current).filter(
           (x) => !/^\/(counties|constituencies)\//.test(x.href),
         )}
@@ -173,7 +174,7 @@ export async function AreaLinks({ path }) {
   }
   return (
     <List
-      title="Explore related places and stays"
+      title="More places to look at"
       items={[...counts.values()].sort((a, b) => b.n - a.n).slice(0, 6)}
     />
   );

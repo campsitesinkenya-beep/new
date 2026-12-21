@@ -1,5 +1,6 @@
 "use client";
 
+import { picture } from "../lib/pictures";
 import { LOGO } from "../lib/brand";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -85,7 +86,7 @@ function StyleMenu() {
         href="/guides/weekend-camping-destinations"
       >
         <img
-          src="/county-view-1.webp"
+          {...picture("/county-view-1.webp", "320px")}
           alt=""
           width="640"
           height="424"
@@ -109,7 +110,7 @@ function PlaceMenu() {
             <li key={slug}>
               <Link prefetch={false} href={"/destinations/" + slug}>
                 <img
-                  src={placePhoto(slug, 320).url}
+                  {...picture(placePhoto(slug, 500).url, "200px")}
                   alt=""
                   width="320"
                   height="200"
@@ -148,7 +149,7 @@ function GuideMenu() {
             <li key={slug}>
               <Link prefetch={false} href={"/guides/" + slug}>
                 <img
-                  src={guideArt(slug)}
+                  {...picture(guideArt(slug), "240px")}
                   alt=""
                   width="320"
                   height="200"

@@ -156,7 +156,7 @@ export function AvailabilityBar({ name }) {
         </a>
         <a href="#dates" className="btn">
           <CalendarDays size={18} />
-          Check availability
+          See free dates
         </a>
       </div>
     </div>

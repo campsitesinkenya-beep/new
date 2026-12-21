@@ -1,22 +1,23 @@
+import { picture } from "../lib/pictures";
 import { ArrowRight, CalendarDays, MapPin, MessageCircle } from "lucide-react";
 import Breadcrumbs from "./breadcrumbs";
 import DraftLink from "./draft-link";
-import ListingWizard from "./listing-wizard";
+import { ListingWizard } from "./lazy";
 
 const benefits = [
   [
     MapPin,
     "Help campers find you",
-    "Appear in your county’s results and on the Kenya campsite map.",
+    "Your camp shows on your county’s page and on the map of Kenya.",
   ],
   [
     CalendarDays,
-    "Manage your own calendar",
-    "Show availability and keep track of booking requests.",
+    "Keep your own calendar",
+    "Show which dates are free and see every booking request.",
   ],
   [
     MessageCircle,
-    "Talk directly with guests",
+    "Talk to guests yourself",
     "Add your website, email and WhatsApp so campers can reach you.",
   ],
 ];
@@ -28,7 +29,7 @@ export default function HostLanding({ applying }) {
         <Breadcrumbs title="List your campsite" path="/host" />
         <h1>List your campsite</h1>
         <p className="guide-lede">
-          About five minutes, and free. Stop any time, your answers are kept.
+          About five minutes, and free. Stop any time. We keep your answers.
         </p>
         <ListingWizard />
       </main>
@@ -40,17 +41,14 @@ export default function HostLanding({ applying }) {
       <section className="host-intro">
         <div>
           <h1>List your campsite in Kenya</h1>
-          <p>
-            Give campers a place to discover your site, check availability and
-            send a booking request.
-          </p>
+          <p>Help campers find your site, see free dates and ask to book.</p>
           <div className="host-actions">
             <DraftLink />
-            <a href="/account?listings">Manage an existing listing</a>
+            <a href="/account?listings">I already have a listing</a>
           </div>
         </div>
         <img
-          src="/county-view-0.webp"
+          {...picture("/county-view-0.webp", "(max-width: 760px) 92vw, 640px")}
           alt=""
           fetchPriority="high"
           width="880"
@@ -77,14 +75,14 @@ export default function HostLanding({ applying }) {
           <ul>
             <li>Your campsite name and location</li>
             <li>A short description and photos</li>
-            <li>Contact details for camper enquiries</li>
+            <li>A phone number or email for campers</li>
           </ul>
           <p>
-            Submit your details for review. You can claim an existing campsite
-            from its listing page.
+            Send your details and we will check them. Is your campsite already
+            here? Open its page and claim it.
           </p>
           <a href="/pricing">
-            Compare listing plans <ArrowRight size={16} />
+            See listing prices <ArrowRight size={16} />
           </a>
         </section>
       </div>

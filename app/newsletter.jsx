@@ -1,7 +1,8 @@
 "use client";
+import { picture } from "../lib/pictures";
 import { useState } from "react";
 import { ArrowRight, Check, Mail } from "lucide-react";
-import { db, read } from "../lib/data";
+import { call } from "../lib/session";
 import { TentMark } from "./icons";
 
 export default function Newsletter() {
@@ -14,7 +15,7 @@ export default function Newsletter() {
     set("busy");
     say("");
     try {
-      await read(db.rpc("newsletter_subscribe", { mail, src: "home" }));
+      await call("newsletter_subscribe", { mail, src: "home" });
       set("done");
     } catch (err) {
       say(err.message);
@@ -25,7 +26,7 @@ export default function Newsletter() {
     <section className="postcard" aria-labelledby="postcard-title">
       <div className="postcard-art">
         <img
-          src="/county-view-1.webp"
+          {...picture("/county-view-1.webp", "(max-width: 760px) 92vw, 640px")}
           alt=""
           width="640"
           height="424"
@@ -43,7 +44,7 @@ export default function Newsletter() {
           <path d="M68 22q9-6 17 0t17 0 17 0M68 35q9-6 17 0t17 0 17 0M68 48q9-6 17 0t17 0 17 0" />
         </svg>
         <h2 id="postcard-title">Postcards from the wild</h2>
-        <p>New camps, weekend ideas and practical tips, sent to your inbox.</p>
+        <p>New camps, weekend ideas and useful tips, sent to your email.</p>
         {state === "done" ? (
           <p className="postcard-done" role="status">
             <Check size={20} aria-hidden="true" /> You’re on the list. Karibu!

@@ -3,7 +3,7 @@ import { origin } from "../../lib/seo";
 export const metadata = {
   title: "Privacy policy",
   description:
-    "How Campsites in Kenya handles profiles, booking enquiries, analytics, images and listing payments.",
+    "What Campsites in Kenya does with your details, messages, photos and payments, in plain words.",
   ...(origin()
     ? { alternates: { canonical: origin() + "/privacy" } }
     : { robots: { index: false } }),
@@ -15,43 +15,45 @@ export default function Privacy() {
       <h1>Privacy policy</h1>
       <p>Campsites in Kenya · 22 December 2026</p>
       <p>
-        We use your account details to sign you in, manage listings and provide
-        saved trips. Supabase provides authentication, storage and database
-        services. HCode hosts the website.
+        We use your account details to sign you in, look after your listings and
+        keep your saved trips. A company called Supabase handles sign-in and
+        stores our data. HCode hosts the website.
       </p>
-      <h2>Enquiries and public content</h2>
+      <h2>Messages and things others can see</h2>
       <p>
-        We share booking dates, guest counts, messages and contact details with
-        the relevant campsite. Only share your private tracking link with people
-        you trust. Published reviews, listings, public profiles and photos can
-        be viewed or copied by others. Verification documents are private.
+        When you ask to book, we send the camp your dates, how many people are
+        coming, your message and your contact details. Only share your private
+        booking link with people you trust. Anyone can see or copy reviews,
+        listings, public profiles and photos. Papers you send us to prove who
+        you are stay private.
       </p>
-      <h2>Payments and external services</h2>
+      <h2>Payments and other companies</h2>
       <p>
-        Paystack receives a host’s email and payment details for listing
-        checkout. We keep the payment reference, amount and status for
-        accounting. Maps, embedded YouTube videos, WhatsApp and other external
-        services may receive your IP address when used. Service providers may
-        process information outside Kenya.
+        When a host pays for a listing, Paystack gets their email and payment
+        details. We keep the payment number, the amount and whether it went
+        through, for our accounts. Maps, YouTube videos, WhatsApp and other
+        outside services may get your IP address when you use them. Some of
+        these companies may handle your data outside Kenya.
       </p>
-      <h2>Analytics and retention</h2>
+      <h2>How we count visits and how long we keep data</h2>
       <p>
-        We measure views, searches, referrals, contact clicks and requests to
-        improve listings. We also use Google Tag Manager, which loads Google
-        measurement tools that may set cookies and receive your IP address. We
-        use browser storage for login, preferences and session attribution.
-        Camps you view or save while signed out, and unfinished listings, stay
-        in your browser until you clear them or sign in. Some area photos load
-        from Wikimedia Commons and Google. Disable optional tracking under
-        Privacy &amp; account. We retain information while needed for the
-        service, dispute handling and financial record keeping.
+        We count page views, searches, booking requests, clicks on contact
+        buttons and the site you came from. This helps us make the site better.
+        We also use Google Tag Manager. It loads Google tools that may set
+        cookies and get your IP address. Your browser remembers your sign-in,
+        your choices and how you found us. Camps you look at or save without
+        signing in, and listings you have not finished, stay in your browser
+        until you clear them or sign in. Some area photos load from Wikimedia
+        Commons and Google. You can turn off optional tracking under Privacy
+        &amp; account. We keep data for as long as we need it to run the site,
+        settle disputes and keep our money records.
       </p>
       <h2>Your choices</h2>
       <p>
-        Use Privacy &amp; account to export your data, update marketing
-        preferences or delete your account. Some records may remain for
-        accounting, disputes or shared listing management. For access,
-        correction, deletion or objections, email{" "}
+        Use Privacy &amp; account to download your data, choose which emails you
+        get or delete your account. We may keep some records for our accounts,
+        for disputes or for a listing you share with others. To see, fix or
+        delete your data, or to object to how we use it, email{" "}
         <a href="mailto:campsitesinkenya@gmail.com">
           campsitesinkenya@gmail.com
         </a>

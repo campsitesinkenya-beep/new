@@ -136,9 +136,6 @@
 .camp-contact a[href*="wa.me"]:not(#x) {
   background: #d9f2de;
 }
-.home-hero .finder-go:not(#x) {
-  border-radius: 14px;
-}
 .header-actions .discover-host:not(#x) {
   padding-block: 9px;
 }
@@ -150,7 +147,7 @@
 :is(
   .quick-filters a,
   .guide-topics a,
-  .home-hero .finder-quick button,
+  .finder .finder-quick button,
   .lw-picks button,
   .filter-ratings span
 ):not(#x) {
@@ -164,7 +161,7 @@
 :is(
   .quick-filters a[aria-current],
   .guide-topics a[aria-current],
-  .home-hero .finder-quick button[aria-pressed="true"],
+  .finder .finder-quick button[aria-pressed="true"],
   .lw-picks button[aria-pressed="true"],
   .filter-ratings input:checked + span
 ):not(#x) {
@@ -174,7 +171,7 @@
 :is(
   .quick-filters a[aria-current],
   .guide-topics a[aria-current],
-  .home-hero .finder-quick button[aria-pressed="true"],
+  .finder .finder-quick button[aria-pressed="true"],
   .filter-ratings input:checked + span
 ):not(#x) {
   background: #cfe6cd;
@@ -272,18 +269,6 @@ button.date-trigger:not(#x) {
 .date-trigger[data-empty] .date-value {
   font-weight: 500;
   color: #6c7a6f;
-}
-.home-hero .date-field {
-  padding: 8px 18px;
-  border-right: 1px solid var(--rule-soft);
-}
-.home-hero .date-field > svg {
-  flex: none;
-  color: var(--ember-ink);
-  width: 21px;
-}
-.home-hero .finder label:last-of-type {
-  border: 0;
 }
 .filter-dates .date-label,
 .is-boxed .date-label {
@@ -643,10 +628,6 @@ button.date-trigger:not(#x) {
   gap: 18px;
 }
 @media (max-width: 760px) {
-  .home-hero .date-field {
-    padding: 10px 8px;
-    border: 0;
-  }
   .stay-steps {
     flex-wrap: nowrap;
     gap: 6px;

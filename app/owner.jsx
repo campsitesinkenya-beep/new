@@ -99,13 +99,13 @@ function Register({ user, camp, loc, run }) {
           </li>
         ))}
       </ol>
-      <h3>{step === 3 ? "Preview your listing" : pages[step][0]}</h3>
+      <h3>{step === 3 ? "See how your page will look" : pages[step][0]}</h3>
       <p>
         {
           [
-            "Your business details are shared across your listings. Your business email is private.",
+            "All your listings use these business details. Your business email stays private.",
             "Choose the county and constituency where campers can find you.",
-            "Your campsite phone, WhatsApp and public email appear on the listing.",
+            "Campers will see your phone, WhatsApp and public email.",
             "Check the details before saving.",
           ][step]
         }
@@ -412,7 +412,7 @@ export default function Owner({ user, owned, search }) {
       {data &&
         (!campId ? (
           <p>
-            Add your first campsite to manage availability and prices.{" "}
+            Add your first campsite to set free dates and prices.{" "}
             <a href="/host?apply=1">List a campsite</a>
           </p>
         ) : tab === "Listing" ? (
@@ -432,7 +432,7 @@ export default function Owner({ user, owned, search }) {
               </a>
             )}
             <Media key={camp.id} id={camp.id} />
-            <a href="/pricing">View listing plans</a>
+            <a href="/pricing">See listing prices</a>
             <ListingFee key={camp.id + camp.status} camp={camp.id} />
             {camp.status === "published" && (
               <a href={"/campsites/" + camp.slug}>View public page →</a>
@@ -457,7 +457,7 @@ export default function Owner({ user, owned, search }) {
               >
                 {camp.status === "archived"
                   ? "Restore draft"
-                  : "Submit for review"}
+                  : "Send for review"}
               </button>
             )}
             {camp.status !== "suspended" && (
@@ -554,9 +554,7 @@ export default function Owner({ user, owned, search }) {
                   <button onClick={() => edit(r)}>Edit</button>
                   <button
                     onClick={() =>
-                      confirm(
-                        "Remove this record? Linked accommodation rates will also be removed.",
-                      ) &&
+                      confirm("Remove this? Its prices will be removed too.") &&
                       run(() =>
                         read(
                           db
@@ -628,7 +626,7 @@ export default function Owner({ user, owned, search }) {
                   >
                     <textarea
                       name="reply"
-                      aria-label="Public response"
+                      aria-label="Your public reply"
                       defaultValue={r.review_responses?.body}
                       required
                       minLength={2}
@@ -698,7 +696,7 @@ export default function Owner({ user, owned, search }) {
                     <input name="registration_number" />
                   </label>
                   <label>
-                    How can we confirm your ownership?
+                    How can we tell that you own it?
                     <textarea name="details" minLength={10} required />
                   </label>
                   <label>
@@ -706,12 +704,12 @@ export default function Owner({ user, owned, search }) {
                     MB
                     <input name="document" type="file" accept=".pdf,.webp" />
                     <small>
-                      Use a business registration or ownership document. Redact
-                      unrelated personal information. Only you and
-                      administrators can access this file.
+                      Use a paper that shows the business or land is yours.
+                      Cover up any private details we do not need. Only you and
+                      our team can open this file.
                     </small>
                   </label>
-                  <button className="primary">Request verification</button>
+                  <button className="primary">Ask us to verify me</button>
                 </form>
               )}
           </>
@@ -727,7 +725,7 @@ function Calendar({ rows, id, run }) {
   return (
     <>
       <div className="line">
-        <h3>Nightly availability</h3>
+        <h3>Free nights</h3>
         <MonthNav
           month={month}
           first={today().slice(0, 7)}

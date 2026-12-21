@@ -1,37 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { db, read, today } from "../lib/data";
-import { parseReceipt, statuses, receiptPath } from "../lib/stays";
-export function Receipt({ value }) {
-  const [copied, set] = useState(false);
-  const url = location.origin + receiptPath(value);
-  return (
-    <section className="panel stack receipt">
-      <h3>Request received</h3>
-      <strong>{value.reference}</strong>
-      <p>
-        Your stay is awaiting confirmation. Save this private link to check the
-        status. Anyone with the link can view your stay and cancel a guest
-        request.
-      </p>
-      <a href={url}>Track request →</a>
-      <button
-        type="button"
-        onClick={async () => {
-          try {
-            await navigator.clipboard.writeText(url);
-            set(true);
-          } catch {
-            prompt("Copy this private link", url);
-          }
-        }}
-      >
-        {copied ? "Link copied" : "Copy private link"}
-      </button>
-      <small>No payment was taken. No email will be sent.</small>
-    </section>
-  );
-}
+import { parseReceipt, statuses } from "../lib/stays";
 export default function Tracking() {
   const [booking, set] = useState(null),
     [msg, say] = useState(""),
@@ -47,7 +17,7 @@ export default function Tracking() {
   async function check(cancel = false) {
     const key = parseReceipt(location.hash);
     if (!key)
-      return say("Open the complete private link from your booking request.");
+      return say("Open the full private link from your booking request.");
     if (cancel && !confirm("Cancel this stay? This cannot be undone.")) return;
     wait(true);
     say("");
@@ -87,7 +57,7 @@ export default function Tracking() {
             </p>
             {booking.note && <p>Host note · {booking.note}</p>}
             {booking.status === "requested" && (
-              <p>Wait for the host to confirm before travelling.</p>
+              <p>Wait for the host to say yes before you travel.</p>
             )}
             {booking.guest ? (
               ["requested", "accepted"].includes(booking.status) &&
@@ -105,7 +75,7 @@ export default function Tracking() {
         <button disabled={busy} onClick={() => check()}>
           Refresh status
         </button>
-        <a href="/account?bookings=1">Find signed-in bookings</a>
+        <a href="/account?bookings=1">See bookings in my account</a>
       </section>
     </main>
   );

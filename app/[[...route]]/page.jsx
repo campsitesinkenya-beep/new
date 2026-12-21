@@ -26,7 +26,6 @@ import {
   Globe,
 } from "lucide-react";
 import { endpoint } from "../../lib/public-config";
-import StayCalendar from "../stay-calendar";
 import { CampLinks, AreaLinks, GuideText } from "../linked";
 import { cache } from "react";
 import {
@@ -38,17 +37,17 @@ import {
 } from "../../lib/seo";
 import { mailLink } from "../../lib/directory";
 import { Claim } from "../actions";
-import Tracking from "../tracking";
 import { whatsappNumber } from "../../lib/stays";
 import { notFound, redirect } from "next/navigation";
 import { db, read, search, artwork, filters } from "../../lib/data";
-import { Nearby, Submit, Dashboard } from "../actions";
+import { Nearby, Submit } from "../actions";
 import { SaveCamp, RecordView, PickUp } from "../saved";
-import AccountEntry from "../account-entry";
+import { AccountEntry, Dashboard, StayCalendar, Tracking } from "../lazy";
 import GooglePhotos from "../google-photos";
 import { brief } from "../../lib/device";
 import { placePhoto } from "../../lib/places";
 import { CampBadges, CardBadges } from "../badge";
+import { CARD, picture } from "../../lib/pictures";
 import { badgesFor } from "../../lib/badges";
 import { PlaceCredit } from "../place-credit";
 import { MapPin, ArrowRight, Compass, Star } from "lucide-react";
@@ -82,12 +81,12 @@ const open = {
   map: {
     title: "Campsite map of Kenya",
     description:
-      "See campsites across Kenya on one map. Zoom to a park, lake or county, tap a pin to compare camps, and find places to stay near you.",
+      "See campsites across Kenya on one map. Zoom in on a park, lake or county. Tap a pin to see a camp, or find places to stay near you.",
   },
   host: {
     title: "List your campsite in Kenya for free",
     description:
-      "Add your campsite, safari camp or cabins to Campsites in Kenya. Free listing, no commission on direct bookings, and campers contact you directly.",
+      "Add your campsite, safari camp or cabins to Campsites in Kenya. It is free, we take no share of your bookings, and campers contact you directly.",
   },
 };
 const facts = cache(async (page, slug) => {
@@ -99,17 +98,17 @@ const facts = cache(async (page, slug) => {
     name: labels[page] || "Campsites in Kenya",
     description: {
       campsites:
-        "Browse every campsite in our Kenya directory. Filter by county, camping style, facilities and dates, then contact the camp directly.",
+        "See every campsite we list in Kenya. Pick a county, a style of camping and your dates, then contact the camp yourself.",
       guides:
-        "Plan a camping trip in Kenya with practical guides to costs, packing, safety and destinations.",
+        "Plan a camping trip in Kenya. Our easy guides cover costs, packing, safety and where to go.",
       counties:
-        "Browse Kenya’s counties to find campsites and explore nearby constituencies.",
+        "Choose a county in Kenya to see its campsites and the areas inside it.",
       constituencies:
-        "Find a constituency in Kenya and check its campsite listings or browse the wider county.",
+        "Find your constituency in Kenya and see the campsites there, or look at the whole county.",
       destinations:
-        "Explore Kenyan camping destinations and compare nearby campsites.",
+        "See the best places to camp in Kenya and the campsites near each one.",
       "camping-types":
-        "Compare camping styles in Kenya, from lakeside stays to safari tents and glamping.",
+        "See the ways you can camp in Kenya, from lakeside sites to safari tents and glamping.",
     }[page],
   };
   if (!slug) return basic;
@@ -173,8 +172,9 @@ const facts = cache(async (page, slug) => {
           (page === "camping-types"
             ? name.toLowerCase() + " stays across Kenya"
             : "campsites in " + area + ", Kenya") +
-          ". See ratings, facilities and maps, then contact camps directly."
-        : title + ". See facilities, location and contacts."),
+          ". See ratings, maps and what each camp has, then contact them yourself."
+        : title +
+          ". See what the camp has, where it is and how to contact it."),
   };
 });
 export async function generateMetadata({ params, searchParams }) {
@@ -249,7 +249,7 @@ export async function generateMetadata({ params, searchParams }) {
             absolute: "Campsites in Kenya | Find Camping Sites Near You",
           },
           description:
-            "Find campsites in Kenya by county, camping style and facilities. Compare lakeside, safari, beach and mountain camping sites and contact them directly.",
+            "Find campsites in Kenya by county and style. Look at lakeside, safari, beach and mountain camping sites, then contact the camp yourself.",
         }),
     ...(base && page
       ? {
@@ -494,7 +494,7 @@ function Art({ c }) {
         loading="lazy"
         decoding="async"
         className="absolute inset-0 w-full h-full object-cover"
-        src={c.image.url}
+        {...picture(c.image.url, CARD)}
         alt={
           c.image.illustration
             ? ""
@@ -505,7 +505,14 @@ function Art({ c }) {
       {c.image.area && <small>Area photo</small>}
     </div>
   ) : (
-    <div className={"art pic" + artwork(c)}>
+    <div className="art">
+      <img
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 w-full h-full object-cover"
+        {...picture("/area-" + artwork(c) + ".webp", CARD)}
+        alt=""
+      />
       <small>Illustration</small>
     </div>
   );
@@ -814,9 +821,9 @@ async function Detail({ slug, p }) {
             data-landscape={isJangwani ? "sagana" : artwork(c)}
           >
             <img
-              src={
-                isJangwani ? "/sagana.webp" : "/camp-" + artwork(c) + ".webp"
-              }
+              {...picture(
+                isJangwani ? "/sagana.webp" : "/camp-" + artwork(c) + ".webp",
+              )}
               fetchPriority="high"
               alt={
                 isJangwani
@@ -830,7 +837,7 @@ async function Detail({ slug, p }) {
       )}
       <div className="camp-mobile">
         <a className="btn" href="#dates">
-          Check availability
+          See free dates
         </a>
         <a className="btn" href="#enquire">
           Contact camp
@@ -880,7 +887,7 @@ async function Detail({ slug, p }) {
           </section>
           {(units.length > 0 || prices.length > 0) && (
             <section>
-              <h2>Stay options & rates</h2>
+              <h2>Places to sleep and prices</h2>
               {units.map((u) => (
                 <div key={u.id}>
                   <h3>{u.name}</h3>
@@ -939,7 +946,7 @@ async function Detail({ slug, p }) {
               <h2>Around {c.destination.name}</h2>
               <figure className="place-photo">
                 <img
-                  src={near.url}
+                  {...picture(near.url, "(max-width: 900px) 92vw, 760px")}
                   alt={near.alt}
                   loading="lazy"
                   width="1280"
@@ -998,11 +1005,11 @@ async function Detail({ slug, p }) {
           <p>
             {c.price_from
               ? c.price_unit && "Per " + c.price_unit
-              : "Ask the camp for current rates."}
+              : "Ask the camp for today’s price."}
           </p>
           <a className="btn camp-choose" href="#dates">
             <CalendarDays size={19} />
-            Check availability
+            See free dates
             <ArrowRight size={18} />
           </a>
           <small>No payment now. The camp confirms your stay.</small>
@@ -1144,7 +1151,7 @@ async function Directory({
         rating: value + "+ stars",
         family: "Family friendly",
         pets: "Pets allowed",
-        accessible: "Accessible facilities",
+        accessible: "Easy to get around",
         lat: "Near me",
       };
       return {
@@ -1169,20 +1176,22 @@ async function Directory({
       {map && <Breadcrumbs title="Campsite map" path="/map" />}
       <section className="county-cover explore-cover">
         <img
-          src={view?.url || (map ? "/kenya-horizon.webp" : "/sunset.webp")}
+          {...picture(
+            view?.url || (map ? "/kenya-horizon.webp" : "/sunset.webp"),
+          )}
           alt=""
           fetchPriority="high"
         />
         <div>
           <span>
-            <Compass size={16} /> Explore Kenya
+            <Compass size={16} /> Find camps
           </span>
           <h1>{title}</h1>
           {!fixed && (
             <p>
               {map
                 ? "Find campsites by location, from the Rift Valley to the coast."
-                : "Find a pitch, safari tent or glamping stay for your next trip."}
+                : "Find a tent site, safari tent or glamping stay for your next trip."}
             </p>
           )}
         </div>
@@ -1242,8 +1251,8 @@ async function Directory({
           )}
           {f.checkin && (
             <p>
-              Known blocked dates are excluded. Confirm availability with the
-              host.
+              We hide camps that say they are full. Ask the host to be sure
+              there is space.
             </p>
           )}
           {map && <MapView items={mapItems} directory listHref={browse} />}
@@ -1285,7 +1294,7 @@ async function Directory({
               <h2>
                 {offset
                   ? "No more results on this page"
-                  : "No camps match these filters"}
+                  : "No camps match your choices"}
               </h2>
               <a href={offset ? link(base, f, "#stays") : base + "#stays"}>
                 {offset ? "Back to first page" : "Clear filters"}
@@ -1347,7 +1356,7 @@ async function Content({ params, searchParams }) {
             <p>{note}</p>
           </article>
         ))}
-        <p>This is a travel plan. Confirm availability with each host.</p>
+        <p>This is only a plan. Ask each host if they have space.</p>
       </main>
     );
   }
@@ -1411,7 +1420,7 @@ async function Content({ params, searchParams }) {
               {" "}
               {key === "constituency" ? (
                 <a href={"/counties/" + t.counties.slug}>
-                  Browse all stays in {t.counties.name} County →
+                  See all camps in {t.counties.name} County →
                 </a>
               ) : (
                 t.intro
@@ -1448,7 +1457,7 @@ async function Content({ params, searchParams }) {
       <main className="county-page explore-page">
         <section className="county-cover explore-cover">
           <img
-            src={types ? "/county-view-2.webp" : "/county-view-0.webp"}
+            {...picture(types ? "/county-view-2.webp" : "/county-view-0.webp")}
             alt=""
             fetchPriority="high"
           />
@@ -1457,7 +1466,7 @@ async function Content({ params, searchParams }) {
             <p>
               {types
                 ? "From a two-person tent to a proper bed under canvas."
-                : "Browse stays by constituency, or look across the wider county."}
+                : "Pick a constituency, or look at the whole county."}
             </p>
           </div>
         </section>
@@ -1537,10 +1546,9 @@ async function Content({ params, searchParams }) {
               "Glamping and luxury camps in Kenya",
             "beginners-guide-to-camping-in-kenya": "Campsites with toilets",
             "how-much-does-camping-cost-in-kenya":
-              "Compare campsite prices in Kenya",
-            "camping-sites-with-tents-provided":
-              "Explore tented camps in Kenya",
-          }[slug] || "Browse campsites across Kenya";
+              "See campsite prices in Kenya",
+            "camping-sites-with-tents-provided": "See tented camps in Kenya",
+          }[slug] || "See campsites in Kenya";
       return (
         <GuidePages
           article={{ ...a, slug }}

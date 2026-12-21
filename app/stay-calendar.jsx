@@ -12,7 +12,8 @@ import { monthDates } from "../lib/calendar";
 import { column, shiftMonth } from "../lib/dates";
 import { MonthNav, WeekHead } from "./date-field";
 import { stayRange, estimate } from "../lib/members";
-import { db, read, today } from "../lib/data";
+import { today } from "../lib/basics";
+import { call } from "../lib/session";
 import { Submit } from "./actions";
 const format = (d, options = { day: "numeric", month: "short" }) =>
   new Date(d).toLocaleDateString("en-GB", { ...options, timeZone: "UTC" });
@@ -49,13 +50,11 @@ export default function StayCalendar({ camp, units, prices, p }) {
     key = [camp.id, unit, guests].join("/");
   useEffect(() => {
     let active = true;
-    read(
-      db.rpc("ck_calendar", {
-        camp: camp.id,
-        room: unit || null,
-        party: guests,
-      }),
-    )
+    call("ck_calendar", {
+      camp: camp.id,
+      room: unit || null,
+      party: guests,
+    })
       .then((data) => {
         if (active) load({ key, data });
       })
@@ -78,7 +77,7 @@ export default function StayCalendar({ camp, units, prices, p }) {
       from(d);
       to("");
     } else if (stayRange(start, d, days)) to(d);
-    else say("Choose up to 60 nights without blocked dates.");
+    else say("Choose up to 60 nights that are all free.");
   }
   const next = Object.keys(days)
     .filter(
@@ -105,13 +104,13 @@ export default function StayCalendar({ camp, units, prices, p }) {
           <section className="stay-box">
             <h2>{start && !end ? "Choose check-out" : "Choose your stay"}</h2>
             <p>
-              Pick your arrival and departure dates. A plain date needs host
-              confirmation.
+              Pick the day you arrive and the day you leave. The host must say
+              yes to a plain date.
             </p>
             <div className="stay-inputs">
               {units.length > 0 && (
                 <label>
-                  Accommodation
+                  Where to sleep
                   <select value={unit} onChange={(e) => choose(e.target.value)}>
                     {units.map((u) => (
                       <option key={u.id} value={u.id}>
@@ -208,7 +207,7 @@ export default function StayCalendar({ camp, units, prices, p }) {
               {loaded?.key !== key
                 ? "Checking dates…"
                 : loaded.error
-                  ? "Availability could not load. Refresh to retry."
+                  ? "We could not load the dates. Refresh the page to try again."
                   : error ||
                     (end && !n ? "Choose new dates for this group." : "")}
             </p>
@@ -261,7 +260,7 @@ export default function StayCalendar({ camp, units, prices, p }) {
           ["Departure", n ? format(end) : "Select date"],
           ["Option", room?.name || "Campsite"],
           ["Guests", guests],
-          ["Estimated total", estimate(prices, unit, guests, n) || "Ask host"],
+          ["About how much", estimate(prices, unit, guests, n) || "Ask host"],
         ].map(([k, v]) => (
           <div key={k}>
             <span>{k}</span>
@@ -274,8 +273,8 @@ export default function StayCalendar({ camp, units, prices, p }) {
           </button>
         )}
         <small>
-          No payment here. The host confirms your stay, final rate and any
-          deposit.
+          You do not pay here. The host will tell you if there is space, the
+          final price and any deposit.
         </small>
       </aside>
     </section>

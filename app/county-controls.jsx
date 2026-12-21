@@ -280,7 +280,7 @@ function FilterForm({ base, params, options, close, fixed, priced, total }) {
           {Object.entries({
             family: "Families",
             pets: "Pets",
-            accessible: "Step-free access",
+            accessible: "No steps",
           }).map(([k, v]) => (
             <label key={k} className="county-choice">
               <input

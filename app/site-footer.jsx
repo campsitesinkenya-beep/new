@@ -1,3 +1,4 @@
+import { picture } from "../lib/pictures";
 import { LOGO_LIGHT } from "../lib/brand";
 import { ArrowRight, ArrowUp, Map, Mail } from "lucide-react";
 import { db } from "../lib/data";
@@ -5,7 +6,7 @@ import { mailLink } from "../lib/directory";
 
 const sections = [
   [
-    "Explore Kenya",
+    "Find camps",
     [
       ["All campsites", "/campsites"],
       ["Camping map", "/map"],
@@ -68,7 +69,7 @@ export default function SiteFooter() {
           alt=""
           loading="lazy"
           decoding="async"
-          src="/kenya-horizon.webp"
+          {...picture("/kenya-horizon.webp")}
           width="1600"
           height="533"
         />
@@ -80,7 +81,7 @@ export default function SiteFooter() {
           </h2>
           <div className="ck-start">
             <a href="/campsites">
-              Explore campsites <ArrowRight size={18} />
+              See campsites <ArrowRight size={18} />
             </a>
             <a href="/map">
               <Map size={18} /> View map
@@ -100,8 +101,8 @@ export default function SiteFooter() {
               />
             </a>
             <p>
-              Find a place to camp across Kenya and plan your stay directly with
-              the people who host it.
+              Find a place to camp in Kenya and plan your stay with the people
+              who run it.
             </p>
             <Contact />
           </div>

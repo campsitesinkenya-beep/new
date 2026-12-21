@@ -3,7 +3,7 @@ import { origin } from "../../lib/seo";
 export const metadata = {
   title: "Terms of use",
   description:
-    "Campsites in Kenya terms for campers and hosts, direct bookings, listing upgrades and refunds.",
+    "The rules for campers and hosts on Campsites in Kenya: bookings, paid listings and refunds.",
   ...(origin()
     ? { alternates: { canonical: origin() + "/terms" } }
     : { robots: { index: false } }),
@@ -13,33 +13,33 @@ export default function Terms() {
     <main className="prose">
       <Breadcrumbs title="Terms of use" path="/terms" />
       <h1>Terms of use</h1>
-      <p>Campsites in Kenya · 20 December 2026</p>
+      <p>Campsites in Kenya · 22 December 2026</p>
       <h2>Booking requests</h2>
       <p>
-        Campsites in Kenya helps you contact hosts. A request is not a confirmed
-        reservation. Confirm availability, prices, permits, cancellation terms
-        and safety arrangements with the host before travelling. Pay the
+        Campsites in Kenya helps you contact hosts. A request is not a booking
+        until the host says yes. Before you travel, ask the host about space,
+        prices, permits, safety and what happens if you cancel. You pay the
         campsite directly for your stay.
       </p>
-      <h2>Host responsibilities</h2>
+      <h2>What hosts must do</h2>
       <p>
-        Only list places you are authorised to represent. Keep details accurate
-        and upload content you have permission to share. You allow us to display
-        your submissions on Campsites in Kenya. We may remove misleading,
-        unlawful or unsafe material.
+        Only list a place if you own it or have the right to speak for it. Keep
+        the details correct, and only add photos and words you are allowed to
+        share. You allow us to show what you send on Campsites in Kenya. We may
+        remove anything that is false, against the law or unsafe.
       </p>
-      <h2>Listing upgrades</h2>
+      <h2>Paid listings</h2>
       <p>
-        Lifetime costs KSh 499 once for one campsite, without monthly renewal.
-        It remains available while the listing and service operate, subject to
-        moderation. Payment does not guarantee approval, ranking or bookings.
-        The first 15 distinct hosts with verified payments receive a founding
-        badge.
+        Lifetime costs KSh 499 for one campsite. You pay once, not every month.
+        It lasts for as long as the listing and this website are running, and
+        the listing must still follow our rules. Paying does not mean your
+        listing will be approved, shown first or get bookings. The first 15
+        different hosts whose payments go through get a founding badge.
       </p>
       <p>
-        Contact us about a duplicate charge or refund. A processed full or
-        partial refund removes paid benefits and the badge. Your statutory
-        rights remain unaffected.
+        Contact us if you were charged twice or want a refund. If we refund all
+        or part of a payment, the paid extras and the badge are removed. This
+        does not take away any rights you have by law.
       </p>
       <h2>Contact</h2>
       <p>
