@@ -1,3 +1,4 @@
+import { ICON, ICON_PNG } from "../lib/brand";
 import SiteFooter from "./site-footer";
 export const dynamic = "force-dynamic";
 import Visits from "./visits";
@@ -20,7 +21,11 @@ const base = process.env.SITE_URL || "https://www.campsitesinkenya.co.ke";
 export const metadata = {
   metadataBase: new URL(base),
   icons: {
-    icon: { url: "/SVG/campsites-in-kenya.svg", type: "image/svg+xml" },
+    icon: [
+      { url: ICON, type: "image/svg+xml" },
+      { url: ICON_PNG, type: "image/png", sizes: "1024x1024" },
+    ],
+    apple: ICON_PNG,
   },
   openGraph: {
     siteName: "Campsites in Kenya",

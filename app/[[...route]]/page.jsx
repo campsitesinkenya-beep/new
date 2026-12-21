@@ -1,3 +1,4 @@
+import { ICON_PNG } from "../../lib/brand";
 import Link from "next/link";
 import Pagination from "../pagination";
 import { pageOffset, PAGE_SIZE } from "../../lib/pagination";
@@ -331,6 +332,7 @@ async function Trail({ page, slug }) {
           "@type": "Organization",
           name: "Campsites in Kenya",
           url,
+          logo: base + ICON_PNG,
           founder: {
             "@type": "Person",
             name: "Blaire Gedi",
@@ -358,6 +360,7 @@ async function Trail({ page, slug }) {
           "@type": "Organization",
           name: "Campsites in Kenya",
           url: base + "/",
+          logo: base + ICON_PNG,
         },
       });
     else if (page === "campsites" && slug)

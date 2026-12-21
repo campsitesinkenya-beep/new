@@ -1,5 +1,6 @@
 "use client";
 
+import { LOGO } from "../lib/brand";
 import {
   Compass,
   Heart,
@@ -48,12 +49,7 @@ export default function SiteHeader() {
           onMouseEnter={() => warm("/")}
           onFocus={() => warm("/")}
         >
-          <img
-            width="172"
-            height="47"
-            src="/brand/campsites-in-kenya.svg"
-            alt="Campsites in Kenya"
-          />
+          <img width="172" height="47" src={LOGO} alt="Campsites in Kenya" />
         </Link>
         <nav className="head-links" aria-label="Main">
           {mainLinks.map(([label, url]) => (

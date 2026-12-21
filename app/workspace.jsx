@@ -1,4 +1,5 @@
 "use client";
+import { ICON } from "../lib/brand";
 import { PAGE_SIZE } from "../lib/pagination";
 import { statuses } from "../lib/stays";
 import Camper, { camperLinks } from "./camper";
@@ -178,12 +179,7 @@ export default function Workspace({ data, page }) {
       <div className="rail">
         <div className="line">
           <a href="/" className="logo">
-            <img
-              width="40"
-              height="40"
-              alt=""
-              src="/SVG/campsites-in-kenya.svg"
-            />
+            <img width="40" height="40" alt="" src={ICON} />
             <span>Campsites in Kenya</span>
           </a>
           <button

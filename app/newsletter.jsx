@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ArrowRight, Check, Mail } from "lucide-react";
 import { db, read } from "../lib/data";
-import { Acacia } from "./icons";
+import { TentMark } from "./icons";
 
 export default function Newsletter() {
   const [state, set] = useState("idle"),
@@ -34,7 +34,7 @@ export default function Newsletter() {
       </div>
       <div className="postcard-back">
         <div className="postcard-stamp" aria-hidden="true">
-          <Acacia size={34} />
+          <TentMark size={36} />
           <small>KENYA</small>
         </div>
         <svg className="postcard-mark" viewBox="0 0 120 70" aria-hidden="true">

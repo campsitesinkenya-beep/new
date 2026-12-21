@@ -1,3 +1,4 @@
+import { branded } from "../../lib/brand";
 import { Download } from "lucide-react";
 import Breadcrumbs from "../breadcrumbs";
 import CopyColour from "../copy-colour";
@@ -36,7 +37,7 @@ export default function Brand() {
       </p>
       <a
         className="btn orange"
-        href="/brand/campsites-in-kenya-logos.zip"
+        href={branded("/brand/campsites-in-kenya-logos.zip")}
         download
       >
         <Download size={18} aria-hidden="true" /> Download everything
@@ -45,17 +46,21 @@ export default function Brand() {
         {logos.map(([file, title, note, on]) => (
           <article key={file}>
             <div data-on={on || undefined}>
-              <img src={"/brand/" + file + ".svg"} alt={title} />
+              <img src={branded("/brand/" + file + ".svg")} alt={title} />
             </div>
             <h2>{title}</h2>
             <p>{note}</p>
             <span>
-              <a className="btn" href={"/brand/" + file + ".png"} download>
+              <a
+                className="btn"
+                href={branded("/brand/" + file + ".png")}
+                download
+              >
                 <Download size={16} aria-hidden="true" /> PNG
               </a>
               <a
                 className="btn is-quiet"
-                href={"/brand/" + file + ".svg"}
+                href={branded("/brand/" + file + ".svg")}
                 download
               >
                 <Download size={16} aria-hidden="true" /> SVG

@@ -1,3 +1,4 @@
+import { LOGO_LIGHT } from "../lib/brand";
 import { ArrowRight, ArrowUp, Map, Mail, TentTree } from "lucide-react";
 import { db } from "../lib/data";
 import { mailLink } from "../lib/directory";
@@ -95,7 +96,7 @@ export default function SiteFooter() {
                 width="205"
                 height="56"
                 alt="Campsites in Kenya"
-                src="/brand/campsites-in-kenya-light.svg"
+                src={LOGO_LIGHT}
               />
             </a>
             <p>

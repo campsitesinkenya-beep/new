@@ -19,10 +19,9 @@
 }
 .quick-filters {
   display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: 2px 2px 14px;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+  padding: 2px 0 6px;
 }
 .quick-filters a {
   display: inline-flex;
@@ -322,9 +321,8 @@ main .device-strip li > button {
 }
 .guide-tools nav {
   display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
+  gap: 10px 8px;
 }
 .guide-tools nav a {
   flex: none;
@@ -803,13 +801,24 @@ main button.google-button:hover {
   text-decoration: none;
 }
 @media (max-width: 760px) {
-  .explore-tools {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
+  .quick-filters {
+    justify-content: flex-start;
+    gap: 9px 7px;
   }
-  .explore-tools > * {
-    flex: none;
+  .quick-filters a {
+    padding: 0 11px;
+    min-height: 40px;
+  }
+  /* The rest are one tap away in the filter panel. */
+  .quick-filters a:nth-child(n + 5):not([aria-current]) {
+    display: none;
+  }
+  .explore-tools :is(a, button) {
+    padding: 8px 10px;
+  }
+  /* The cover above already has this button. */
+  .explore-tools a[href*="map"] {
+    display: none;
   }
 }
 
