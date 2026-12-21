@@ -2,6 +2,7 @@
 import { attribution } from "../lib/growth";
 import { Receipt } from "./tracking";
 import Workspace from "./workspace";
+import AccountScreen from "./account-screen";
 import Owner from "./owner";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef } from "react";
@@ -409,7 +410,7 @@ export function Dashboard({ page, tab }) {
   }, [page]);
   if (!state) return <p role="status">Loading account…</p>;
   if (state.error) return <p>{state.error}</p>;
-  if (!state.user) return <Submit kind="login" label="Sign in" />;
+  if (!state.user) return <AccountScreen mode="login" />;
   if (page === "host")
     return <Owner user={state.user} owned={[]} registering search="" />;
   return <Workspace data={state} page={tab || page} />;

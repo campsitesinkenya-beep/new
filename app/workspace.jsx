@@ -205,10 +205,9 @@ export default function Workspace({ data, page }) {
         </div>
         <button
           title="Sign out"
-          onClick={async () => {
-            await db.auth.signOut();
-            location.assign(new URL("/", location.origin).href);
-          }}
+          onClick={() =>
+            location.assign(new URL("/sign-out", location.origin).href)
+          }
         >
           <LogOut size={18} />
           <span>Sign out</span>
@@ -637,10 +636,9 @@ export default function Workspace({ data, page }) {
             <MapPinned size={16} /> Map
           </a>
           <button
-            onClick={async () => {
-              await db.auth.signOut();
-              location.reload();
-            }}
+            onClick={() =>
+              location.assign(new URL("/sign-out", location.origin).href)
+            }
           >
             Sign out
           </button>

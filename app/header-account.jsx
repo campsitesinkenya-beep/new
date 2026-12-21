@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Bell, ChevronDown, UserRound } from "lucide-react";
 import { db } from "../lib/data";
 
@@ -50,9 +51,9 @@ export default function HeaderAccount() {
 
   if (!user)
     return (
-      <a className="header-signin" href="/account">
+      <Link className="header-signin btn" href="/login">
         Sign in
-      </a>
+      </Link>
     );
 
   const current = details?.id === user.id ? details : null;
@@ -90,6 +91,8 @@ export default function HeaderAccount() {
           <a href="/account?bookings">My bookings</a>
           <a href="/saved">Saved camps</a>
           <a href="/account?listings">My listings</a>
+          <Link href="/login?listing=1">Link a submitted campsite</Link>
+          <Link href="/sign-out">Sign out</Link>
         </div>
       </details>
     </>

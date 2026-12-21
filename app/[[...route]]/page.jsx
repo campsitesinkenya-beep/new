@@ -1,3 +1,5 @@
+import AccountScreen from "../account-screen";
+import { MailOpen } from "lucide-react";
 import Link from "next/link";
 import Pagination from "../pagination";
 import { pageOffset, PAGE_SIZE } from "../../lib/pagination";
@@ -75,6 +77,10 @@ const labels = {
   saved: "Saved campsites",
   account: "My account",
   reset: "Choose a password",
+  login: "Sign in",
+  register: "Create an account",
+  "sign-out": "Sign out",
+  "forgot-password": "Reset password",
 
   "camping-types": "Camping types",
   destinations: "Destinations",
@@ -536,28 +542,25 @@ async function Home() {
               </a>
             </div>
           </section>
+          <section
+            className="home-trip-search"
+            aria-label="Search by dates and guests"
+          >
+            <h2>Find a campsite</h2>
+            <Finder p={{}} />
+          </section>
+          {home.show_categories !== false && (
+            <section className="home-style-section">
+              <h2>Explore by camping style</h2>
+              <Chips />
+            </section>
+          )}
           <Stories />
           <div className="discover-title">
             <h2>Featured camps</h2>
             <a href="/campsites">View all {data.total} →</a>
           </div>
           <Cards items={featured} countyView />
-          <details className="discover-dates">
-            <summary>Search by dates and guests</summary>
-            <Finder p={{}} />
-          </details>
-          {home.show_categories !== false && (
-            <details className="discover-dates">
-              <summary>More camping styles</summary>
-              <Chips />
-            </details>
-          )}
-          {features.newsletter !== false && (
-            <>
-              <h2>Camping news by email</h2>
-              <Submit kind="newsletter" label="Subscribe" />
-            </>
-          )}
           <p>
             {[contact.phone, contact.address, contact.whatsapp]
               .filter(Boolean)
@@ -615,6 +618,24 @@ async function Home() {
       <div className="discover-essentials">
         <Essentials />
       </div>
+      {features.newsletter !== false && (
+        <section className="home-newsletter" aria-labelledby="newsletter-title">
+          <div className="newsletter-image">
+            <img src="/kit-banner-0.webp" alt="" loading="lazy" />
+          </div>
+          <div className="newsletter-body">
+            <div className="application-icon">
+              <MailOpen size={24} aria-hidden="true" />
+            </div>
+            <h2 id="newsletter-title">The Camp Kenya newsletter</h2>
+            <p>
+              Get new campsite finds, practical packing tips and ideas for your
+              next weekend away.
+            </p>
+            <Submit kind="newsletter" label="Sign me up" />
+          </div>
+        </section>
+      )}
     </>
   );
 }
@@ -1481,24 +1502,33 @@ async function Content({ params, searchParams }) {
     );
   }
   if (slug) notFound();
-  if (page === "host") return <HostLanding applying={p.apply === "1"} />;
+  if (page === "host") return <HostLanding />;
+  const accountMode = {
+    login: "login",
+    register: "register",
+    "sign-out": "logout",
+    "forgot-password": "recover",
+    reset: "reset",
+  }[page];
+  if (accountMode)
+    return (
+      <main className="account-entry">
+        <AccountScreen mode={accountMode} listing={p.listing === "1"} />
+      </main>
+    );
   return (
     <main className="prose">
       <h1>{labels[page]}</h1>
-      {page === "reset" ? (
-        <Submit kind="reset" label="Save password" />
-      ) : (
-        <Dashboard
-          page={page}
-          tab={
-            page === "account"
-              ? ["notifications", "bookings", "listings"].find((tab) =>
-                  Object.hasOwn(p, tab),
-                )
-              : undefined
-          }
-        />
-      )}
+      <Dashboard
+        page={page}
+        tab={
+          page === "account"
+            ? ["notifications", "bookings", "listings"].find((tab) =>
+                Object.hasOwn(p, tab),
+              )
+            : undefined
+        }
+      />
     </main>
   );
 }

@@ -11,6 +11,7 @@ import "./counties.css";
 import "./discovery-finish.css";
 import "./explore.css";
 import "./pagination.css";
+import "./joining.css";
 import SiteHeader from "./site-header";
 const base = process.env.SITE_URL || "https://www.campsitesinkenya.co.ke";
 export const metadata = {
