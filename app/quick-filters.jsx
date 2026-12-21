@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Star } from "lucide-react";
+import ChipRow from "./chip-row";
 import { CampIcon } from "./icons";
 
 // The narrowing choices campers reach for first, one tap from the results.
@@ -32,7 +33,7 @@ export default function QuickFilters({ params, base, fixed, options }) {
   if (top) delete rated.rating;
   else rated.rating = "4.5";
   return (
-    <nav className="quick-filters" aria-label="Popular filters">
+    <ChipRow className="quick-filters" label="Popular filters">
       <Link
         prefetch={false}
         rel="nofollow"
@@ -60,6 +61,6 @@ export default function QuickFilters({ params, base, fixed, options }) {
             </Link>
           );
         })}
-    </nav>
+    </ChipRow>
   );
 }

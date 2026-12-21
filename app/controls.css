@@ -149,7 +149,7 @@
 /* Choice chips sit on a softer ledge until they are picked. */
 :is(
   .quick-filters a,
-  .guide-tools nav a,
+  .guide-topics a,
   .home-hero .finder-quick button,
   .lw-picks button,
   .filter-ratings span
@@ -163,7 +163,7 @@
 }
 :is(
   .quick-filters a[aria-current],
-  .guide-tools nav a[aria-current],
+  .guide-topics a[aria-current],
   .home-hero .finder-quick button[aria-pressed="true"],
   .lw-picks button[aria-pressed="true"],
   .filter-ratings input:checked + span
@@ -173,7 +173,7 @@
 }
 :is(
   .quick-filters a[aria-current],
-  .guide-tools nav a[aria-current],
+  .guide-topics a[aria-current],
   .home-hero .finder-quick button[aria-pressed="true"],
   .filter-ratings input:checked + span
 ):not(#x) {
@@ -182,20 +182,15 @@
 }
 :is(
     .quick-filters a,
-    .guide-tools nav a,
+    .guide-topics a,
     .finder-quick button,
     .lw-picks button
   ):not(#x):active {
   transform: translateY(2.5px);
   box-shadow: none;
 }
-.quick-filters,
-.explore-tools,
-.guide-tools nav {
+.explore-tools {
   padding-bottom: 6px;
-}
-.quick-filters {
-  margin-bottom: 10px;
 }
 
 /* Chevrons */

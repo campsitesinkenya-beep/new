@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { GuideText } from "./linked";
 import { ShareCamp } from "./camp-media";
+import ChipRow from "./chip-row";
 import Campfire from "./campfire";
 import { PlaceCredit } from "./place-credit";
 import { headings, readMinutes } from "../lib/linking";
@@ -74,7 +75,7 @@ export function GuideIndex({ rows, params }) {
         pack.
       </p>
       <div className="guide-tools">
-        <nav aria-label="Guide topics">
+        <ChipRow className="guide-topics" label="Guide topics">
           <Link href="/guides" aria-current={topic ? undefined : "true"}>
             All guides
           </Link>
@@ -88,7 +89,7 @@ export function GuideIndex({ rows, params }) {
               {name}
             </Link>
           ))}
-        </nav>
+        </ChipRow>
         <form action="/guides">
           <input
             type="search"
