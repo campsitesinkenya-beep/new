@@ -22,7 +22,9 @@ insert into public.badges (slug, name, about, shape, art, back, front, sort) val
   ('hidden-gem','Hidden gem','Few people know it yet.','arch','hidden-gem','#5a2f5e','#ffd2e0',80),
   ('waterside','By the water','A lake, river or beach at your feet.','circle','waterside','#176a80','#d8f3f2',90),
   ('trailhead','Trailhead','Good walks start right here.','arch','trailhead','#4b5a2a','#f3e6b8',100);
+-- The link to badges replaces the older, stricter spelling rule.
 alter table public.campsite_badges
+  drop constraint campsite_badges_badge_check,
   add constraint campsite_badges_badge_fkey foreign key (badge)
   references public.badges(slug) on update cascade on delete cascade;
 create index campsite_badges_badge_idx on public.campsite_badges (badge);
