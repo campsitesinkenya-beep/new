@@ -6,7 +6,14 @@ export default function robots() {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/account", "/login", "/register", "/sign-out"],
+      disallow: [
+        "/api/",
+        "/account",
+        "/login",
+        "/register",
+        "/forgot-password",
+        "/sign-out",
+      ],
     },
     sitemap: base ? base + "/sitemap.xml" : undefined,
   };

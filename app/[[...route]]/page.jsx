@@ -66,6 +66,7 @@ const labels = {
   reset: "Choose a password",
   login: "Sign in",
   register: "Create an account",
+  "forgot-password": "Reset your password",
   "sign-out": "Sign out",
 
   "camping-types": "Camping types",
@@ -1475,7 +1476,12 @@ async function Content({ params, searchParams }) {
   }
   if (slug) notFound();
   if (page === "host") return <HostLanding applying={p.apply === "1"} />;
-  const entry = { login: "in", register: "up", "sign-out": "out" }[page];
+  const entry = {
+    login: "in",
+    register: "up",
+    "forgot-password": "reset",
+    "sign-out": "out",
+  }[page];
   if (entry)
     return (
       <main className="prose account-page">
