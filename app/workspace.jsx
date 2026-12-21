@@ -1,13 +1,16 @@
 "use client";
+import { ICON } from "../lib/brand";
 import { PAGE_SIZE } from "../lib/pagination";
 import { statuses } from "../lib/stays";
 import Camper, { camperLinks } from "./camper";
 import { isHistory } from "../lib/planner";
 import Owner from "./owner";
 import Admin from "./admin";
+import ExportCamps from "./export-camps";
 import { Settings } from "lucide-react";
 import { useState } from "react";
 import {
+  Download,
   LayoutGrid,
   TentTree,
   CalendarDays,
@@ -68,7 +71,9 @@ export default function Workspace({ data, page }) {
           ? "My listings"
           : page === "saved"
             ? "Saved camps"
-            : "Overview",
+            : page === "export" && role === "Admin"
+              ? "Export camps"
+              : "Overview",
   );
   const [dark, theme] = useState(false),
     [compact, collapse] = useState(false),
@@ -86,6 +91,7 @@ export default function Workspace({ data, page }) {
     ...(admin
       ? [
           ["Manage site", Settings],
+          ["Export camps", Download],
           ["Approvals", ShieldCheck],
         ]
       : []),
@@ -173,12 +179,7 @@ export default function Workspace({ data, page }) {
       <div className="rail">
         <div className="line">
           <a href="/" className="logo">
-            <img
-              width="40"
-              height="40"
-              alt=""
-              src="/SVG/campsites-in-kenya.svg"
-            />
+            <img width="40" height="40" alt="" src={ICON} />
             <span>Campsites in Kenya</span>
           </a>
           <button
@@ -408,6 +409,8 @@ export default function Workspace({ data, page }) {
             />
           ) : admin && tab === "Manage site" ? (
             <Admin user={user} search={q} />
+          ) : admin && tab === "Export camps" ? (
+            <ExportCamps />
           ) : overview || tab === "Bookings" ? (
             records.length ? (
               <div className="scroll">

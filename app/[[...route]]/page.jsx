@@ -1,3 +1,4 @@
+import { ICON_PNG } from "../../lib/brand";
 import Link from "next/link";
 import Pagination from "../pagination";
 import { pageOffset, PAGE_SIZE } from "../../lib/pagination";
@@ -331,6 +332,7 @@ async function Trail({ page, slug }) {
           "@type": "Organization",
           name: "Campsites in Kenya",
           url,
+          logo: base + ICON_PNG,
           founder: {
             "@type": "Person",
             name: "Blaire Gedi",
@@ -358,6 +360,7 @@ async function Trail({ page, slug }) {
           "@type": "Organization",
           name: "Campsites in Kenya",
           url: base + "/",
+          logo: base + ICON_PNG,
         },
       });
     else if (page === "campsites" && slug)
@@ -573,6 +576,11 @@ const campCard = cache(async (slug) => {
   if (!c) notFound();
   return c;
 });
+// Imported camps used to end with a source notice that is no longer shown.
+const campText = (text) =>
+  (text || "")
+    .split(/\n{2,}/)
+    .filter((x) => x && !/^This page was put together from public/.test(x));
 async function Detail({ slug, p }) {
   const c = await campCard(slug);
   const [benefits, videos, units, prices, photos, info, reviews] =
@@ -643,13 +651,6 @@ async function Detail({ slug, p }) {
       [...c.categories, ...c.activities].map((x) => [x.name, x]),
     ).values(),
   ];
-  const description = info.description || c.summary;
-  const editorial =
-    isJangwani &&
-    !c.owner_id &&
-    description?.includes(
-      "This page was put together from public business information",
-    );
   const summary = brief(
     c,
     gallery[0]?.url || "/county-view-" + artwork(c) + ".webp",
@@ -741,37 +742,9 @@ async function Detail({ slug, p }) {
           )}
           <section>
             <h2>About this camp</h2>
-            {editorial ? (
-              <>
-                <p>
-                  Pitch your tent beside the Sagana River in Murang’a County.
-                  Four waterfalls face the camp, and the river draws paddlers
-                  for kayaking and white-water rafting.
-                </p>
-                <p>
-                  For a quieter afternoon, ask the team about a nature walk or
-                  archery. Check which activities are included in your stay and
-                  whether you need to bring your own tent.
-                </p>
-                <small>
-                  Based on the{" "}
-                  <a href="https://jangwani.co.ke/web/service/camping/">
-                    camp’s website
-                  </a>
-                  . The owner has yet to confirm this listing.
-                </small>
-              </>
-            ) : (
-              description
-                ?.split(/\n{2,}/)
-                .map((text) =>
-                  /^This page was put together from public/.test(text) ? (
-                    <small key={text}>{text}</small>
-                  ) : (
-                    <p key={text}>{text}</p>
-                  ),
-                )
-            )}
+            {campText(info.description || c.summary).map((text) => (
+              <p key={text}>{text}</p>
+            ))}
             {c.amenities.length > 0 && (
               <>
                 <h3>Facilities</h3>
@@ -1499,8 +1472,8 @@ async function Content({ params, searchParams }) {
           page={page}
           tab={
             page === "account"
-              ? ["notifications", "bookings", "listings"].find((tab) =>
-                  Object.hasOwn(p, tab),
+              ? ["notifications", "bookings", "listings", "export"].find(
+                  (tab) => Object.hasOwn(p, tab),
                 )
               : undefined
           }

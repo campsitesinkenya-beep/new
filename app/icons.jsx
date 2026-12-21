@@ -81,6 +81,28 @@ const draw = (name, children) => {
   return Icon;
 };
 
+// The logo's tent and fire in one colour.
+export function TentMark({ size = 24 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path
+        d="M32 10 28 3M32 10 36 3M23 60.500h18"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path d="M32 8 3.500 55.500Q3 57 4.800 57H15Q25 44 32 21ZM32 8 60.500 55.500Q61 57 59.200 57H49Q39 44 32 21Z" />
+      <path d="M32 55c-6 0-9.600-3.800-9.600-8.500 0-4.900 3.600-6.900 4.700-11.700 1.700 1.100 2.500 2.700 2.600 4.400 2-2.400 2.700-5.600 1.900-9.200 5.500 3.200 10 9.300 10 15.700C41.600 51.300 38 55 32 55Z" />
+    </svg>
+  );
+}
 export const Acacia = draw(
   "Acacia",
   <>
