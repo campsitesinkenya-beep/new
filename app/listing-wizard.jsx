@@ -29,6 +29,7 @@ import {
   steps,
   tips,
 } from "../lib/listing-draft";
+import { guestUnavailable, storeListingReceipt } from "../lib/guest-listing";
 import { CampIcon } from "./icons";
 import ListingScene from "./listing-scene";
 import SignIn from "./sign-in";
@@ -249,8 +250,10 @@ export default function ListingWizard() {
     [busy, wait] = useState(false),
     [cheer, setCheer] = useState(""),
     [asking, ask] = useState(false),
-    [sent, setSent] = useState(null);
-  const top = useRef(null),
+    [sent, setSent] = useState(null),
+    [guest, setGuest] = useState(true);
+  const guestReceipt = useRef(null),
+    top = useRef(null),
     first = useRef(true);
 
   useEffect(() => {
@@ -441,6 +444,47 @@ export default function ListingWizard() {
           : "You’re signed in. Add the campsite name and we’ll save it to your account.",
       );
   }
+  // Sends the listing for review first; the account can come later.
+  async function sendAsGuest(email) {
+    if (busy) return;
+    wait(true);
+    setFail("");
+    const price = rate(v);
+    const row = details(v);
+    const receipt = (guestReceipt.current ||= crypto.randomUUID());
+    try {
+      await read(
+        db.rpc("ck_submit_guest_listing", {
+          receipt,
+          p: {
+            ...Object.fromEntries(
+              Object.entries(row).filter(([, x]) => x !== null),
+            ),
+            email,
+            business: v.business_name.trim(),
+            county: v.county_id,
+            constituency: v.constituency_id,
+            categories: v.categories || [],
+            amenities: v.amenities || [],
+            activities: v.activities || [],
+            ...(price ? { rate: price.amount, rate_unit: price.unit } : {}),
+          },
+        }),
+      );
+      storeListingReceipt(receipt);
+      local.clear();
+      setSent({ name: v.name, receipt, email });
+    } catch (e) {
+      if (guestUnavailable(e)) setGuest(false);
+      setFail(
+        guestUnavailable(e)
+          ? "Create a free account to send this one. Your answers are all still here."
+          : e.message + " Your draft is still saved.",
+      );
+    } finally {
+      wait(false);
+    }
+  }
   async function send() {
     if (busy) return;
     const at = nextStep(v);
@@ -506,13 +550,37 @@ export default function ListingWizard() {
         <div className="lw-sent" ref={top} tabIndex={-1}>
           <h2>{sent.name} is on its way</h2>
           <p>
-            We’ll review the details before the listing goes live. You can
-            follow its status in My listings.
+            We’ll review the details before the listing goes live.{" "}
+            {sent.receipt
+              ? "To add photos and follow its status, create an account with " +
+                sent.email +
+                "."
+              : "You can follow its status in My listings."}
           </p>
+          {sent.receipt && (
+            <label className="lw-receipt">
+              Your receipt, in case you use another device
+              <input
+                readOnly
+                value={sent.receipt}
+                onFocus={(e) => e.target.select()}
+              />
+            </label>
+          )}
           <div>
-            <a className="btn" href={"/account?listings=1&listing=" + sent.id}>
-              Add your photos <ArrowRight size={17} aria-hidden="true" />
-            </a>
+            {sent.receipt ? (
+              <a className="btn" href="/register?listing=1">
+                Create an account to manage it{" "}
+                <ArrowRight size={17} aria-hidden="true" />
+              </a>
+            ) : (
+              <a
+                className="btn"
+                href={"/account?listings=1&listing=" + sent.id}
+              >
+                Add your photos <ArrowRight size={17} aria-hidden="true" />
+              </a>
+            )}
             <a href="/campsites">Browse other camps</a>
           </div>
         </div>
@@ -914,9 +982,14 @@ export default function ListingWizard() {
           </form>
           {step === 4 && !user && (
             <div className="lw-ask">
+              {guest && <GuestSend busy={busy} send={sendAsGuest} />}
               <SignIn
                 start="up"
-                title="One last thing: your free account"
+                title={
+                  guest
+                    ? "Or send it from an account"
+                    : "One last thing: your free account"
+                }
                 returnTo="/host?apply=1"
                 onDone={signedIn}
               />
@@ -1002,6 +1075,37 @@ export default function ListingWizard() {
         </aside>
       </div>
     </div>
+  );
+}
+
+function GuestSend({ busy, send }) {
+  return (
+    <form
+      className="lw-guest"
+      data-steps=""
+      onSubmit={(e) => {
+        e.preventDefault();
+        send(new FormData(e.currentTarget).get("email").trim());
+      }}
+    >
+      <h2>Send it now</h2>
+      <p>No account needed. Tell us where to reach you about the review.</p>
+      <label htmlFor="lw-guest-email">Your private email</label>
+      <div>
+        <input
+          id="lw-guest-email"
+          type="email"
+          name="email"
+          required
+          maxLength={254}
+          autoComplete="email"
+        />
+        <button type="submit" className="btn orange" disabled={busy}>
+          {busy ? "Sending…" : "Send for review"}
+          <ArrowRight size={17} aria-hidden="true" />
+        </button>
+      </div>
+    </form>
   );
 }
 

@@ -1247,19 +1247,6 @@ main .ck-trail {
 .guides-page .cards {
   gap: 24px 22px;
 }
-.guide-page {
-  max-width: 740px;
-  font-size: 17.5px;
-  line-height: 1.75;
-}
-.guide-page h1 {
-  font-size: clamp(36px, 5.2vw, 60px);
-  margin: 24px 0 16px;
-}
-.guide-page h2 {
-  font-size: 28px;
-  margin: 40px 0 10px;
-}
 .guide-byline {
   color: var(--quiet);
   font-size: 14px;
@@ -1270,11 +1257,6 @@ main .ck-trail {
   object-fit: cover;
   border-radius: 24px;
   margin: 24px 0 30px;
-}
-.guide-page p a {
-  color: var(--ember-ink);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
 }
 
 /* Linked camps and guides */
@@ -1757,7 +1739,7 @@ main .sign-in-tabs button[aria-pressed="true"] {
   width: 205px;
   height: auto;
 }
-.prose:not(.guide-page, .account-page) h1 {
+.prose:not(.account-page) h1 {
   font-size: clamp(38px, 5vw, 60px);
 }
 @media (max-width: 760px) {
@@ -1770,9 +1752,6 @@ main .sign-in-tabs button[aria-pressed="true"] {
 .host-apply > .ck-trail {
   padding-top: 6px;
   margin-bottom: 14px;
-}
-.guide-page p:empty {
-  display: none;
 }
 .account-page:has(.sign-in-page) {
   padding-top: 18px;

@@ -34,9 +34,12 @@ export default function Privacy() {
       <p>
         We measure views, searches, referrals, contact clicks and requests to
         improve listings. We use browser storage for login, preferences and
-        session attribution. Disable optional tracking under Privacy &amp;
-        account. We retain information while needed for the service, dispute
-        handling and financial record keeping.
+        session attribution. Camps you view or save while signed out, and
+        unfinished listings, stay in your browser until you clear them or sign
+        in. Some area photos load from Wikimedia Commons and Google. Disable
+        optional tracking under Privacy &amp; account. We retain information
+        while needed for the service, dispute handling and financial record
+        keeping.
       </p>
       <h2>Your choices</h2>
       <p>

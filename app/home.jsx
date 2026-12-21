@@ -5,7 +5,12 @@ import { CampIcon } from "./icons";
 import Essentials from "./essentials";
 import Groups from "./groups";
 import Newsletter from "./newsletter";
+import DraftLink from "./draft-link";
+import Faq from "./faq";
+import { PlaceCredit } from "./place-credit";
+import { PickUp } from "./saved";
 import { guideArt } from "../lib/art";
+import { placePhoto } from "../lib/places";
 
 const styles = [
   ["Glamping", "glamping"],
@@ -51,6 +56,8 @@ export default function HomePage({
   articles,
   popular,
   counts,
+  faqs,
+  counties,
   Cards,
 }) {
   const own = home.headline && home.headline !== "Find your wild in";
@@ -82,15 +89,18 @@ export default function HomePage({
               </>
             ) : (
               <>
-                Good days start <em>outside.</em>
+                Campsites in Kenya for days <em>outside.</em>
               </>
             )}
           </h1>
           <p>
-            {home.subheading || "Find your next camping adventure in Kenya."}
+            {home.subheading ||
+              "Compare " +
+                total +
+                " camping sites by place, style and facilities, then contact them directly."}
           </p>
         </div>
-        <Finder p={{}} />
+        <Finder p={{}} quick />
       </section>
 
       {home.show_categories !== false && (
@@ -107,6 +117,8 @@ export default function HomePage({
         </nav>
       )}
 
+      <PickUp />
+
       <section>
         <Heading
           title="Where the road leads"
@@ -115,23 +127,29 @@ export default function HomePage({
           link="All destinations"
         />
         <div className="home-places">
-          {places.map(([name, group, slug, image]) => (
-            <Link prefetch={false} href={"/" + group + "/" + slug} key={slug}>
-              <img
-                src={"/" + image + ".webp"}
-                alt=""
-                width="640"
-                height="424"
-                loading="lazy"
-              />
-              <span>
-                <b>{name}</b>
-                {counts[group]?.[slug] > 0 && (
-                  <small>{camps(counts[group][slug])}</small>
-                )}
-              </span>
-            </Link>
-          ))}
+          {places.map(([name, group, slug, image]) => {
+            const photo = placePhoto(slug, 960);
+            return (
+              <article key={slug}>
+                <Link prefetch={false} href={"/" + group + "/" + slug}>
+                  <img
+                    src={photo?.url || "/" + image + ".webp"}
+                    alt={photo?.alt || ""}
+                    width="640"
+                    height="424"
+                    loading="lazy"
+                  />
+                  <span>
+                    <b>{name}</b>
+                    {counts[group]?.[slug] > 0 && (
+                      <small>{camps(counts[group][slug])}</small>
+                    )}
+                  </span>
+                </Link>
+                {photo && <PlaceCredit photo={photo} />}
+              </article>
+            );
+          })}
         </div>
       </section>
 
@@ -213,15 +231,35 @@ export default function HomePage({
               {home.host_text ||
                 "Share your outdoor space with campers across Kenya."}
             </p>
-            <Link prefetch={false} href="/host">
-              Start your free listing{" "}
-              <ArrowRight size={18} aria-hidden="true" />
-            </Link>
+            <DraftLink />
           </div>
           <img src="/county-view-0.webp" alt="" loading="lazy" />
         </section>
       )}
 
+      <section className="home-counties">
+        <Heading
+          title="Campsites by county"
+          note="The counties with the most listed camps."
+          href="/counties"
+          link="All 47 counties"
+        />
+        <ul>
+          {counties
+            .map((c) => ({ ...c, n: counts.counties?.[c.slug] || 0 }))
+            .filter((c) => c.n)
+            .sort((a, b) => b.n - a.n)
+            .slice(0, 16)
+            .map((c) => (
+              <li key={c.slug}>
+                <Link prefetch={false} href={"/counties/" + c.slug}>
+                  {c.name} <small>{c.n}</small>
+                </Link>
+              </li>
+            ))}
+        </ul>
+      </section>
+      <Faq title="Camping in Kenya, answered" rows={faqs} />
       <Essentials />
       <Groups />
       {features.newsletter !== false && <Newsletter />}

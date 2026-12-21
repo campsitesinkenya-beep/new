@@ -1,9 +1,16 @@
+import React from "react";
 import { unstable_cache } from "next/cache";
 import { artwork, db, read } from "../lib/data";
 import { ArrowRight } from "lucide-react";
 import { guideArt } from "../lib/art";
 import { available } from "../lib/seo";
-import { recommendations, places, paragraphs, fits } from "../lib/linking";
+import {
+  recommendations,
+  places,
+  blocks,
+  paragraphs,
+  fits,
+} from "../lib/linking";
 async function all(table, fields, live = false) {
   const out = [];
   for (let i = 0; ; i += 500) {
@@ -180,23 +187,33 @@ export async function GuideText({ article, slug }) {
   ];
   const lines = paragraphs(article.body, allOptions, "/guides/" + slug);
   const used = new Set(lines.flat().map((x) => x.href));
+  const inline = (parts) =>
+    parts.map(({ text, href }, j) =>
+      href ? (
+        <a key={j} className="underline" href={href}>
+          {text}
+        </a>
+      ) : (
+        text
+          .split(/\*\*(.+?)\*\*/)
+          .map((x, k) => (k % 2 ? <strong key={j + "-" + k}>{x}</strong> : x))
+      ),
+    );
   return (
     <>
-      {lines.map((line, i) =>
-        line[0].text.startsWith("#") ? (
-          <h2 key={i}>{line[0].text.replace(/^#+ /, "")}</h2>
+      {blocks(lines).map(({ kind, id, items }, i) =>
+        kind === "h2" ? (
+          <h2 key={i} id={id}>
+            {items[0][0].text}
+          </h2>
+        ) : kind === "p" ? (
+          <p key={i}>{inline(items[0])}</p>
         ) : (
-          <p key={i}>
-            {line.map(({ text, href }, j) =>
-              href ? (
-                <a key={j} className="underline" href={href}>
-                  {text}
-                </a>
-              ) : (
-                text
-              ),
-            )}
-          </p>
+          React.createElement(
+            kind,
+            { key: i },
+            items.map((x, j) => <li key={j}>{inline(x)}</li>),
+          )
         ),
       )}
       <List

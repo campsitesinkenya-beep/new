@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Pagination from "./pagination";
+import { placePhoto } from "../lib/places";
+import { PlaceCredit } from "./place-credit";
 import { pageHref, pageOffset, PAGE_SIZE } from "../lib/pagination";
 import {
   ArrowRight,
@@ -129,6 +131,7 @@ export default function Destinations({ rows, counts, params }) {
               .map(({ slug, name, kind, intro, image_url, counties }) => {
                 const [label, scene] = kinds[kind] || kinds.area;
                 const photo = /^https:\/\//i.test(image_url || "");
+                const licensed = photo ? null : placePhoto(slug, 640);
                 const count = counts[slug] || 0;
                 return (
                   <article className="destination-card" key={slug}>
@@ -138,14 +141,15 @@ export default function Destinations({ rows, counts, params }) {
                           src={
                             photo
                               ? image_url
-                              : "/county-view-" + scene + ".webp"
+                              : licensed?.url ||
+                                "/county-view-" + scene + ".webp"
                           }
                           width="640"
                           height="340"
                           loading="lazy"
-                          alt=""
+                          alt={licensed?.alt || ""}
                         />
-                        {!photo && <small>Illustration</small>}
+                        {!photo && !licensed && <small>Illustration</small>}
                       </div>
                       <div className="destination-copy">
                         <span className="destination-place">
@@ -167,6 +171,7 @@ export default function Destinations({ rows, counts, params }) {
                         </div>
                       </div>
                     </Link>
+                    {licensed && <PlaceCredit photo={licensed} />}
                   </article>
                 );
               })}

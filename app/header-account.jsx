@@ -50,7 +50,7 @@ export default function HeaderAccount() {
 
   if (!user)
     return (
-      <a className="header-signin" href="/account">
+      <a className="header-signin" href="/login">
         Sign in
       </a>
     );
@@ -90,6 +90,8 @@ export default function HeaderAccount() {
           <a href="/account?bookings">My bookings</a>
           <a href="/saved">Saved camps</a>
           <a href="/account?listings">My listings</a>
+          <a href="/login?listing=1">Link a submitted camp</a>
+          <a href="/sign-out">Sign out</a>
         </div>
       </details>
     </>

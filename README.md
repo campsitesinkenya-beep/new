@@ -54,7 +54,7 @@ Follow [Google Search Central](https://developers.google.com/search/docs/crawlin
 
 ## Google indexing on HCode
 
-Use `SITE_URL=https://www.campsitesinkenya.co.ke` in production. Set NEXT_PUBLIC_SUPABASE_URL and the runtime SUPABASE_PUBLISHABLE_KEY. The browser sends requests via the same-origin gateway. Never put a server secret in either variable. Leave SITE_URL unset in previews to emit noindex and disable sitemap delivery. Keep staging access restricted. Configure HTTPS and permanent redirects from the bare domain and HTTP to the www HTTPS origin, preserving paths and query strings.
+Use `SITE_URL=https://www.campsitesinkenya.co.ke` in production. Set NEXT_PUBLIC_SUPABASE_URL and the runtime SUPABASE_PUBLISHABLE_KEY. The browser sends requests via the same-origin gateway. Never put a server secret in either variable. SITE_URL falls back to the live www address. In previews leave SITE_URL unset and set SITE_INDEX=off to emit noindex and disable sitemap delivery. Keep staging access restricted. Configure HTTPS and permanent redirects from the bare domain and HTTP to the www HTTPS origin, preserving paths and query strings.
 
 The sitemap index at /sitemap.xml links to XML groups for pages, published campsites, published guides, counties, destinations and camping types. Constituencies join automatically once they have published stays. Filtered searches, private tools and empty listings stay out of the index. Each results page has a crawlable next link and its own canonical URL.
 
@@ -107,3 +107,15 @@ Apply the memberships migration after listing_payments. The public plans at /pri
 Free includes direct contact, a website, availability, booking requests and three photos. Lifetime includes fifteen photos and three YouTube links. Admins can grant Standard (six photos) or Premium (ten photos and two videos) until a selected date via Memberships. These private grants do not bill automatically. Existing media is retained when an access period ends. The public listing limits the gallery to the current allowance.
 
 Hosts set available and blocked nights in My listings. Plain nights require confirmation. The guest calendar checks accepted requests, group size and accommodation capacity. Departures can fall on blocked nights. The summary estimates one applicable general rate when available. Hosts confirm other rates and deposits. No guest payments are taken.
+
+## Sign in with Google
+
+The button appears by itself once Google is enabled in Supabase. Create an OAuth web client in Google Cloud with `https://<project-ref>.supabase.co/auth/v1/callback` as an authorised redirect URI, then add its client ID and secret under Supabase Authentication > Providers > Google. Allow `/account`, `/login`, `/login?listing=1` and `/host?apply=1` in the Supabase Auth redirect URLs.
+
+## Listings without an account
+
+`20261220203600_guest_listings.sql` lets a host send a listing before signing up. Until it is applied, the form asks for an account instead.
+
+## Photos
+
+`lib/places.js` lists openly licensed Wikimedia Commons photos with their credits. Google Maps photos may not be stored. With `GOOGLE_MAPS_API_KEY` set (Places API New), camp pages that have no photos of their own load up to three live, with credit. `GOOGLE_PHOTOS_PER_DAY` caps paid lookups for each server process.

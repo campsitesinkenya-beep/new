@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Eye, EyeOff, MailCheck } from "lucide-react";
 import { db } from "../lib/data";
 
@@ -8,12 +8,40 @@ const copy = {
   up: ["Create account", "Create your free account"],
   reset: ["Email me a reset link", "Reset your password"],
 };
+// The button appears once Google is switched on in Supabase.
+let providers;
+const googleReady = () =>
+  (providers ??= fetch("/api/backend/auth/v1/settings", { credentials: "omit" })
+    .then((r) => (r.ok ? r.json() : {}))
+    .then((x) => Boolean(x.external?.google))
+    .catch(() => false));
+
 export default function SignIn({ onDone, start = "in", title, returnTo }) {
   const [mode, go] = useState(start),
     [msg, say] = useState(""),
     [sent, mark] = useState(""),
     [busy, wait] = useState(false),
-    [shown, show] = useState(false);
+    [shown, show] = useState(false),
+    [google, setGoogle] = useState(false);
+  useEffect(() => {
+    let live = true;
+    googleReady().then((on) => live && setGoogle(on));
+    return () => {
+      live = false;
+    };
+  }, []);
+  async function withGoogle() {
+    wait(true);
+    say("");
+    const { error } = await db.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: location.origin + (returnTo || "/account") },
+    });
+    if (error) {
+      say(error.message);
+      wait(false);
+    }
+  }
   const change = (next) => {
     go(next);
     say("");
@@ -86,6 +114,20 @@ export default function SignIn({ onDone, start = "in", title, returnTo }) {
             </button>
           ))}
         </div>
+      )}
+      {google && mode !== "reset" && (
+        <>
+          <button
+            type="button"
+            className="google-button"
+            disabled={busy}
+            onClick={withGoogle}
+          >
+            <img src="/brands/google.svg" alt="" width="20" height="20" />
+            Continue with Google
+          </button>
+          <span className="sign-in-or">or use your email</span>
+        </>
       )}
       <label>
         Email
