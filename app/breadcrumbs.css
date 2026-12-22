@@ -1,0 +1,142 @@
+/* Breadcrumbs: one line on every screen. The house starts the trail and the
+   page you are on ends it. */
+.ck-trail {
+  width: min(92%, 1280px);
+  margin: 0 auto;
+  padding: 18px 0 12px;
+  font: 600 14px/1.3 var(--display);
+}
+:is(main, .shop) .ck-trail {
+  width: 100%;
+}
+.ck-trail ol {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--rule-soft);
+  border-radius: 16px;
+  background: #fffefa;
+  box-shadow: 0 6px 18px -12px #1b3a2540;
+  list-style: none;
+}
+.ck-trail li {
+  display: flex;
+  align-items: center;
+  flex: none;
+  min-width: 0;
+  max-width: 45%;
+  margin: 0;
+  padding: 0;
+}
+/* Only the page you are on gets shorter. Its full name is the title below. */
+.ck-trail li:last-child {
+  flex: 0 1 auto;
+  max-width: none;
+}
+.ck-trail li > svg {
+  flex: none;
+  margin: 0 2px;
+  color: #d98324;
+}
+.ck-trail li > :is(a, span) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 11px;
+  border-radius: 12px;
+  color: var(--quiet);
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.ck-trail b i {
+  font-style: normal;
+}
+.ck-trail b {
+  overflow: hidden;
+  font-weight: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ck-trail li > a:hover {
+  background: #fff0da;
+  color: var(--ember-ink);
+}
+.ck-trail li > a:focus-visible {
+  outline: 3px solid var(--sun);
+  outline-offset: 1px;
+}
+.ck-trail li:first-child > a {
+  margin-right: 4px;
+  background: var(--pine);
+  color: #fffdf3;
+}
+.ck-trail li:first-child > a svg {
+  flex: none;
+  color: var(--sun);
+}
+.ck-trail li:first-child > a:hover {
+  background: var(--leaf);
+}
+.ck-trail li > [aria-current] {
+  background: var(--mist);
+  color: var(--pine);
+  font-weight: 750;
+}
+.ck-trail li > svg + [aria-current] {
+  margin-left: 4px;
+}
+.ck-trail .ck-dots {
+  display: none;
+}
+@media (max-width: 700px) {
+  .ck-trail {
+    padding: 12px 0 10px;
+  }
+  .ck-trail li > :is(a, span) {
+    min-height: 44px;
+    padding: 0 9px;
+  }
+  .ck-trail li:first-child > a {
+    justify-content: center;
+    width: 44px;
+    margin-right: 2px;
+    padding: 0;
+  }
+  .ck-trail :is(li:first-child b, b i) {
+    display: none;
+  }
+  .ck-trail li > svg {
+    margin: 0;
+  }
+  /* Steps in the middle fold into three dots that still open the page. */
+  .ck-trail li[data-middle] > a {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+  .ck-trail li[data-middle] b {
+    display: none;
+  }
+  .ck-trail li[data-middle] .ck-dots {
+    display: block;
+  }
+}
+@media (max-width: 360px) {
+  .ck-trail li[data-middle] {
+    display: none;
+  }
+}
+.host-landing > .ck-trail,
+.host-apply > .ck-trail {
+  padding-top: 6px;
+}
+.explore-map > .ck-trail {
+  padding-top: 6px;
+}
