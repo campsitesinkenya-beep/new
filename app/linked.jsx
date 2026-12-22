@@ -169,39 +169,53 @@ const km = (x) =>
   x.km < 1
     ? "Less than 1 km away"
     : (x.km < 10 ? x.km.toFixed(1) : Math.round(x.km)) + " km away";
-function GuideRow({ guides, cover }) {
+// A guide shows its own photo, or one from a camp it is about that is not on
+// the page yet. Without one it gets a drawing, each time a different one.
+function guideCovers(guides, camps, shown) {
+  const used = new Set(
+    [
+      ...shown.map((c) => c.image?.url),
+      ...guides.map((g) => g.image_url),
+    ].filter(Boolean),
+  );
+  return guides.map((guide, i) => {
+    if (guide.image_url) return guide.image_url;
+    const matches = camps.filter(
+      (c) => c.image?.url && !c.image.area && fits(c, guide.listing_filter),
+    );
+    const pick = matches.find((c) => !used.has(c.image.url)) || matches[0];
+    let url = pick?.image.url || guideArt(guide.slug);
+    if (!pick && used.has(url)) url = "/area-" + (i % 4) + ".webp";
+    used.add(url);
+    return url;
+  });
+}
+function GuideRow({ guides, covers }) {
   if (!guides.length) return null;
-  const used = [];
   return (
     <section className="read-row" data-links="Guides for your trip">
       <h2>Guides for your trip</h2>
       <ul>
-        {guides.map((g, i) => {
-          const photo = cover(g);
-          let art = photo || guideArt(g.slug);
-          if (!photo && used.includes(art)) art = "/area-" + (i % 4) + ".webp";
-          used.push(art);
-          return (
-            <li key={g.slug}>
-              <a href={"/guides/" + g.slug}>
-                <img
-                  {...picture(art, TILE)}
-                  alt=""
-                  width="640"
-                  height="424"
-                  loading="lazy"
-                />
-                <span>
-                  <b>{g.title}</b>
-                  {g.excerpt && <small>{g.excerpt}</small>}
-                  <em>
-                    Read guide <ArrowRight size={16} aria-hidden="true" />
-                  </em>
-                </span>
-              </a>
-            </li>
-          );
-        })}
+        {guides.map((g, i) => (
+          <li key={g.slug}>
+            <a href={"/guides/" + g.slug}>
+              <img
+                {...picture(covers[i], TILE)}
+                alt=""
+                width="640"
+                height="424"
+                loading="lazy"
+              />
+              <span>
+                <b>{g.title}</b>
+                {g.excerpt && <small>{g.excerpt}</small>}
+                <em>
+                  Read guide <ArrowRight size={16} aria-hidden="true" />
+                </em>
+              </span>
+            </a>
+          </li>
+        ))}
       </ul>
     </section>
   );
@@ -213,23 +227,7 @@ export async function CampLinks({ camp }) {
   const plans = guides
     .filter((g) => fits(current, g.listing_filter))
     .slice(0, 4);
-  const used = new Set([
-    current.image?.url,
-    ...nearby.map((c) => c.image?.url),
-    ...similar.map((c) => c.image?.url),
-    ...plans.map((g) => g.image_url),
-  ]);
-  // A guide shows its own photo, or one from a camp it is about.
-  function guideCover(guide) {
-    if (guide.image_url) return guide.image_url;
-    const matches = camps.filter(
-      (c) => c.image?.url && !c.image.area && fits(c, guide.listing_filter),
-    );
-    const pick = matches.find((c) => !used.has(c.image.url)) || matches[0];
-    if (!pick) return null;
-    used.add(pick.image.url);
-    return pick.image.url;
-  }
+  const covers = guideCovers(plans, camps, [current, ...nearby, ...similar]);
   return (
     <>
       <CampRow
@@ -249,7 +247,7 @@ export async function CampLinks({ camp }) {
         camps={similar}
         pill={(x) => typePill(x.shared[0])}
       />
-      <GuideRow guides={plans} cover={guideCover} />
+      <GuideRow guides={plans} covers={covers} />
       <List
         title="More places like this"
         items={places(current).filter(
