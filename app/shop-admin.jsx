@@ -13,6 +13,15 @@ import { db, read } from "../lib/data";
 import { photo } from "../lib/upload";
 import { picture } from "../lib/pictures";
 import { slugify } from "../lib/imports";
+import { inBulk, report } from "../lib/bulk";
+import {
+  BulkBar,
+  changeMany,
+  deleteMany,
+  sureToDelete,
+  Tick,
+  usePicked,
+} from "./bulk";
 import { whatsappNumber } from "../lib/stays";
 import {
   ksh,
@@ -91,9 +100,9 @@ export default function ShopAdmin({ user, q }) {
     wait(true);
     say(null);
     try {
-      await job();
+      const said = await job();
       set(await load());
-      say({ text: done });
+      say({ text: typeof said === "string" ? said : done });
       return true;
     } catch (e) {
       say({ bad: true, text: e.message });
@@ -160,7 +169,6 @@ function Orders({ data, run, q }) {
   const [view, show] = useState("To do"),
     [at, open] = useState(null);
   const order = data.orders.find((o) => o.id === at);
-  if (order) return <Order {...{ order, run }} close={() => open(null)} />;
   const list = data.orders.filter(
     (o) =>
       views[view](o) &&
@@ -169,6 +177,46 @@ function Orders({ data, run, q }) {
         .toLowerCase()
         .includes(q.trim().toLowerCase()),
   );
+  const pick = usePicked(list.map((o) => o.id));
+  if (order) return <Order {...{ order, run }} close={() => open(null)} />;
+  const nameOf = (id) => data.orders.find((o) => o.id === id)?.reference;
+  // Paid orders, and orders paid on delivery, can move on together.
+  const move = (step, verb, from) => [
+    "Mark as " + verb,
+    (ids) =>
+      run(async () => {
+        const result = await inBulk(
+          ids,
+          async ([id]) => {
+            const o = data.orders.find((x) => x.id === id);
+            if (!from.includes(o.status))
+              throw Error("This order is " + statusName(o).toLowerCase() + ".");
+            await read(db.rpc("shop_set_order", { oid: id, next: step }));
+            return [id];
+          },
+          1,
+        );
+        sendMail();
+        pick.none();
+        return report(result, "marked as " + verb, nameOf);
+      }),
+  ];
+  const actions = [
+    move("packed", "packed", ["new"]),
+    move("sent", "sent", ["new", "packed"]),
+    move("delivered", "delivered", ["new", "packed", "sent"]),
+    [
+      "Cancel",
+      (ids) =>
+        confirm(
+          "Cancel " +
+            ids.length +
+            (ids.length === 1 ? " order" : " orders") +
+            "? The items go back in stock. Refund paid orders in Paystack.",
+        ) && move("cancelled", "cancelled", ["new", "packed", "sent"])[1](ids),
+      true,
+    ],
+  ];
   return (
     <>
       <div className="switches">
@@ -178,27 +226,36 @@ function Orders({ data, run, q }) {
           </button>
         ))}
       </div>
+      <BulkBar
+        pick={pick}
+        shown={list.map((o) => o.id)}
+        total={list.length}
+        actions={actions}
+      />
       {list.map((o) => (
-        <button className="shop-entry" key={o.id} onClick={() => open(o.id)}>
-          <span>
-            <b>{o.name}</b>
-            <small>
-              {o.reference} · {when(o.created_at)}
-              {o.mode === "test" && " · Test"}
-            </small>
-          </span>
-          <span>
-            {o.shop_order_items.map((x) => x.qty + " × " + x.name).join(", ")}
-            <small>{o.area_name}</small>
-          </span>
-          <span>
-            <b>{ksh(o.total)}</b>
-            <small>
-              {statusName(o)} · {payments[o.payment]}
-            </small>
-          </span>
-          <ArrowRight size={18} aria-hidden="true" />
-        </button>
+        <div className="shop-pickrow" key={o.id}>
+          <Tick pick={pick} id={o.id} name={o.reference} />
+          <button className="shop-entry" onClick={() => open(o.id)}>
+            <span>
+              <b>{o.name}</b>
+              <small>
+                {o.reference} · {when(o.created_at)}
+                {o.mode === "test" && " · Test"}
+              </small>
+            </span>
+            <span>
+              {o.shop_order_items.map((x) => x.qty + " × " + x.name).join(", ")}
+              <small>{o.area_name}</small>
+            </span>
+            <span>
+              <b>{ksh(o.total)}</b>
+              <small>
+                {statusName(o)} · {payments[o.payment]}
+              </small>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </div>
       ))}
       {!list.length && <p>No orders here.</p>}
     </>
@@ -437,6 +494,43 @@ const blank = {
 };
 function Items({ data, run, user, q }) {
   const [item, edit] = useState(null);
+  const list = data.products.filter((p) =>
+    (p.name + " " + p.status).toLowerCase().includes(q.trim().toLowerCase()),
+  );
+  const pick = usePicked(list.map((p) => p.id));
+  const nameOf = (id) => data.products.find((p) => p.id === id)?.name;
+  const many = (job, verb) =>
+    run(async () => {
+      const result = await job();
+      pick.none();
+      return report(result, verb, nameOf);
+    });
+  const status = (value, verb) => (ids) =>
+    many(() => changeMany("shop_products", ids, { status: value }), verb);
+  const actions = [
+    ["Put on the shop", status("published", "put on the shop")],
+    ["Hide", status("draft", "hidden")],
+    ["Mark as old", status("archived", "marked as old")],
+    [
+      "Set stock",
+      (ids) => {
+        const n = prompt("How many of each do you have?");
+        if (n === null) return;
+        if (!/^\d{1,5}$/.test(n.trim())) return alert("Type a whole number.");
+        many(
+          () => changeMany("shop_products", ids, { stock: Number(n) }),
+          "updated",
+        );
+      },
+    ],
+    [
+      "Delete",
+      (ids) =>
+        sureToDelete(ids.length, "item") &&
+        many(() => deleteMany("shop_products", ids), "deleted"),
+      true,
+    ],
+  ];
   if (item)
     return (
       <Editor
@@ -445,9 +539,6 @@ function Items({ data, run, user, q }) {
         close={() => edit(null)}
       />
     );
-  const list = data.products.filter((p) =>
-    (p.name + " " + p.status).toLowerCase().includes(q.trim().toLowerCase()),
-  );
   return (
     <>
       <div className="line">
@@ -456,32 +547,43 @@ function Items({ data, run, user, q }) {
           <Plus size={17} aria-hidden="true" /> Add an item
         </button>
       </div>
+      <BulkBar
+        pick={pick}
+        shown={list.map((p) => p.id)}
+        total={list.length}
+        actions={actions}
+      />
       {list.map((p) => (
-        <button className="shop-entry" key={p.id} onClick={() => edit(p)}>
-          <span className="shop-thumb">
-            {p.images[0] && (
-              <img {...picture(p.images[0].url, "64px")} alt="" />
-            )}
-          </span>
-          <span>
-            <b>{p.name}</b>
-            <small>
-              {
-                { draft: "Hidden", published: "On the shop", archived: "Old" }[
-                  p.status
-                ]
-              }
-            </small>
-          </span>
-          <span>
-            <b>{p.price ? ksh(p.price) : "No price yet"}</b>
-            <small>
-              {p.stock} in stock
-              {p.price && p.stock <= 5 ? " · " + stockNote(p) : ""}
-            </small>
-          </span>
-          <ArrowRight size={18} aria-hidden="true" />
-        </button>
+        <div className="shop-pickrow" key={p.id}>
+          <Tick pick={pick} id={p.id} name={p.name} />
+          <button className="shop-entry" onClick={() => edit(p)}>
+            <span className="shop-thumb">
+              {p.images[0] && (
+                <img {...picture(p.images[0].url, "64px")} alt="" />
+              )}
+            </span>
+            <span>
+              <b>{p.name}</b>
+              <small>
+                {
+                  {
+                    draft: "Hidden",
+                    published: "On the shop",
+                    archived: "Old",
+                  }[p.status]
+                }
+              </small>
+            </span>
+            <span>
+              <b>{p.price ? ksh(p.price) : "No price yet"}</b>
+              <small>
+                {p.stock} in stock
+                {p.price && p.stock <= 5 ? " · " + stockNote(p) : ""}
+              </small>
+            </span>
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+        </div>
       ))}
       {!list.length && <p>No items match.</p>}
       <Shelves {...{ data, run }} />

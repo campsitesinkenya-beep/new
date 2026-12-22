@@ -7,6 +7,7 @@ import { isHistory } from "../lib/planner";
 import Owner from "./owner";
 import Admin from "./admin";
 import AwardBadges from "./award-badges";
+import Approvals from "./approvals";
 import ExportCamps from "./export-camps";
 import dynamic from "next/dynamic";
 import { Settings, Store } from "lucide-react";
@@ -36,8 +37,9 @@ import { db, read, today } from "../lib/data";
 import "./workspace.css";
 const ShopAdmin = dynamic(() => import("./shop-admin"));
 export default function Workspace({ data, page }) {
-  const { user, bookings, owned, pending, role } = data;
-  const [profile, updateProfile] = useState(data.profile),
+  const { user, bookings, owned, role } = data;
+  const [toCheck, countToCheck] = useState(data.pending?.length || 0),
+    [profile, updateProfile] = useState(data.profile),
     [notices, updateNotices] = useState(data.notices),
     [saved, updateSaved] = useState(data.saved),
     [mode, changeMode] = useState("All"),
@@ -114,7 +116,7 @@ export default function Workspace({ data, page }) {
   const stats = [
     [
       admin ? "Waiting for approval" : camper ? "Saved camps" : "My listings",
-      admin ? pending.length : camper ? saved.length : owned.length,
+      admin ? toCheck : camper ? saved.length : owned.length,
       admin ? ShieldCheck : camper ? Heart : TentTree,
       admin ? "Approvals" : camper ? "Saved camps" : "My listings",
     ],
@@ -166,22 +168,15 @@ export default function Workspace({ data, page }) {
     )
     .sort((a, b) => b.created_at.localeCompare(a.created_at));
   const list =
-    tab === "Approvals"
-      ? pending
-      : tab === "Saved camps"
-        ? saved.map((s) => s.campsites).filter(Boolean)
-        : tab === "Notifications"
-          ? notices
-          : owned;
+    tab === "Saved camps"
+      ? saved.map((s) => s.campsites).filter(Boolean)
+      : tab === "Notifications"
+        ? notices
+        : owned;
   const filtered = list.filter((c) =>
     matches(c.title, c.body, c.name, c.status, c.town),
   );
-  const paged = [
-    "Bookings",
-    "Saved camps",
-    "Notifications",
-    "Approvals",
-  ].includes(tab);
+  const paged = ["Bookings", "Saved camps", "Notifications"].includes(tab);
   const total = tab === "Bookings" ? records.length : filtered.length;
   const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const currentPage = Math.min(resultPage, pageCount - 1);
@@ -421,6 +416,8 @@ export default function Workspace({ data, page }) {
             />
           ) : admin && tab === "Manage site" ? (
             <Admin user={user} search={q} />
+          ) : admin && tab === "Approvals" ? (
+            <Approvals user={user} q={q} count={countToCheck} />
           ) : admin && tab === "Shop" ? (
             <ShopAdmin user={user} q={q} />
           ) : admin && tab === "Export camps" ? (
@@ -588,24 +585,6 @@ export default function Workspace({ data, page }) {
                     )}
                   </>
                 )}
-                {tab === "Approvals" &&
-                  ["published", "rejected"].map((s) => (
-                    <button
-                      key={s}
-                      onClick={() =>
-                        confirm("Change listing to " + s + "?") &&
-                        act(
-                          db
-                            .from("campsites")
-                            .update({ status: s })
-                            .eq("id", c.id)
-                            .eq("status", "pending"),
-                        )
-                      }
-                    >
-                      {s === "published" ? "Publish" : "Reject"}
-                    </button>
-                  ))}
               </div>
             ))
           ) : (

@@ -8,10 +8,8 @@ import Groups from "./groups";
 import Newsletter from "./newsletter";
 import DraftLink from "./draft-link";
 import Faq from "./faq";
-import { PlaceCredit } from "./place-credit";
 import { PickUp } from "./saved";
 import { guideArt } from "../lib/art";
-import { placePhoto } from "../lib/places";
 
 const styles = [
   ["Glamping", "glamping"],
@@ -24,11 +22,41 @@ const styles = [
   ["Budget", "budget-camping"],
 ];
 const places = [
-  ["Maasai Mara", "destinations", "maasai-mara", "county-view-0"],
-  ["Naivasha", "destinations", "naivasha", "county-view-1"],
-  ["Diani", "destinations", "diani", "county-view-3"],
-  ["Nanyuki", "destinations", "nanyuki", "county-view-2"],
-  ["Sagana", "destinations", "sagana", "sagana"],
+  [
+    "Maasai Mara",
+    "destinations",
+    "maasai-mara",
+    "area-0",
+    "Illustration of a tent and elephants at sunset",
+  ],
+  [
+    "Naivasha",
+    "destinations",
+    "naivasha",
+    "area-1",
+    "Illustration of a tent beside a lake",
+  ],
+  [
+    "Diani",
+    "destinations",
+    "diani",
+    "area-3",
+    "Illustration of a tent on a white beach",
+  ],
+  [
+    "Nanyuki",
+    "destinations",
+    "nanyuki",
+    "area-2",
+    "Illustration of a tent in a mountain forest",
+  ],
+  [
+    "Sagana",
+    "destinations",
+    "sagana",
+    "sagana",
+    "Illustration of a tent by a river with kayaks",
+  ],
 ];
 const camps = (n) => n + (n === 1 ? " camp" : " camps");
 
@@ -146,32 +174,28 @@ export default function HomePage({
             link="All destinations"
           />
           <div className="home-places">
-            {places.map(([name, group, slug, image]) => {
-              const photo = placePhoto(slug, 960);
-              return (
-                <article key={slug}>
-                  <Link prefetch={false} href={"/" + group + "/" + slug}>
-                    <img
-                      {...picture(
-                        photo?.url || "/" + image + ".webp",
-                        "(max-width: 700px) 92vw, 640px",
-                      )}
-                      alt={photo?.alt || ""}
-                      width="640"
-                      height="424"
-                      loading="lazy"
-                    />
-                    <span>
-                      <b>{name}</b>
-                      {counts[group]?.[slug] > 0 && (
-                        <small>{camps(counts[group][slug])}</small>
-                      )}
-                    </span>
-                  </Link>
-                  {photo && <PlaceCredit photo={photo} />}
-                </article>
-              );
-            })}
+            {places.map(([name, group, slug, image, alt]) => (
+              <article key={slug}>
+                <Link prefetch={false} href={"/" + group + "/" + slug}>
+                  <img
+                    {...picture(
+                      "/" + image + ".webp",
+                      "(max-width: 700px) 92vw, 640px",
+                    )}
+                    alt={alt}
+                    width="640"
+                    height="424"
+                    loading="lazy"
+                  />
+                  <span>
+                    <b>{name}</b>
+                    {counts[group]?.[slug] > 0 && (
+                      <small>{camps(counts[group][slug])}</small>
+                    )}
+                  </span>
+                </Link>
+              </article>
+            ))}
           </div>
         </section>
 

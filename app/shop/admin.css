@@ -197,3 +197,8 @@
     grid-row: 1;
   }
 }
+.shop-pickrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
