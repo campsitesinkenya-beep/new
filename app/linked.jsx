@@ -43,7 +43,7 @@ const catalog = unstable_cache(
         "id,slug,name,lat,lng,county,county_slug,constituency,constituency_slug,destination,categories,town,image,google_rating",
         true,
       ),
-      all("articles", "title,slug,excerpt,listing_filter", true),
+      all("articles", "title,slug,excerpt,listing_filter,image_url", true),
       read(db.rpc("facet_counts")),
       ...Object.values(tables).map((t) =>
         all(
@@ -78,7 +78,7 @@ const catalog = unstable_cache(
     );
     return { camps, guides, options };
   },
-  ["link-catalog-v3"],
+  ["link-catalog-v4"],
   { revalidate: 300 },
 );
 function List({ title, items }) {
@@ -169,7 +169,7 @@ const km = (x) =>
   x.km < 1
     ? "Less than 1 km away"
     : (x.km < 10 ? x.km.toFixed(1) : Math.round(x.km)) + " km away";
-function GuideRow({ guides }) {
+function GuideRow({ guides, cover }) {
   if (!guides.length) return null;
   const used = [];
   return (
@@ -177,8 +177,9 @@ function GuideRow({ guides }) {
       <h2>Guides for your trip</h2>
       <ul>
         {guides.map((g, i) => {
-          let art = guideArt(g.slug);
-          if (used.includes(art)) art = "/area-" + (i % 4) + ".webp";
+          const photo = cover(g);
+          let art = photo || guideArt(g.slug);
+          if (!photo && used.includes(art)) art = "/area-" + (i % 4) + ".webp";
           used.push(art);
           return (
             <li key={g.slug}>
@@ -209,6 +210,26 @@ export async function CampLinks({ camp }) {
   const { camps, guides } = await catalog();
   const current = camps.find((x) => x.slug === camp.slug) || camp;
   const { nearby, similar } = recommendations(camp, camps);
+  const plans = guides
+    .filter((g) => fits(current, g.listing_filter))
+    .slice(0, 4);
+  const used = new Set([
+    current.image?.url,
+    ...nearby.map((c) => c.image?.url),
+    ...similar.map((c) => c.image?.url),
+    ...plans.map((g) => g.image_url),
+  ]);
+  // A guide shows its own photo, or one from a camp it is about.
+  function guideCover(guide) {
+    if (guide.image_url) return guide.image_url;
+    const matches = camps.filter(
+      (c) => c.image?.url && !c.image.area && fits(c, guide.listing_filter),
+    );
+    const pick = matches.find((c) => !used.has(c.image.url)) || matches[0];
+    if (!pick) return null;
+    used.add(pick.image.url);
+    return pick.image.url;
+  }
   return (
     <>
       <CampRow
@@ -228,11 +249,7 @@ export async function CampLinks({ camp }) {
         camps={similar}
         pill={(x) => typePill(x.shared[0])}
       />
-      <GuideRow
-        guides={guides
-          .filter((g) => fits(current, g.listing_filter))
-          .slice(0, 4)}
-      />
+      <GuideRow guides={plans} cover={guideCover} />
       <List
         title="More places like this"
         items={places(current).filter(
