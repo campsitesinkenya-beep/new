@@ -672,15 +672,6 @@ body:has(.county-drawer[open]) {
   }
 }
 
-@media (max-width: 700px) {
-  body:has(.county-page) .ck-trail li:last-child:nth-child(3) {
-    width: auto;
-  }
-  body:has(.county-page) .ck-trail li:last-child:nth-child(3) > svg {
-    display: block;
-  }
-}
-
 @media (min-width: 761px) {
   :root {
     --site-header-height: 84px;

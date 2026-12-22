@@ -204,69 +204,6 @@ main button.text-button:hover {
   }
 }
 
-/* Breadcrumbs: a trail with a tent peg between stops */
-.ck-trail {
-  justify-content: flex-start;
-  width: min(92%, 1280px);
-  margin: 0 auto;
-  padding: 18px 0 0;
-  font-size: 13.5px;
-}
-main .ck-trail {
-  width: 100%;
-}
-.ck-trail ol {
-  background: none;
-  border: 0;
-  box-shadow: none;
-  padding: 0;
-  gap: 2px;
-  text-align: left;
-  justify-content: flex-start;
-}
-.ck-trail a {
-  padding: 8px 6px;
-  color: var(--quiet);
-  font-weight: 600;
-}
-.ck-trail li:first-child a {
-  padding-left: 0;
-}
-.ck-trail a:hover {
-  background: none;
-  color: var(--ember-ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.ck-trail li > svg {
-  color: var(--sun);
-}
-.ck-trail [aria-current] {
-  background: none;
-  color: var(--pine);
-  padding: 8px 6px;
-}
-@media (max-width: 700px) {
-  .ck-trail {
-    padding: 10px 0 0;
-  }
-  .ck-trail ol {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    white-space: nowrap;
-  }
-  .ck-trail li {
-    flex: none;
-  }
-  .ck-trail li:last-child:nth-child(n + 3) {
-    width: auto;
-  }
-  .ck-trail li:last-child:nth-child(n + 3) > svg {
-    display: block;
-  }
-}
-
 /* Home */
 .home-page {
   width: 92%;
@@ -1569,11 +1506,6 @@ main .sign-in-tabs button[aria-pressed="true"] {
   }
 }
 
-.host-landing > .ck-trail,
-.host-apply > .ck-trail {
-  padding-top: 6px;
-  margin-bottom: 14px;
-}
 .account-page:has(.sign-in-page) {
   padding-top: 18px;
 }
@@ -1581,9 +1513,6 @@ main .sign-in-tabs button[aria-pressed="true"] {
   border-radius: 13px;
 }
 
-.explore-map > .ck-trail {
-  padding: 6px 0 12px;
-}
 .lost {
   width: 92%;
   max-width: 1080px;
