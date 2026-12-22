@@ -72,8 +72,12 @@ export default async function ClaimPage({ searchParams }) {
         <aside className="claim-side">
           {camp && (
             <a className="claim-camp" href={"/campsites/" + camp.slug}>
-              {camp.image && (
-                <img {...picture(camp.image, "360px")} alt="" loading="lazy" />
+              {camp.image?.url && (
+                <img
+                  {...picture(camp.image.url, "360px")}
+                  alt=""
+                  loading="lazy"
+                />
               )}
               <span>
                 <b>{camp.name}</b>

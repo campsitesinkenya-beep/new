@@ -292,26 +292,6 @@ body:has(.camp-page) {
 .camp-claim small {
   text-align: center;
 }
-.camp-page [data-links] {
-  margin-block: 36px;
-}
-.camp-page [data-links] a {
-  text-decoration: none;
-}
-.camp-page [data-links] li {
-  background: white;
-  border: var(--rule);
-  border-radius: 12px;
-  padding: 16px;
-}
-.camp-page [data-links] a:after {
-  content: " ↗";
-  color: #b34b15;
-}
-.camp-page [data-links] small {
-  color: var(--muted);
-  margin-top: 4px;
-}
 .camp-page .stay-calendar {
   background: #f2f5ed;
   border: var(--rule);

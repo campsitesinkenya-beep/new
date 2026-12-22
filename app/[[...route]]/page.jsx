@@ -695,6 +695,18 @@ const campText = (text) =>
   (text || "")
     .split(/\n{2,}/)
     .filter((x) => x && !/^This page was put together from public/.test(x));
+const plainDate = (d) =>
+  typeof d === "string" &&
+  /^\d{4}-\d\d-\d\d$/.test(d) &&
+  Number.isFinite(Date.parse(d))
+    ? new Date(d).toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        timeZone: "UTC",
+      })
+    : null;
+// The same number the calendar further down starts with.
+const guestCount = (n) => Math.max(1, Math.min(200, Number(n) || 2));
 async function Detail({ slug, p }) {
   const c = await campCard(slug);
   const [benefits, videos, units, prices, photos, info, reviews] =
@@ -997,22 +1009,42 @@ async function Detail({ slug, p }) {
           </section>
         </article>
         <aside id="enquire" className="camp-book">
-          <h2>
-            {c.price_from
-              ? "From KSh " + Number(c.price_from).toLocaleString("en-KE")
-              : "Plan your stay"}
-          </h2>
-          <p>
-            {c.price_from
-              ? c.price_unit && "Per " + c.price_unit
-              : "Ask the camp for today’s price."}
-          </p>
+          <div className="camp-plan">
+            <h2>
+              {c.price_from
+                ? "From KSh " + Number(c.price_from).toLocaleString("en-KE")
+                : "Plan your stay"}
+            </h2>
+            <p>
+              {c.price_from
+                ? c.price_unit && "Per " + c.price_unit
+                : "Ask the camp for today’s price."}
+            </p>
+            <svg viewBox="0 0 120 46" aria-hidden="true">
+              <circle cx="78" cy="30" r="13" />
+              <path d="M0 38 Q22 24 46 35 T92 32 T120 36 V46 H0Z" />
+              <path d="M24 38 36 18 48 38Z M36 25 32 38H40Z" />
+            </svg>
+          </div>
+          <div className="camp-when">
+            {[
+              ["Arrive", plainDate(p.checkin) || "Add date"],
+              ["Leave", plainDate(p.checkout) || "Add date"],
+              ["Guests", String(guestCount(p.guests))],
+            ].map(([label, value]) => (
+              <a key={label} href="#dates">
+                <small>{label}</small>
+                <b>{value}</b>
+              </a>
+            ))}
+          </div>
           <a className="btn camp-choose" href="#dates">
             <CalendarDays size={19} />
             See free dates
             <ArrowRight size={18} />
           </a>
           <small>No payment now. The camp confirms your stay.</small>
+          <h3>Talk to the camp</h3>
           <div className="camp-contact">
             {wa && (
               <a

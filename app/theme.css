@@ -1050,7 +1050,7 @@ main .ck-trail {
   border: 0;
   border-radius: 0;
 }
-.link-row li:not([data-art]) a {
+.link-row li a {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1061,32 +1061,24 @@ main .ck-trail {
   border-radius: 14px;
   padding: 14px 17px;
 }
-.camp-page .link-row a::after {
-  content: none;
-}
-.link-row img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1.5;
-  object-fit: cover;
-  border-radius: 18px;
-  margin-bottom: 11px;
-}
 .link-row b {
   display: block;
   line-height: 1.3;
   font-size: 16px;
-}
-.link-row small {
-  color: var(--quiet);
-  font-weight: 500;
-  font-size: 13.5px;
 }
 .link-row a {
   color: var(--pine);
 }
 .link-row a:hover {
   color: var(--ember-ink);
+}
+.camp-page .link-row ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+}
+.camp-page .link-row a {
+  text-decoration: none;
 }
 .county-page .link-row {
   background: none;
@@ -1104,10 +1096,6 @@ main .ck-trail {
 @media (max-width: 600px) {
   .link-row ul {
     grid-template-columns: 1fr;
-  }
-  .link-row ul:has([data-art]) {
-    grid-template-columns: 1fr 1fr;
-    gap: 16px 12px;
   }
 }
 
@@ -1212,6 +1200,78 @@ body:has(.camp-page) {
 }
 .camp-book .camp-choose:hover {
   background: #ff936d;
+}
+.camp-plan {
+  position: relative;
+  margin: -28px -28px 20px;
+  padding: 24px 28px 22px;
+  overflow: hidden;
+  border-radius: 25px 25px 0 0;
+  background: var(--pine);
+}
+.camp-book .camp-plan :is(h2, p) {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: #fffdf3;
+}
+.camp-book .camp-plan p {
+  max-width: 21ch;
+  margin-top: 5px;
+  color: #d5e4d3;
+}
+.camp-plan svg {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 170px;
+}
+.camp-plan circle {
+  fill: var(--sun);
+}
+.camp-plan path {
+  fill: #2c6a45;
+}
+.camp-plan path:last-child {
+  fill: var(--ember);
+  fill-rule: evenodd;
+}
+.camp-when {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.8fr;
+  margin-bottom: 14px;
+  border: 1.5px solid #d8d0bc;
+  border-radius: 15px;
+}
+.camp-when a {
+  padding: 11px 14px;
+  color: var(--pine);
+  text-decoration: none;
+}
+.camp-when a + a {
+  border-left: 1.5px solid #d8d0bc;
+}
+.camp-when a:hover b {
+  text-decoration: underline;
+}
+.camp-book .camp-when small {
+  margin: 0;
+  text-align: left;
+  font-size: 12.5px;
+}
+.camp-when b {
+  white-space: nowrap;
+}
+.camp-book h3 {
+  margin: 20px 0 0;
+  padding-top: 18px;
+  border-top: 1px dashed #d9d3c2;
+  font-size: 17px;
+}
+.camp-book h3 + .camp-contact {
+  margin-top: 12px;
+  padding-top: 0;
+  border-top: 0;
 }
 .camp-contact a {
   border-radius: 13px;
