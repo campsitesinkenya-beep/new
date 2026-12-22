@@ -8,6 +8,8 @@ import Owner from "./owner";
 import Admin from "./admin";
 import AwardBadges from "./award-badges";
 import Approvals from "./approvals";
+import Claims from "./claims";
+import MyClaims from "./my-claims";
 import ExportCamps from "./export-camps";
 import dynamic from "next/dynamic";
 import { Settings, Store } from "lucide-react";
@@ -15,6 +17,7 @@ import { useState } from "react";
 import {
   Award,
   Download,
+  KeyRound,
   LayoutGrid,
   TentTree,
   CalendarDays,
@@ -39,6 +42,7 @@ const ShopAdmin = dynamic(() => import("./shop-admin"));
 export default function Workspace({ data, page }) {
   const { user, bookings, owned, role } = data;
   const [toCheck, countToCheck] = useState(data.pending?.length || 0),
+    [claims, countClaims] = useState(data.claims || 0),
     [profile, updateProfile] = useState(data.profile),
     [notices, updateNotices] = useState(data.notices),
     [saved, updateSaved] = useState(data.saved),
@@ -73,19 +77,21 @@ export default function Workspace({ data, page }) {
       ? "Notifications"
       : page === "bookings"
         ? "Bookings"
-        : page === "listings"
-          ? "My listings"
-          : page === "saved"
-            ? "Saved camps"
-            : role === "Admin" && page === "export"
-              ? "Export camps"
-              : role === "Admin" && page === "badges"
-                ? "Award badges"
-                : role === "Admin" && page === "shop"
-                  ? "Shop"
-                  : page === "orders"
-                    ? "Shop orders"
-                    : "Overview",
+        : page === "claims" && role === "Admin"
+          ? "Owner claims"
+          : ["listings", "claims"].includes(page)
+            ? "My listings"
+            : page === "saved"
+              ? "Saved camps"
+              : role === "Admin" && page === "export"
+                ? "Export camps"
+                : role === "Admin" && page === "badges"
+                  ? "Award badges"
+                  : role === "Admin" && page === "shop"
+                    ? "Shop"
+                    : page === "orders"
+                      ? "Shop orders"
+                      : "Overview",
   );
   const [dark, theme] = useState(false),
     [compact, collapse] = useState(false),
@@ -107,6 +113,7 @@ export default function Workspace({ data, page }) {
           ["Award badges", Award],
           ["Export camps", Download],
           ["Approvals", ShieldCheck],
+          ["Owner claims", KeyRound],
         ]
       : []),
     ["Notifications", Bell],
@@ -206,6 +213,9 @@ export default function Workspace({ data, page }) {
             >
               <I size={19} />
               <span>{t}</span>
+              {t === "Owner claims" && claims > 0 && (
+                <b className="rail-count">{claims}</b>
+              )}
             </button>
           ))}
         </div>
@@ -288,9 +298,19 @@ export default function Workspace({ data, page }) {
               {camper ? (
                 <a href="/map">Open the map →</a>
               ) : admin ? (
-                <button onClick={() => go("Approvals")}>
-                  Review listings →
-                </button>
+                <>
+                  <button onClick={() => go("Approvals")}>
+                    Review listings →
+                  </button>
+                  {claims > 0 && (
+                    <button onClick={() => go("Owner claims")}>
+                      {claims === 1
+                        ? "1 person wants to claim a camp"
+                        : claims + " people want to claim a camp"}{" "}
+                      →
+                    </button>
+                  )}
+                </>
               ) : (
                 <a href="/host?apply=1">Add a campsite →</a>
               )}
@@ -418,6 +438,8 @@ export default function Workspace({ data, page }) {
             <Admin user={user} search={q} />
           ) : admin && tab === "Approvals" ? (
             <Approvals user={user} q={q} count={countToCheck} />
+          ) : admin && tab === "Owner claims" ? (
+            <Claims q={q} count={countClaims} />
           ) : admin && tab === "Shop" ? (
             <ShopAdmin user={user} q={q} />
           ) : admin && tab === "Export camps" ? (
@@ -558,7 +580,10 @@ export default function Workspace({ data, page }) {
               <p>{q ? "No bookings match." : "No bookings yet."}</p>
             )
           ) : tab === "My listings" ? (
-            <Owner key={tab} user={user} owned={owned} search={q} />
+            <>
+              <MyClaims user={user} owned={owned} />
+              <Owner key={tab} user={user} owned={owned} search={q} />
+            </>
           ) : filtered.length ? (
             filtered.slice(from, from + PAGE_SIZE).map((c) => (
               <div className="entry" key={c.id || c.slug}>
@@ -578,6 +603,9 @@ export default function Workspace({ data, page }) {
                     <small>
                       {new Date(c.created_at).toLocaleDateString("en-KE")}
                     </small>
+                    {/^\/(?!\/)/.test(c.link || "") && (
+                      <a href={c.link}>Open →</a>
+                    )}
                     {c.read_at ? (
                       <small>Read</small>
                     ) : (

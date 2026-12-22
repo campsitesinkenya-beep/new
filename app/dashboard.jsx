@@ -44,7 +44,7 @@ export default function Dashboard({ page, tab }) {
           read(
             db
               .from("notifications")
-              .select("id,title,body,read_at,created_at")
+              .select("id,title,body,link,read_at,created_at")
               .eq("user_id", user.id)
               .order("created_at", { ascending: false })
               .limit(500),
@@ -60,6 +60,13 @@ export default function Dashboard({ page, tab }) {
               .eq("status", "pending"),
           )
         : null;
+      const claims = pending
+        ? (
+            await read(
+              db.from("listing_claims").select("id").eq("status", "pending"),
+            )
+          ).length
+        : 0;
       set({
         user,
         profile,
@@ -67,6 +74,7 @@ export default function Dashboard({ page, tab }) {
         bookings,
         owned,
         pending,
+        claims,
         notices,
         role: pending
           ? "Admin"

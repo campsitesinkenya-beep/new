@@ -413,7 +413,8 @@ export default function Owner({ user, owned, search }) {
         (!campId ? (
           <p>
             Add your first campsite to set free dates and prices.{" "}
-            <a href="/host?apply=1">List a campsite</a>
+            <a href="/host?apply=1">List a campsite</a> or{" "}
+            <a href="/claim">claim one that is already here</a>.
           </p>
         ) : tab === "Listing" ? (
           <>
