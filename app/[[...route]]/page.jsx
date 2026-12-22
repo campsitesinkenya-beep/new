@@ -15,6 +15,7 @@ import { guideArt } from "../../lib/art";
 import { Counties, County } from "../counties";
 import { MapView } from "../kenya-map";
 import { hasMapLocation } from "../../lib/map-location";
+import { claimPath } from "../../lib/claims";
 import Breadcrumbs from "../breadcrumbs";
 import { Gallery, ShareCamp, AvailabilityBar } from "../camp-media";
 import {
@@ -36,7 +37,6 @@ import {
   jsonLd,
 } from "../../lib/seo";
 import { mailLink } from "../../lib/directory";
-import { Claim } from "../actions";
 import { whatsappNumber } from "../../lib/stays";
 import { notFound, redirect } from "next/navigation";
 import { db, read, search, artwork, filters } from "../../lib/data";
@@ -1048,6 +1048,19 @@ async function Detail({ slug, p }) {
               </a>
             )}
           </div>
+          {!c.owner_id && (
+            <div className="camp-claim">
+              <a
+                className="btn is-quiet"
+                data-event="claim_click"
+                rel="nofollow"
+                href={claimPath(slug)}
+              >
+                Claim this listing <ArrowRight size={18} />
+              </a>
+              <small>Is this your camp? It is free to claim.</small>
+            </div>
+          )}
           <details>
             <summary>Ask a question</summary>
             <Submit kind="inquiry" id={c.id} label="Send inquiry" />
@@ -1060,12 +1073,6 @@ async function Detail({ slug, p }) {
         prices={prices}
         p={p}
       />
-      {!c.owner_id && (
-        <div className="camp-claim">
-          <b>Manage this campsite?</b>
-          <Claim id={c.id} />
-        </div>
-      )}
       <CampLinks camp={c} />
       <PickUp without={c.id} />
     </main>
@@ -1360,7 +1367,11 @@ async function Content({ params, searchParams }) {
       </main>
     );
   }
-  if (page === "dashboard" || page === "admin") redirect("/account");
+  // Older messages link to these addresses.
+  if (page === "admin")
+    redirect("/account" + (slug === "claims" ? "?claims=1" : ""));
+  if (page === "dashboard")
+    redirect("/account" + (slug === "camp" ? "?listings=1" : ""));
   if (page === "campsite" && slug) redirect("/campsites/" + slug);
   if (extra || !Object.hasOwn(labels, page)) notFound();
   if (page === "campsites" && slug) return <Detail slug={slug} p={p} />;
@@ -1593,6 +1604,7 @@ async function Content({ params, searchParams }) {
                   "notifications",
                   "bookings",
                   "listings",
+                  "claims",
                   "export",
                   "badges",
                   "shop",

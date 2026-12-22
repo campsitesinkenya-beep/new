@@ -79,7 +79,7 @@ export default function HostLanding({ applying }) {
           </ul>
           <p>
             Send your details and we will check them. Is your campsite already
-            here? Open its page and claim it.
+            here? <a href="/claim">Claim it for free</a>.
           </p>
           <a href="/pricing">
             See listing prices <ArrowRight size={16} />

@@ -266,6 +266,9 @@ function Drawer({ close }) {
           <Link href="/saved" prefetch={false}>
             Saved camps
           </Link>
+          <Link href="/claim" prefetch={false}>
+            Claim your camp
+          </Link>
           <Link href="/pricing" prefetch={false}>
             Listing prices
           </Link>

@@ -45,7 +45,6 @@ export const schema = {
   Settings: ["site_settings", ""],
   Reviews: ["reviews", ""],
   Verification: ["verification_requests", ""],
-  Claims: ["listing_claims", ""],
   Users: ["profiles", ""],
   Analytics: ["analytics_events", ""],
   Import: ["campsites", ""],
@@ -120,7 +119,7 @@ export async function load(section) {
       table,
       section === "Reviews"
         ? "*,campsites(name),review_images(id,url)"
-        : ["Claims", "Verification"].includes(section)
+        : section === "Verification"
           ? "*,campsites(name)"
           : section === "Import"
             ? "name,google_place_id,lat,lng"
@@ -407,14 +406,13 @@ function Manager({ section, user, search }) {
                       Delete
                     </button>
                   </>
-                ) : ["Claims", "Verification"].includes(section) ? (
+                ) : section === "Verification" ? (
                   <>
                     <p>
-                      {r.business_name || r.role_at_camp} ·{" "}
-                      {r.registration_number || r.phone}
+                      {r.business_name} · {r.registration_number}
                     </p>
-                    <p>{r.details || r.evidence}</p>
-                    {section === "Verification" && r.document_path && (
+                    <p>{r.details}</p>
+                    {r.document_path && (
                       <button
                         onClick={async () => {
                           if (!r.document_path.startsWith(r.user_id + "/"))
@@ -443,34 +441,18 @@ function Manager({ section, user, search }) {
                         Download private proof
                       </button>
                     )}
-                    {/^https:\/\//.test(r.evidence_url) && (
-                      <a href={r.evidence_url} target="_blank" rel="noreferrer">
-                        View evidence
-                      </a>
-                    )}
                     {r.status === "pending" &&
                       [true, false].map((approve) => (
                         <button
                           key={String(approve)}
                           onClick={() =>
-                            confirm(
-                              section === "Verification"
-                                ? "Confirm verification decision?"
-                                : approve
-                                  ? "Transfer listing ownership to this claimant?"
-                                  : "Reject this claim?",
-                            ) &&
+                            confirm("Confirm verification decision?") &&
                             run(() =>
                               read(
-                                section === "Verification"
-                                  ? db.rpc("decide_verification", {
-                                      req: r.id,
-                                      approve,
-                                    })
-                                  : db.rpc("decide_claim", {
-                                      claim: r.id,
-                                      approve,
-                                    }),
+                                db.rpc("decide_verification", {
+                                  req: r.id,
+                                  approve,
+                                }),
                               ),
                             )
                           }

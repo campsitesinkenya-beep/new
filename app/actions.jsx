@@ -126,8 +126,6 @@ const fields = {
   ],
   inquiry: ["name", "email", "message"],
   review: ["rating", "body"],
-  claim: ["role_at_camp", "phone", "evidence"],
-
   reset: ["password"],
 };
 export function Submit({
@@ -184,26 +182,13 @@ export function Submit({
       if (!user_id) throw Error("Sign in to continue.");
       await read(
         db
-          .from(
-            {
-              review: "reviews",
-              claim: "listing_claims",
-            }[kind],
-          )
+          .from("reviews")
           .insert({ ...v, user_id, ...(id ? { campsite_id: id } : {}) }),
       );
       form.reset();
-      set(
-        kind === "claim"
-          ? "We got your claim. We will send the answer to your notifications."
-          : "Sent. Thank you.",
-      );
+      set("Sent. Thank you.");
     } catch (err) {
-      set(
-        err.code === "23505" && kind === "claim"
-          ? "We are already checking your claim."
-          : err.message,
-      );
+      set(err.message);
     } finally {
       locked.current = false;
       wait(false);
@@ -230,7 +215,7 @@ export function Submit({
         .map((k) => (
           <label key={k}>
             {k.replaceAll("_", " ")}
-            {["body", "summary", "special_requests", "evidence"].includes(k) ? (
+            {["body", "summary", "special_requests"].includes(k) ? (
               <textarea
                 name={k}
                 required={k !== "special_requests"}
@@ -270,36 +255,5 @@ export function Submit({
       <button disabled={busy}>{label}</button>
       <span role="status">{msg}</span>
     </form>
-  );
-}
-export function Claim({ id }) {
-  const [user, set] = useState(null),
-    [open, show] = useState(false);
-  useEffect(() => {
-    return withAccount((db) => {
-      const { data } = db.auth.onAuthStateChange((event, s) =>
-        set(s?.user || null),
-      );
-      return () => data.subscription.unsubscribe();
-    });
-  }, []);
-  return (
-    <details
-      className="claimbox"
-      onToggle={(e) => e.currentTarget.open && show(true)}
-    >
-      <summary data-event="claim_click" className="btn orange">
-        Claim listing
-      </summary>
-      <p>
-        Only the owner or manager can claim a listing. Our team checks your
-        proof first.
-      </p>
-      {user ? (
-        <Submit kind="claim" id={id} label="Submit claim" />
-      ) : (
-        open && <SignIn title="Sign in to claim this camp" />
-      )}
-    </details>
   );
 }

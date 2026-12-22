@@ -41,6 +41,7 @@ const sections = [
       ["My account", "/account"],
       ["Saved camps", "/saved"],
       ["List your campsite", "/host"],
+      ["Claim your camp", "/claim"],
       ["Listing prices", "/pricing"],
       ["Camping gear shop", "/shop"],
       ["Track a shop order", "/shop/order"],

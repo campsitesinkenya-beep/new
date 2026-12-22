@@ -778,3 +778,74 @@ body:has(.desk) main {
     top: 74px;
   }
 }
+
+/* People asking to manage a camp */
+.desk .rail-count {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 9px;
+  background: #c2531a;
+  color: #fff;
+  font-size: 12px;
+}
+.management .claim-row {
+  display: flex;
+  gap: 4px 10px;
+}
+.claim-row > div {
+  flex: 1;
+  min-width: 0;
+}
+.claim-row h3 {
+  margin: 8px 0 4px;
+}
+.claim-row p {
+  margin: 4px 0;
+}
+.claim-row .claim-words {
+  max-width: 70ch;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+.claim-tests {
+  display: grid;
+  gap: 5px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.claim-tests li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.claim-tests svg {
+  flex: none;
+  color: #a3260f;
+}
+.claim-tests [data-ok] svg {
+  color: #1f7a45;
+}
+.desk.night .claim-tests svg {
+  color: #ffb39d;
+}
+.desk.night .claim-tests [data-ok] svg {
+  color: #8fdcab;
+}
+.management .claim-ask {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #1f7a45;
+  border-radius: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+.my-claims {
+  margin-bottom: 26px;
+}
+.my-claims mark {
+  text-transform: none;
+}

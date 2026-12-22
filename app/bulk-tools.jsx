@@ -29,8 +29,7 @@ export const sure = (section, n) =>
   sureToDelete(n, deletable[section], section === "Campsites" && CAMP_WARNING);
 // Which records get a box to tick.
 export function canPick(section, r, user, data) {
-  if (["Claims", "Verification"].includes(section))
-    return r.status === "pending";
+  if (section === "Verification") return r.status === "pending";
   if (section !== "Users") return Boolean(deletable[section] && r.id);
   const role = data?.user_roles?.find((x) => x.user_id === r.id)?.role;
   return r.id !== user.id && ["owner", "camper"].includes(role);
@@ -116,22 +115,14 @@ export function tools({ section, table, rows, run, nameOf }) {
       ["Mark as area photo", set("marked", { is_area_photo: true })],
       ["Mark as camp photo", set("marked", { is_area_photo: false })],
     );
-  if (["Claims", "Verification"].includes(section))
+  if (section === "Verification")
     for (const approve of [true, false])
       list.push([
         approve ? "Approve" : "Reject",
         each(
           approve ? "approved" : "rejected",
-          (id) =>
-            section === "Claims"
-              ? db.rpc("decide_claim", { claim: id, approve })
-              : db.rpc("decide_verification", { req: id, approve }),
-          (n) =>
-            (approve ? "Approve " : "Reject ") +
-            n +
-            (approve && section === "Claims"
-              ? "? Each person becomes the owner of the camp."
-              : "?"),
+          (id) => db.rpc("decide_verification", { req: id, approve }),
+          (n) => (approve ? "Approve " : "Reject ") + n + "?",
         ),
       ]);
   if (section === "Users")
