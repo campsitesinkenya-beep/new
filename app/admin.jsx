@@ -5,6 +5,10 @@ import Editorial from "./editorial";
 import LinkAudit from "./link-audit";
 import SearchConsole from "./search-console";
 import { useEffect, useState } from "react";
+import { report } from "../lib/bulk";
+import PhotoBatch from "./photo-batch";
+import { BulkBar, deleteMany, sureToDelete, Tick, usePicked } from "./bulk";
+import { canPick, deletable, sure, tools } from "./bulk-tools";
 import { db, read } from "../lib/data";
 import Insights from "./insights";
 import { channel } from "../lib/directory";
@@ -19,6 +23,14 @@ export const schema = {
     "campsite_id label amount audience guest unit notes",
   ],
   Photos: ["campsite_images", "campsite_id alt credit sort is_area_photo"],
+  Destinations: [
+    "destinations",
+    "name slug kind county_id lat lng intro published",
+  ],
+  "Camping types": [
+    "camping_categories",
+    "name slug intro sort seo_title seo_description published",
+  ],
   Amenities: ["amenities", "name slug intro published"],
   Activities: ["activities", "name slug intro published"],
   Counties: ["counties", "name slug region intro seo_title seo_description"],
@@ -28,6 +40,7 @@ export const schema = {
     "articles",
     "title slug status excerpt body seo_title seo_description",
   ],
+  FAQs: ["faqs", "question answer topic sort published"],
   "Group links": ["group_links", "label url sort published"],
   Settings: ["site_settings", ""],
   Reviews: ["reviews", ""],
@@ -53,9 +66,21 @@ const choices = {
   guest: ["any", "adult", "child"],
   audience: ["any", "resident", "non_resident"],
   unit: ["person", "tent", "night", "vehicle", "group"],
+  kind: [
+    "area",
+    "town",
+    "park",
+    "reserve",
+    "lake",
+    "mountain",
+    "beach",
+    "forest",
+  ],
+  topic: ["Campers", "Owners"],
 };
 const heading = (x) =>
   x.name ||
+  x.question ||
   x.title ||
   x.label ||
   x.alt ||
@@ -83,7 +108,7 @@ async function all(table, fields = "*") {
     if (batch.length < 500) return rows;
   }
 }
-async function load(section) {
+export async function load(section) {
   const [table, fields] = schema[section];
   const refs = Object.values(selects).filter((t) =>
     fields.includes(Object.keys(selects).find((k) => selects[k] === t)),
@@ -108,9 +133,11 @@ async function load(section) {
         t,
         t === "user_roles"
           ? "user_id,role"
-          : t === "constituencies"
-            ? "id,name,county_id"
-            : "id,name",
+          : t === "campsites"
+            ? "id,name,slug"
+            : t === "constituencies"
+              ? "id,name,county_id"
+              : "id,name",
       ),
     ),
   ]);
@@ -185,23 +212,7 @@ function Manager({ section, user, search }) {
       active = false;
     };
   }, [section]);
-  async function run(job) {
-    if (busy) return;
-    wait(true);
-    say("");
-    try {
-      await job();
-      edit(null);
-      say("Saved.");
-      set(await load(section));
-    } catch (e) {
-      say(e.message);
-    } finally {
-      wait(false);
-    }
-  }
-  if (!data) return <p>{message || "Loading…"}</p>;
-  const rows = data.rows
+  const rows = (data?.rows || [])
     .filter((r) =>
       [
         heading(r),
@@ -210,13 +221,34 @@ function Manager({ section, user, search }) {
         r.status,
         r.slug,
         r.key,
-        data.campsites?.find((c) => c.id === r.campsite_id)?.name,
+        data?.campsites?.find((c) => c.id === r.campsite_id)?.name,
       ]
         .join(" ")
         .toLowerCase()
         .includes(search.toLowerCase()),
     )
     .sort((a, b) => String(heading(a)).localeCompare(String(heading(b))));
+  const open = rows.filter((r) => canPick(section, r, user, data));
+  const pick = usePicked(open.map((r) => r.id));
+  async function run(job) {
+    if (busy) return;
+    wait(true);
+    say("");
+    try {
+      const said = await job();
+      edit(null);
+      say(typeof said === "string" ? said : "Saved.");
+      pick.none();
+      set(await load(section));
+    } catch (e) {
+      say(e.message);
+    } finally {
+      wait(false);
+    }
+  }
+  if (!data) return <p>{message || "Loading…"}</p>;
+  const nameOf = (id) => heading(data.rows.find((r) => r.id === id) || { id });
+  const actions = tools({ section, table, rows: data.rows, run, nameOf });
   return (
     <fieldset disabled={busy}>
       <p role="status">{busy ? "Saving…" : message}</p>
@@ -242,13 +274,38 @@ function Manager({ section, user, search }) {
               </button>
             )}
           </div>
+          {section === "Photos" && (
+            <PhotoBatch
+              user={user}
+              camps={data.campsites}
+              photos={data.rows}
+              done={() => load(section).then(set)}
+            />
+          )}
+          <BulkBar
+            pick={pick}
+            shown={rows
+              .slice(0, limit)
+              .filter((r) => open.includes(r))
+              .map((r) => r.id)}
+            total={open.length}
+            actions={actions}
+            busy={busy}
+          />
           {rows.slice(0, limit).map((r) => {
             const role = data.user_roles?.find((x) => x.user_id === r.id)?.role;
             return (
               <div
-                className={section === "Campsites" ? "entry camp-row" : "entry"}
+                className={
+                  section === "Campsites"
+                    ? "entry camp-row"
+                    : "entry" + (open.includes(r) ? " has-tick" : "")
+                }
                 key={r.key || r.id}
               >
+                {open.includes(r) && (
+                  <Tick pick={pick} id={r.id} name={heading(r)} />
+                )}
                 <div className="line">
                   <strong>
                     {heading(r)}
@@ -263,7 +320,14 @@ function Manager({ section, user, search }) {
                       </small>
                     )}
                   </strong>
-                  <small>{r.status || r.town || r.key || r.username}</small>
+                  <small>
+                    {r.status ||
+                      (typeof r.published === "boolean" &&
+                        (r.published ? "On the site" : "Hidden")) ||
+                      r.town ||
+                      r.key ||
+                      r.username}
+                  </small>
                 </div>
                 {section === "Group links" && (
                   <p>
@@ -327,6 +391,21 @@ function Manager({ section, user, search }) {
                           {status === "approved" ? "Approve" : "Reject"}
                         </button>
                       ))}
+                    <button
+                      data-danger=""
+                      onClick={() =>
+                        sureToDelete(1, "review") &&
+                        run(async () =>
+                          report(
+                            await deleteMany(table, [r.id]),
+                            "deleted",
+                            nameOf,
+                          ),
+                        )
+                      }
+                    >
+                      Delete
+                    </button>
                   </>
                 ) : ["Claims", "Verification"].includes(section) ? (
                   <>
@@ -451,23 +530,21 @@ function Manager({ section, user, search }) {
                     >
                       Edit
                     </button>
-                    {["Photos", "Prices", "Group links"].includes(section) && (
+                    {deletable[section] && (
                       <button
+                        data-danger=""
                         onClick={() =>
-                          confirm("Remove this record?") &&
-                          run(() =>
-                            read(
-                              db
-                                .from(table)
-                                .delete()
-                                .eq("id", r.id)
-                                .select()
-                                .single(),
+                          sure(section, 1) &&
+                          run(async () =>
+                            report(
+                              await deleteMany(table, [r.id]),
+                              "deleted",
+                              nameOf,
                             ),
                           )
                         }
                       >
-                        Remove
+                        Delete
                       </button>
                     )}
                   </>
@@ -614,10 +691,13 @@ export function Editor({
                 "alt",
                 "body",
                 "sort",
+                "question",
+                "answer",
                 "headline",
                 "highlight",
               ].includes(k) ||
-              (section === "Constituencies" && k === "county_id");
+              (section === "Constituencies" && k === "county_id") ||
+              (section === "Destinations" && ["lat", "lng"].includes(k));
             return (
               <label key={k}>
                 {k.replace(/_id$/, "").replaceAll("_", " ")}
@@ -666,6 +746,7 @@ export function Editor({
                     "description",
                     "summary",
                     "intro",
+                    "answer",
                     "excerpt",
                     "rules",
                     "directions",

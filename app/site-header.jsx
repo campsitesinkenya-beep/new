@@ -24,7 +24,6 @@ import { useCount } from "./shop/basket";
 import HeaderAccount from "./header-account";
 import { CampIcon } from "./icons";
 import { guideArt } from "../lib/art";
-import { placePhoto } from "../lib/places";
 import {
   counties,
   guides,
@@ -109,11 +108,11 @@ function PlaceMenu() {
       <div className="menu-places">
         <h3>Favourite places</h3>
         <ul>
-          {places.map(([name, slug]) => (
+          {places.map(([name, slug, image]) => (
             <li key={slug}>
               <Link prefetch={false} href={"/destinations/" + slug}>
                 <img
-                  {...picture(placePhoto(slug, 500).url, "200px")}
+                  {...picture("/" + image + ".webp", "200px")}
                   alt=""
                   width="320"
                   height="200"

@@ -643,3 +643,138 @@ body:has(.desk) main {
   background: #215937;
   color: white;
 }
+
+/* Choosing many records at once */
+.bulk-bar {
+  position: sticky;
+  top: calc(var(--site-header-height, 0px) + 6px);
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 12px 0;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--soft);
+}
+.bulk-bar[data-on] {
+  border-color: #173f28;
+  box-shadow: 0 10px 24px -14px #0b2a1c99;
+}
+.management label.bulk-tick {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 40px;
+  text-transform: none;
+}
+.management .bulk-tick input[type="checkbox"] {
+  width: 19px;
+  height: 19px;
+  margin: 0 9px 0 0;
+}
+.bulk-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.management button[data-danger]:not(#x) {
+  border-color: #b8401f;
+  color: #a3260f;
+}
+.desk.night .management button[data-danger]:not(#x) {
+  color: #ffb39d;
+}
+.management .entry.has-tick {
+  position: relative;
+  padding-left: 40px;
+}
+.management .entry.has-tick > .bulk-tick {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+}
+.management .bulk-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px 12px;
+}
+.bulk-row details {
+  flex: 1;
+  min-width: 0;
+}
+.bulk-row summary {
+  padding: 8px 0;
+  cursor: pointer;
+}
+.bulk-row summary small {
+  display: block;
+  font-weight: 400;
+}
+.bulk-row .bulk-gap {
+  color: #a3260f;
+  font-weight: 650;
+}
+.desk.night .bulk-row .bulk-gap {
+  color: #ffb39d;
+}
+.approval-body {
+  max-width: 70ch;
+  padding: 4px 0 14px;
+}
+.approval-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+.approval-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  text-decoration: underline;
+}
+.photo-batch {
+  margin: 14px 0;
+  padding: 10px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.photo-match {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px;
+  max-height: 520px;
+  margin: 12px 0;
+  overflow: auto;
+}
+.photo-match img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.5;
+  object-fit: cover;
+  border-radius: 10px;
+}
+.photo-match small {
+  display: block;
+  overflow: hidden;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  text-transform: none;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .management .bulk-row,
+  .management .camp-row {
+    flex-wrap: wrap;
+  }
+  .bulk-row > .bulk-acts {
+    width: 100%;
+    padding-left: 28px;
+  }
+  .bulk-bar {
+    top: 74px;
+  }
+}
