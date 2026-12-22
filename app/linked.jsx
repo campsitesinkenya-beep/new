@@ -1,9 +1,12 @@
-import { picture, TILE } from "../lib/pictures";
+import { CARD, picture, TILE } from "../lib/pictures";
 import React from "react";
 import { unstable_cache } from "next/cache";
 import { artwork, db, read } from "../lib/data";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MapPin, Navigation, Star } from "lucide-react";
 import { guideArt } from "../lib/art";
+import { CampIcon } from "./icons";
+import Rail from "./rail";
+import "./rail.css";
 import { available } from "../lib/seo";
 import {
   recommendations,
@@ -37,10 +40,10 @@ const catalog = unstable_cache(
     const [camps, guides, counts, ...data] = await Promise.all([
       all(
         "campsite_cards",
-        "id,slug,name,lat,lng,county,county_slug,constituency,constituency_slug,destination,categories",
+        "id,slug,name,lat,lng,county,county_slug,constituency,constituency_slug,destination,categories,town,image,google_rating",
         true,
       ),
-      all("articles", "title,slug,listing_filter", true),
+      all("articles", "title,slug,excerpt,listing_filter", true),
       read(db.rpc("facet_counts")),
       ...Object.values(tables).map((t) =>
         all(
@@ -75,7 +78,7 @@ const catalog = unstable_cache(
     );
     return { camps, guides, options };
   },
-  ["link-catalog-v2"],
+  ["link-catalog-v3"],
   { revalidate: 300 },
 );
 function List({ title, items }) {
@@ -85,22 +88,10 @@ function List({ title, items }) {
       <h2>{title}</h2>
       <ul>
         {items.map((x) => (
-          <li key={x.href} data-art={x.art ? "" : undefined}>
+          <li key={x.href}>
             <a href={x.href}>
-              {x.art && (
-                <img
-                  {...picture(x.art, TILE)}
-                  alt=""
-                  width="640"
-                  height="424"
-                  loading="lazy"
-                />
-              )}
-              <span>
-                <b>{x.name}</b>
-                {x.note && <small>{x.note}</small>}
-              </span>
-              {!x.art && <ArrowRight size={16} aria-hidden="true" />}
+              <b>{x.name}</b>
+              <ArrowRight size={16} aria-hidden="true" />
             </a>
           </li>
         ))}
@@ -108,49 +99,145 @@ function List({ title, items }) {
     </section>
   );
 }
-const campLink = (x) => ({
-  href: "/campsites/" + x.slug,
-  name: x.name,
-  art: "/county-view-" + artwork(x) + ".webp",
-});
+const campLink = (x) => ({ href: "/campsites/" + x.slug, name: x.name });
+// Camps without a photo take turns with our own drawings, so two cards side
+// by side do not look the same.
+const drawings = ["county-view", "area", "camp"];
+function CampRow({ title, intro, camps, pill }) {
+  if (!camps.length) return null;
+  let turn = 0;
+  return (
+    <Rail title={title} intro={intro}>
+      {camps.map((x) => {
+        const url =
+          x.image?.url ||
+          "/" + drawings[turn++ % drawings.length] + "-" + artwork(x) + ".webp";
+        return (
+          <li key={x.slug}>
+            <a className="rail-card" href={"/campsites/" + x.slug}>
+              <span className="rail-photo">
+                <img
+                  {...picture(url, CARD)}
+                  alt=""
+                  width="640"
+                  height="464"
+                  loading="lazy"
+                  decoding="async"
+                />
+                {pill(x)}
+                {!x.image?.url && <small>Illustration</small>}
+                {x.image?.area && <small>Area photo</small>}
+              </span>
+              <span className="rail-copy">
+                <b>{x.name}</b>
+                <span>
+                  <MapPin size={15} aria-hidden="true" />
+                  {[...new Set([x.town, x.county])].filter(Boolean).join(", ")}
+                </span>
+                <span className="rail-foot">
+                  {x.google_rating > 0 ? (
+                    <span>
+                      <Star
+                        size={15}
+                        fill="#ffb339"
+                        color="#bb6507"
+                        aria-hidden="true"
+                      />
+                      {x.google_rating} on Google
+                    </span>
+                  ) : (
+                    <span>See this camp</span>
+                  )}
+                  <ArrowRight size={17} aria-hidden="true" />
+                </span>
+              </span>
+            </a>
+          </li>
+        );
+      })}
+    </Rail>
+  );
+}
+const typePill = (type) =>
+  type && (
+    <span>
+      <CampIcon slug={type.slug} size={16} />
+      {type.name}
+    </span>
+  );
+const km = (x) =>
+  x.km < 1
+    ? "Less than 1 km away"
+    : (x.km < 10 ? x.km.toFixed(1) : Math.round(x.km)) + " km away";
+function GuideRow({ guides }) {
+  if (!guides.length) return null;
+  const used = [];
+  return (
+    <section className="read-row" data-links="Guides for your trip">
+      <h2>Guides for your trip</h2>
+      <ul>
+        {guides.map((g, i) => {
+          let art = guideArt(g.slug);
+          if (used.includes(art)) art = "/area-" + (i % 4) + ".webp";
+          used.push(art);
+          return (
+            <li key={g.slug}>
+              <a href={"/guides/" + g.slug}>
+                <img
+                  {...picture(art, TILE)}
+                  alt=""
+                  width="640"
+                  height="424"
+                  loading="lazy"
+                />
+                <span>
+                  <b>{g.title}</b>
+                  {g.excerpt && <small>{g.excerpt}</small>}
+                  <em>
+                    Read guide <ArrowRight size={16} aria-hidden="true" />
+                  </em>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
 export async function CampLinks({ camp }) {
   const { camps, guides } = await catalog();
   const current = camps.find((x) => x.slug === camp.slug) || camp;
   const { nearby, similar } = recommendations(camp, camps);
   return (
     <>
+      <CampRow
+        title="Nearby campsites"
+        intro={"Close to " + camp.name + ", measured in a straight line."}
+        camps={nearby}
+        pill={(x) => (
+          <span>
+            <Navigation size={14} aria-hidden="true" />
+            {km(x)}
+          </span>
+        )}
+      />
+      <CampRow
+        title="Similar campsites"
+        intro="The same kind of camping in other places."
+        camps={similar}
+        pill={(x) => typePill(x.shared[0])}
+      />
+      <GuideRow
+        guides={guides
+          .filter((g) => fits(current, g.listing_filter))
+          .slice(0, 4)}
+      />
       <List
         title="More places like this"
         items={places(current).filter(
           (x) => !/^\/(counties|constituencies)\//.test(x.href),
         )}
-      />
-      <List
-        title="Nearby campsites"
-        items={nearby.map((x) => ({
-          ...campLink(x),
-          note:
-            (x.km < 0.1 ? "Under 0.1" : x.km.toFixed(1)) +
-            " km in a straight line",
-        }))}
-      />
-      <List
-        title="Similar campsites"
-        items={similar.map((x) => ({
-          ...campLink(x),
-          note: [x.county, x.shared[0].name].filter(Boolean).join(" · "),
-        }))}
-      />
-      <List
-        title="Plan your stay"
-        items={guides
-          .filter((g) => fits(current, g.listing_filter))
-          .slice(0, 4)
-          .map((g) => ({
-            href: "/guides/" + g.slug,
-            name: g.title,
-            art: guideArt(g.slug),
-          }))}
       />
     </>
   );
@@ -217,13 +304,13 @@ export async function GuideText({ article, slug }) {
           )
         ),
       )}
-      <List
+      <CampRow
         title="Campsites matching this guide"
-        items={camps
+        camps={camps
           .filter((c) => fits(c, article.listing_filter))
-          .map(campLink)
-          .filter((x) => !used.has(x.href))
+          .filter((c) => !used.has("/campsites/" + c.slug))
           .slice(0, 4)}
+        pill={(x) => typePill(x.categories[0])}
       />
     </>
   );
