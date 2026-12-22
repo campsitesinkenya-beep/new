@@ -1048,6 +1048,19 @@ async function Detail({ slug, p }) {
               </a>
             )}
           </div>
+          {!c.owner_id && (
+            <div className="camp-claim">
+              <a
+                className="btn is-quiet"
+                data-event="claim_click"
+                rel="nofollow"
+                href={claimPath(slug)}
+              >
+                Claim this listing <ArrowRight size={18} />
+              </a>
+              <small>Is this your camp? It is free to claim.</small>
+            </div>
+          )}
           <details>
             <summary>Ask a question</summary>
             <Submit kind="inquiry" id={c.id} label="Send inquiry" />
@@ -1060,25 +1073,6 @@ async function Detail({ slug, p }) {
         prices={prices}
         p={p}
       />
-      {!c.owner_id && (
-        <section className="camp-claim">
-          <div>
-            <h2>Is this your camp?</h2>
-            <p>
-              Claim it for free. Then you can change the photos, prices and free
-              dates yourself.
-            </p>
-          </div>
-          <a
-            className="btn orange"
-            data-event="claim_click"
-            rel="nofollow"
-            href={claimPath(slug)}
-          >
-            Claim this listing <ArrowRight size={18} />
-          </a>
-        </section>
-      )}
       <CampLinks camp={c} />
       <PickUp without={c.id} />
     </main>

@@ -281,24 +281,16 @@ body:has(.camp-page) {
   font-size: 14px;
 }
 .camp-claim {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 16px 32px;
-  margin-top: 34px;
-  padding: clamp(20px, 3vw, 32px);
-  border-radius: 22px;
-  background: #fff3d7;
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
 }
-.camp-claim :is(h2, p) {
-  margin: 0;
+.camp-claim .btn {
+  width: 100%;
+  justify-content: center;
 }
-.camp-claim h2 {
-  margin-bottom: 5px;
-}
-.camp-claim p {
-  max-width: 52ch;
+.camp-claim small {
+  text-align: center;
 }
 .camp-page [data-links] {
   margin-block: 36px;
