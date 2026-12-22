@@ -37,10 +37,10 @@ const catalog = unstable_cache(
     const [camps, guides, counts, ...data] = await Promise.all([
       all(
         "campsite_cards",
-        "id,slug,name,lat,lng,county,county_slug,constituency,constituency_slug,destination,categories",
+        "id,slug,name,lat,lng,county,county_slug,constituency,constituency_slug,destination,categories,image",
         true,
       ),
-      all("articles", "title,slug,listing_filter", true),
+      all("articles", "title,slug,listing_filter,image_url", true),
       read(db.rpc("facet_counts")),
       ...Object.values(tables).map((t) =>
         all(
@@ -75,7 +75,7 @@ const catalog = unstable_cache(
     );
     return { camps, guides, options };
   },
-  ["link-catalog-v2"],
+  ["link-catalog-v3"],
   { revalidate: 300 },
 );
 function List({ title, items }) {
@@ -111,12 +111,31 @@ function List({ title, items }) {
 const campLink = (x) => ({
   href: "/campsites/" + x.slug,
   name: x.name,
-  art: "/county-view-" + artwork(x) + ".webp",
+  art: x.image?.url || "/county-view-" + artwork(x) + ".webp",
 });
 export async function CampLinks({ camp }) {
   const { camps, guides } = await catalog();
   const current = camps.find((x) => x.slug === camp.slug) || camp;
   const { nearby, similar } = recommendations(camp, camps);
+  const plans = guides
+    .filter((g) => fits(current, g.listing_filter))
+    .slice(0, 4);
+  const used = new Set([
+    current.image?.url,
+    ...nearby.map((c) => c.image?.url),
+    ...similar.map((c) => c.image?.url),
+    ...plans.map((g) => g.image_url),
+  ]);
+  function planCover(guide) {
+    if (guide.image_url) return guide.image_url;
+    const matches = camps.filter(
+      (c) => c.image?.url && !c.image.area && fits(c, guide.listing_filter),
+    );
+    const pick = matches.find((c) => !used.has(c.image.url)) || matches[0];
+    if (!pick) return guideArt(guide.slug);
+    used.add(pick.image.url);
+    return pick.image.url;
+  }
   return (
     <>
       <List
@@ -143,14 +162,11 @@ export async function CampLinks({ camp }) {
       />
       <List
         title="Plan your stay"
-        items={guides
-          .filter((g) => fits(current, g.listing_filter))
-          .slice(0, 4)
-          .map((g) => ({
-            href: "/guides/" + g.slug,
-            name: g.title,
-            art: guideArt(g.slug),
-          }))}
+        items={plans.map((g) => ({
+          href: "/guides/" + g.slug,
+          name: g.title,
+          art: planCover(g),
+        }))}
       />
     </>
   );
